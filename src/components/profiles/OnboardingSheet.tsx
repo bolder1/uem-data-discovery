@@ -2,16 +2,6 @@
 // live product does it. "Next" walks the tabs; the last tab saves.
 import { useState } from 'react'
 import { AlertCircle, ArrowRight, Check, X } from 'lucide-react'
-import { useSharedIpadDesign, type SharedIpadDesign } from '@/lib/designVariant'
-import { SharedIpadTabV2 } from './SharedIpadTabV2'
-import { SharedIpadV3, SharedIpadV4, SharedIpadV5, SharedIpadV6, SharedIpadV7 } from './SharedIpadVariants'
-import { DesignSelect, sharedIpadDesignLabels } from './DesignSelect'
-import type { SharedIpadSettings } from '@/data/profiles'
-
-/** One form per Shared iPad design; all take the same props. */
-const SHARED_IPAD_FORMS: Record<SharedIpadDesign, React.ComponentType<{ value: SharedIpadSettings; onChange: (p: Partial<SharedIpadSettings>) => void }>> = {
-  v1: SharedIpadTab, v2: SharedIpadTabV2, v3: SharedIpadV3, v4: SharedIpadV4, v5: SharedIpadV5, v6: SharedIpadV6, v7: SharedIpadV7,
-}
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
@@ -51,8 +41,6 @@ export function OnboardingSheet({ profile, onClose }: { profile: OnboardingProfi
     : !draft.deviceGroup ? 'Pick a device group.'
     : draft.shared.enabled && !draft.shared.owner ? 'Choose a Shared iPad device owner.'
     : null
-  // Design version of the Shared iPad tab only (prototype comparison).
-  const [sharedDesign, setSharedDesign] = useSharedIpadDesign()
 
   return (
     <Sheet open onOpenChange={(o) => !o && requestClose()}>
@@ -121,15 +109,8 @@ export function OnboardingSheet({ profile, onClose }: { profile: OnboardingProfi
               <Check2 label="Allow MDM profile removal" checked={draft.allowMdmRemoval} onChange={(v) => set({ allowMdmRemoval: v })} />
             </TabsContent>
 
-            <TabsContent value="shared" className="space-y-4">
-              {/* Prototype control: compare the Shared iPad designs. Delete with the losing ones. */}
-              <div className="flex justify-end">
-                <DesignSelect value={sharedDesign} onChange={setSharedDesign} labels={sharedIpadDesignLabels} />
-              </div>
-              {(() => {
-                const Form = SHARED_IPAD_FORMS[sharedDesign]
-                return <Form value={draft.shared} onChange={(p) => set({ shared: { ...draft.shared, ...p } })} />
-              })()}
+            <TabsContent value="shared">
+              <SharedIpadTab value={draft.shared} onChange={(p) => set({ shared: { ...draft.shared, ...p } })} />
             </TabsContent>
 
             <TabsContent value="setup">

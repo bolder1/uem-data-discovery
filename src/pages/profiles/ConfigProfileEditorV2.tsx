@@ -1,19 +1,16 @@
-// Configuration profile, V2: a "profile builder".
-//
-// What changes from V1, and why:
-//  • Top bar — header, steps and Save merge into one sticky bar, so the way
-//    forward (and out) never scrolls away. The name is edited right there.
-//  • 1 Details — a lone name field is a thin step. New profiles start from a
-//    template; existing ones get an overview of what the profile does.
+// Configuration profile page: a "profile builder" in three steps.
+//  • Top bar — name, Save and a clickable progress stepper in one sticky bar,
+//    so the way forward (and out) never scrolls away.
+//  • 1 Details — name, description, category, level and distribution method;
+//    new profiles can start from a template.
 //  • 2 Settings — every payload listed on the left by category, with search and
 //    an On / entry-count badge, so what the profile changes shows at a glance.
-//  • 3 Assign — Include and Exclude side by side under a live reach estimate,
-//    so the outcome is visible before saving.
+//  • 3 Assign — Included / Excluded tabs over a table of targets.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
-  ArrowLeft, ArrowRight, Check, Plus, Search, X, FileStack, Building2, MonitorSmartphone,
-  Network, Users, Settings2, Info, Trash2, ChevronLeft, ChevronRight,
+  ArrowLeft, ArrowRight, Check, Plus, Search, FileStack, Building2, MonitorSmartphone,
+  Network, Settings2, Info, Trash2, ChevronLeft, ChevronRight,
 } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -24,16 +21,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Switch } from '@/components/ui/switch'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { PageFooter } from '@/components/layout/PageFooter'
-import { DesignSelect, configDesignLabels } from '@/components/profiles/DesignSelect'
-import { useConfigDesign } from '@/lib/designVariant'
 import { useProfiles } from '@/store/ProfilesContext'
 import { cn } from '@/lib/utils'
 import {
   blankConfig, deviceCountOf, deviceGroups, fleetSize, osLabel, payloads,
   profileCategories, levelOptions, distributionOptions,
-  type ConfigProfile, type Payload, type ProfileLevel, type ProfileDistribution,
+  type ConfigProfile, type ProfileLevel, type ProfileDistribution,
 } from '@/data/profiles'
 import {
   CATEGORIES, ICONS, GroupPayload, ListPayload, TargetPicker, TogglePayload, type Entry,
@@ -53,7 +47,6 @@ export const TEMPLATES = [
 /**
  * Everything a configuration profile editor needs, whatever its layout:
  * the draft, its settings (added / on / entries), templates, reach, save.
- * Every design version (V2–V7) is just a different layout over this.
  */
 export function useProfileDraft() {
   const { profileId } = useParams()
@@ -116,29 +109,19 @@ export function useProfileDraft() {
 }
 export type ProfileDraft = ReturnType<typeof useProfileDraft>
 
-/** The right editor for one setting, wired to the draft. */
-export function PayloadEditor({ k, st }: { k: string; st: ProfileDraft }) {
-  const p = byKey(k)
-  if (p.shape === 'list') return <ListPayload payload={p} items={st.entries[k] ?? []} setItems={(i) => st.setEntriesFor(k, i)} />
-  if (p.shape === 'group') return <GroupPayload payload={p} on={st.on.has(k)} setOn={(v) => st.setOn(k, v)} />
-  return <TogglePayload payload={p} on={st.on.has(k)} setOn={(v) => st.setOn(k, v)} />
-}
-
 /**
  * Page header shared by the builder versions, in reading order:
- *   context (back to the list · prototype design switch)
+ *   context (back to the list)
  *   → title (editable name + one-line meta), with the actions on the same line
  *   → navigation (`nav`, e.g. step tabs) along the bottom edge.
  */
 export function BuilderHeader({ st, nav, saveLabel }: { st: ProfileDraft; nav?: React.ReactNode; saveLabel?: string }) {
-  const [design, setDesign] = useConfigDesign()
   return (
-    <header className="sticky top-0 z-20 -mx-4 -mt-7 mb-6 border-b bg-background/95 px-4 backdrop-blur sm:-mx-6 sm:px-6">
+    <header className="sticky top-0 z-20 -mx-4 -mt-7 mb-6 bg-background/95 px-4 backdrop-blur sm:-mx-6 sm:px-6">
       <div className="flex items-center justify-between gap-3 pt-3">
         <Link to={st.listUrl} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
           <ArrowLeft className="size-4" />Apple Profiles
         </Link>
-        <DesignSelect value={design} onChange={setDesign} labels={configDesignLabels} />
       </div>
 
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pt-2 pb-4">
@@ -217,8 +200,8 @@ export function reachOf(d: ConfigProfile) {
 // ── Top bar: steps ────────────────────────────────────────────────────────
 
 /**
- * Progress stepper: pill buttons joined by a track that fills as you move on.
- * Done steps show a check, the current one is filled, upcoming ones are outlined.
+ * Progress stepper: numbered dots joined by a hairline that turns blue as you move on.
+ * Done steps show a check, the current one is a filled dot with a soft halo.
  * Every step is a button (jump back or ahead); steps after 1 wait for a name.
  */
 export function StepTabs({ step, onPick, locked }: { step: number; onPick: (i: number) => void; locked: boolean }) {
@@ -232,20 +215,18 @@ export function StepTabs({ step, onPick, locked }: { step: number; onPick: (i: n
           return (
             <li key={s} className="flex items-center">
               {i > 0 && (
-                <span aria-hidden className="mx-1.5 h-0.5 w-8 overflow-hidden rounded-full bg-border sm:w-14">
+                <span aria-hidden className="mx-3 h-px w-8 overflow-hidden bg-border sm:w-12">
                   <span className={cn('block h-full bg-brand transition-[width] duration-300', i <= step ? 'w-full' : 'w-0')} />
                 </span>
               )}
               <button type="button" onClick={() => onPick(i)} disabled={blocked} aria-current={active ? 'step' : undefined}
                 title={blocked ? 'Add a name first' : active ? undefined : `Go to ${s}`}
-                className={cn('group flex cursor-pointer items-center gap-2 rounded-full border py-1 pr-3.5 pl-1 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',
-                  active ? 'border-brand/40 bg-brand/10 font-medium text-brand'
-                    : done ? 'border-transparent text-foreground hover:border-border hover:bg-secondary'
-                      : 'border-transparent text-muted-foreground hover:border-border hover:bg-secondary hover:text-foreground')}>
-                <span className={cn('flex size-6 items-center justify-center rounded-full text-xs font-semibold transition-colors',
-                  active ? 'bg-brand text-brand-foreground shadow-xs'
-                    : done ? 'bg-brand text-brand-foreground'
-                      : 'border border-muted-foreground/40 bg-card group-hover:border-foreground/50')}>
+                className={cn('group flex cursor-pointer items-center gap-2.5 rounded-md py-1 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',
+                  active ? 'font-semibold text-foreground' : done ? 'text-foreground hover:text-brand' : 'text-muted-foreground hover:text-foreground')}>
+                <span className={cn('flex size-6 items-center justify-center rounded-full text-xs font-semibold transition-all',
+                  active ? 'bg-brand text-brand-foreground ring-4 ring-brand/15'
+                    : done ? 'bg-brand/10 text-brand group-hover:bg-brand/20'
+                      : 'bg-secondary text-muted-foreground group-hover:bg-foreground/10 group-hover:text-foreground')}>
                   {done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
                 </span>
                 {s}
@@ -443,68 +424,6 @@ export function SettingsStep({ added, isLive, on, setOn, entries, setEntries }: 
   )
 }
 
-/** "Add a setting": every payload by category, searchable, with what's already added marked. */
-export function SettingCatalog({ open, onOpenChange, added, onPick }: { open: boolean; onOpenChange: (o: boolean) => void; added: string[]; onPick: (k: string) => void }) {
-  const [q, setQ] = useState('')
-  const [cat, setCat] = useState<string>('All')
-  const match = (p: Payload) => (p.label + ' ' + p.blurb).toLowerCase().includes(q.trim().toLowerCase())
-  const groups = CATEGORIES.filter(([c]) => cat === 'All' || c === cat)
-    .map(([c, keys]) => [c, keys.map(byKey).filter(match)] as const)
-    .filter(([, items]) => items.length)
-
-  return (
-    <Dialog open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) setQ('') }}>
-      <DialogContent className="flex max-h-[85svh] flex-col gap-0 p-0 sm:max-w-3xl">
-        <DialogHeader className="space-y-3 border-b px-6 pt-5 pb-4 text-left">
-          <div>
-            <DialogTitle>Add a setting</DialogTitle>
-            <DialogDescription>Pick what this profile should change on devices.</DialogDescription>
-          </div>
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search — try “wifi”, “passcode”, “certificate”" className="pl-9" autoFocus aria-label="Search settings" />
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {['All', ...CATEGORIES.map(([c]) => c)].map((c) => (
-              <button key={c} type="button" onClick={() => setCat(c)}
-                className={cn('rounded-full border px-3 py-1 text-xs transition-colors', cat === c ? 'border-brand/40 bg-brand/10 font-medium text-brand' : 'text-muted-foreground hover:bg-secondary')}>
-                {c}
-              </button>
-            ))}
-          </div>
-        </DialogHeader>
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
-          {groups.map(([c, items]) => (
-            <section key={c} className="space-y-2">
-              <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{c}</h3>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {items.map((p) => {
-                  const Icon = ICONS[p.key] ?? Settings2
-                  const has = added.includes(p.key)
-                  return (
-                    <button key={p.key} type="button" disabled={has} onClick={() => onPick(p.key)}
-                      className="flex items-start gap-3 rounded-lg border p-3 text-left transition-colors enabled:hover:border-brand/40 enabled:hover:bg-brand/5 disabled:opacity-60">
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-secondary text-muted-foreground"><Icon className="size-4" /></span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center justify-between gap-2 text-sm font-medium">
-                          {p.label}
-                          {has && <span className="inline-flex items-center gap-0.5 text-xs font-normal text-brand"><Check className="size-3" />Added</span>}
-                        </span>
-                        <span className="line-clamp-2 text-xs text-muted-foreground">{p.blurb}</span>
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-            </section>
-          ))}
-          {!groups.length && <p className="py-10 text-center text-sm text-muted-foreground">No settings match “{q}”.</p>}
-        </div>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
 // ── 3 · Assign ────────────────────────────────────────────────────────────
 
 export function AssignStep({ draft, set }: { draft: ConfigProfile; set: (p: Partial<ConfigProfile>) => void; settings?: number }) {
@@ -627,49 +546,5 @@ export function AssignStep({ draft, set }: { draft: ConfigProfile; set: (p: Part
         />
       )}
     </div>
-  )
-}
-
-export function TargetColumn({ title, icon: Icon, tone, items, everyone, empty, onAdd, onRemove }: {
-  title: string; icon: typeof Users; tone: 'brand' | 'muted'; items: string[]; everyone?: string; empty: string
-  onAdd: () => void; onRemove: (t: string) => void
-}) {
-  const total = items.reduce((n, t) => n + deviceCountOf(t), 0)
-  return (
-    <Card className="gap-0 p-0">
-      <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
-        <div className="flex items-center gap-2.5">
-          <span className={cn('flex size-8 items-center justify-center rounded-md', tone === 'brand' ? 'bg-brand/10 text-brand' : 'bg-secondary text-muted-foreground')}><Icon className="size-4" /></span>
-          <div>
-            <h3 className="text-sm font-semibold">{title}</h3>
-            <p className="text-xs text-muted-foreground">{everyone ? 'Everyone' : `${items.length} ${items.length === 1 ? 'target' : 'targets'} · ~${total} devices`}</p>
-          </div>
-        </div>
-        {!everyone && <Button size="sm" variant="outline" onClick={onAdd}><Plus className="size-4" />Add</Button>}
-      </div>
-      {everyone ? (
-        <p className="flex items-center gap-2 px-4 py-6 text-sm"><Check className="size-4 text-brand" />{everyone}</p>
-      ) : items.length ? (
-        <ul className="divide-y">
-          {items.map((t) => {
-            const group = deviceGroups.includes(t)
-            return (
-              <li key={t} className="group flex items-center gap-3 px-4 py-2.5">
-                {group ? <Users className="size-4 text-muted-foreground" /> : <MonitorSmartphone className="size-4 text-muted-foreground" />}
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{t}</span>
-                  <span className="block text-xs text-muted-foreground">{group ? `Device group · ${deviceCountOf(t)} devices` : 'Device'}</span>
-                </span>
-                <Button variant="ghost" size="icon-sm" aria-label={`Remove ${t}`} onClick={() => onRemove(t)}><X className="size-4" /></Button>
-              </li>
-            )
-          })}
-        </ul>
-      ) : (
-        <button type="button" onClick={onAdd} className="m-3 rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground transition-colors hover:border-brand/40 hover:bg-brand/5 hover:text-foreground">
-          {empty}
-        </button>
-      )}
-    </Card>
   )
 }
