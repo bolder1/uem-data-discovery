@@ -5,12 +5,11 @@
 //    forward (and out) never scrolls away. The name is edited right there.
 //  • 1 Details — a lone name field is a thin step. New profiles start from a
 //    template; existing ones get an overview of what the profile does.
-//  • 2 Settings — instead of listing all 30 payloads (most off), list only the
-//    settings this profile adds, plus an "Add setting" catalog. The profile
-//    reads as what it does, not what it could do.
+//  • 2 Settings — every payload listed on the left by category, with search and
+//    an On / entry-count badge, so what the profile changes shows at a glance.
 //  • 3 Assign — Include and Exclude side by side under a live reach estimate,
 //    so the outcome is visible before saving.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft, ArrowRight, Check, Plus, Search, X, FileStack, Building2, MonitorSmartphone,
@@ -81,7 +80,8 @@ export function useProfileDraft() {
   // Toggle/group settings can be added but switched off; this holds the ones that are on.
   const [on, setOnSet] = useState<Set<string>>(() => new Set(initial.payloads.filter((k) => byKey(k).shape !== 'list')))
   const isLive = (k: string) => (byKey(k).shape === 'list' ? (entries[k]?.length ?? 0) > 0 : on.has(k))
-  const live = added.filter(isLive)
+  // Every setting that is on counts, whether or not it was "added" (V2 lists them all).
+  const live = [...added, ...payloads.map((p) => p.key).filter((k) => !added.includes(k))].filter(isLive)
 
   const setOn = (k: string, v: boolean) => setOnSet((s) => { const n = new Set(s); if (v) n.add(k); else n.delete(k); return n })
   const setEntriesFor = (k: string, items: Entry[]) => setEntries((e) => ({ ...e, [k]: items }))
@@ -189,7 +189,7 @@ export function ConfigProfileEditorV2() {
       )}
       {step === 1 && (
         <SettingsStep
-          added={st.added} isLive={st.isLive} onAdd={st.addSetting} onRemove={st.removeSetting}
+          added={st.added} isLive={st.isLive}
           on={st.on} setOn={st.setOn} entries={st.entries} setEntries={st.setEntriesFor}
         />
       )}
@@ -216,25 +216,45 @@ export function reachOf(d: ConfigProfile) {
 
 // ── Top bar: steps ────────────────────────────────────────────────────────
 
-/** Numbered underline tabs on the header's bottom edge. Steps after 1 wait for a name. */
+/**
+ * Progress stepper: pill buttons joined by a track that fills as you move on.
+ * Done steps show a check, the current one is filled, upcoming ones are outlined.
+ * Every step is a button (jump back or ahead); steps after 1 wait for a name.
+ */
 export function StepTabs({ step, onPick, locked }: { step: number; onPick: (i: number) => void; locked: boolean }) {
   return (
-    <nav aria-label="Steps" className="-mb-px flex gap-6 overflow-x-auto">
-      {STEPS.map((s, i) => {
-        const active = i === step
-        const done = i < step
-        return (
-          <button key={s} type="button" onClick={() => onPick(i)} disabled={locked && i > 0} aria-current={active ? 'step' : undefined}
-            className={cn('flex shrink-0 items-center gap-2 border-b-2 pb-2.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-              active ? 'border-brand font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
-            <span className={cn('flex size-5 items-center justify-center rounded-full text-[11px] font-semibold',
-              active ? 'bg-brand text-brand-foreground' : done ? 'bg-brand/15 text-brand' : 'bg-secondary text-muted-foreground')}>
-              {done ? <Check className="size-3" /> : i + 1}
-            </span>
-            {s}
-          </button>
-        )
-      })}
+    <nav aria-label="Progress" className="overflow-x-auto pb-3">
+      <ol className="flex w-max items-center">
+        {STEPS.map((s, i) => {
+          const active = i === step
+          const done = i < step
+          const blocked = locked && i > 0
+          return (
+            <li key={s} className="flex items-center">
+              {i > 0 && (
+                <span aria-hidden className="mx-1.5 h-0.5 w-8 overflow-hidden rounded-full bg-border sm:w-14">
+                  <span className={cn('block h-full bg-brand transition-[width] duration-300', i <= step ? 'w-full' : 'w-0')} />
+                </span>
+              )}
+              <button type="button" onClick={() => onPick(i)} disabled={blocked} aria-current={active ? 'step' : undefined}
+                title={blocked ? 'Add a name first' : active ? undefined : `Go to ${s}`}
+                className={cn('group flex cursor-pointer items-center gap-2 rounded-full border py-1 pr-3.5 pl-1 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',
+                  active ? 'border-brand/40 bg-brand/10 font-medium text-brand'
+                    : done ? 'border-transparent text-foreground hover:border-border hover:bg-secondary'
+                      : 'border-transparent text-muted-foreground hover:border-border hover:bg-secondary hover:text-foreground')}>
+                <span className={cn('flex size-6 items-center justify-center rounded-full text-xs font-semibold transition-colors',
+                  active ? 'bg-brand text-brand-foreground shadow-xs'
+                    : done ? 'bg-brand text-brand-foreground'
+                      : 'border border-muted-foreground/40 bg-card group-hover:border-foreground/50')}>
+                  {done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
+                </span>
+                {s}
+                <span className="sr-only">{done ? ' (done)' : active ? ' (current step)' : ''}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
     </nav>
   )
 }
@@ -335,79 +355,91 @@ export function SettingChip({ k }: { k: string }) {
 
 // ── 2 · Settings ──────────────────────────────────────────────────────────
 
-export function SettingsStep({ added, isLive, onAdd, onRemove, on, setOn, entries, setEntries }: {
-  added: string[]; isLive: (k: string) => boolean; onAdd: (k: string) => void; onRemove: (k: string) => void
+/**
+ * Every setting is listed on the left, grouped and searchable — nothing to "add".
+ * A setting is part of the profile once it's switched on (or has entries);
+ * the row's status shows which ones are.
+ */
+export function SettingsStep({ added, isLive, on, setOn, entries, setEntries }: {
+  added: string[]; isLive: (k: string) => boolean
   on: Set<string>; setOn: (k: string, v: boolean) => void
   entries: Record<string, Entry[]>; setEntries: (k: string, items: Entry[]) => void
 }) {
-  const [active, setActive] = useState<string | null>(added[0] ?? null)
-  const [catalog, setCatalog] = useState(false)
-  const payload = active && added.includes(active) ? byKey(active) : null
+  const [active, setActive] = useState<string>(added[0] ?? CATEGORIES[0][1][0])
+  const [q, setQ] = useState('')
+  const payload = byKey(active)
+  const needle = q.trim().toLowerCase()
+  const groups = CATEGORIES
+    .map(([c, keys]) => [c, keys.filter((k) => !needle || (byKey(k).label + ' ' + byKey(k).blurb).toLowerCase().includes(needle))] as const)
+    .filter(([, keys]) => keys.length)
+  const onCount = payloads.filter((p) => isLive(p.key)).length
+  // Open with the selected setting in view: it may sit far down the list.
+  const listBox = useRef<HTMLDivElement>(null)
+  const activeRow = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const center = () => {
+      const box = listBox.current, row = activeRow.current
+      if (box && row) box.scrollTop = row.offsetTop - box.clientHeight / 2 + row.offsetHeight / 2
+    }
+    center()
+    const id = requestAnimationFrame(center) // again once the card has its final height
+    return () => cancelAnimationFrame(id)
+  }, [])
 
   return (
-    <>
-      <Card className="grid gap-0 overflow-hidden p-0 md:h-[max(520px,calc(100svh-230px))] md:grid-cols-[280px_1fr] md:grid-rows-[minmax(0,1fr)]">
-        {/* What this profile changes */}
-        <div className="flex min-h-0 flex-col border-b md:border-r md:border-b-0">
-          <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
-            <div>
-              <h2 className="text-sm font-semibold">In this profile</h2>
-              <p className="text-xs text-muted-foreground">{added.length} {added.length === 1 ? 'setting' : 'settings'}</p>
-            </div>
-            <Button size="sm" onClick={() => setCatalog(true)}><Plus className="size-4" />Add</Button>
+    <Card className="grid gap-0 overflow-hidden p-0 md:h-[max(520px,calc(100svh-230px))] md:grid-cols-[300px_1fr] md:grid-rows-[minmax(0,1fr)]">
+      {/* Every setting, grouped */}
+      <div className="flex min-h-0 flex-col border-b md:border-r md:border-b-0">
+        <div className="space-y-2.5 border-b px-4 py-3">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-sm font-semibold">Settings</h2>
+            <p className="text-xs text-muted-foreground tabular-nums">{onCount} of {payloads.length} on</p>
           </div>
-          <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-2">
-            {added.map((k) => {
-              const p = byKey(k)
-              const Icon = ICONS[k] ?? Settings2
-              const sel = k === active
-              const ok = isLive(k)
-              return (
-                <li key={k} className="group relative">
-                  <button type="button" onClick={() => setActive(k)} aria-current={sel ? 'true' : undefined}
-                    className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-2 pr-9 text-left transition-colors', sel ? 'bg-brand/10' : 'hover:bg-secondary')}>
-                    <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-md', sel ? 'bg-card text-brand shadow-xs' : 'bg-secondary text-muted-foreground')}><Icon className="size-4" /></span>
-                    <span className="min-w-0">
-                      <span className={cn('block truncate text-sm', sel && 'font-medium text-brand')}>{p.label}</span>
-                      <span className={cn('block text-xs', ok ? 'text-muted-foreground' : 'text-amber-700')}>
-                        {!ok ? 'Not set up yet' : p.shape === 'list' ? `${entries[k].length} ${entries[k].length === 1 ? 'entry' : 'entries'}` : 'On'}
-                      </span>
-                    </span>
-                  </button>
-                  <button type="button" onClick={() => { onRemove(k); if (sel) setActive(added.find((x) => x !== k) ?? null) }}
-                    aria-label={`Remove ${p.label}`}
-                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-card hover:text-foreground focus-visible:opacity-100">
-                    <X className="size-3.5" />
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search settings" className="h-8 pl-8" aria-label="Search settings" />
+          </div>
         </div>
-
-        {/* The chosen setting */}
-        <div className="min-w-0 overflow-y-auto p-6">
-          {payload ? (
-            <>
-              {payload.shape === 'toggle' && <TogglePayload payload={payload} on={on.has(payload.key)} setOn={(v) => setOn(payload.key, v)} />}
-              {payload.shape === 'list' && <ListPayload payload={payload} items={entries[payload.key] ?? []} setItems={(i) => setEntries(payload.key, i)} />}
-              {payload.shape === 'group' && <GroupPayload payload={payload} on={on.has(payload.key)} setOn={(v) => setOn(payload.key, v)} />}
-            </>
-          ) : (
-            <div className="flex h-full flex-col items-center justify-center gap-3 py-16 text-center">
-              <span className="flex size-12 items-center justify-center rounded-xl bg-secondary text-muted-foreground"><Plus className="size-6" /></span>
-              <div>
-                <p className="font-medium">{added.length ? 'Pick a setting on the left' : 'This profile changes nothing yet'}</p>
-                <p className="text-sm text-muted-foreground">Add passcode rules, Wi-Fi, restrictions and more.</p>
-              </div>
-              <Button onClick={() => setCatalog(true)}><Plus className="size-4" />Add a setting</Button>
-            </div>
-          )}
+        <div ref={listBox} className="relative min-h-0 flex-1 space-y-3 overflow-y-auto p-2">
+          {groups.map(([c, keys]) => (
+            <section key={c}>
+              <h3 className="px-3 pt-1 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{c}</h3>
+              <ul className="space-y-0.5">
+                {keys.map((k) => {
+                  const p = byKey(k)
+                  const Icon = ICONS[k] ?? Settings2
+                  const sel = k === active
+                  const ok = isLive(k)
+                  const n = entries[k]?.length ?? 0
+                  return (
+                    <li key={k}>
+                      <button ref={sel ? activeRow : undefined} type="button" onClick={() => setActive(k)} aria-current={sel ? 'true' : undefined}
+                        className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left transition-colors', sel ? 'bg-brand/10' : 'hover:bg-secondary')}>
+                        <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-md', sel ? 'bg-card text-brand shadow-xs' : ok ? 'bg-brand/10 text-brand' : 'bg-secondary text-muted-foreground')}><Icon className="size-3.5" /></span>
+                        <span className={cn('min-w-0 flex-1 truncate text-sm', sel && 'font-medium text-brand')}>{p.label}</span>
+                        {ok && (
+                          <span className="shrink-0 rounded-full bg-brand/10 px-1.5 text-[11px] font-medium text-brand tabular-nums">
+                            {p.shape === 'list' ? n : 'On'}
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          ))}
+          {!groups.length && <p className="px-3 py-8 text-center text-sm text-muted-foreground">No settings match “{q}”.</p>}
         </div>
-      </Card>
+      </div>
 
-      <SettingCatalog open={catalog} onOpenChange={setCatalog} added={added} onPick={(k) => { onAdd(k); setActive(k); setCatalog(false) }} />
-    </>
+      {/* The chosen setting */}
+      <div className="min-w-0 overflow-y-auto p-6">
+        {payload.shape === 'toggle' && <TogglePayload payload={payload} on={on.has(payload.key)} setOn={(v) => setOn(payload.key, v)} />}
+        {payload.shape === 'list' && <ListPayload payload={payload} items={entries[payload.key] ?? []} setItems={(i) => setEntries(payload.key, i)} />}
+        {payload.shape === 'group' && <GroupPayload payload={payload} on={on.has(payload.key)} setOn={(v) => setOn(payload.key, v)} />}
+      </div>
+    </Card>
   )
 }
 

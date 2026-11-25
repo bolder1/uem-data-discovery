@@ -161,7 +161,7 @@ export function ConfigProfileV4() {
             </div>
           )}
           {step === 1 && (
-            <SettingsStep added={st.added} isLive={st.isLive} onAdd={st.addSetting} onRemove={st.removeSetting}
+            <SettingsStep added={st.added} isLive={st.isLive}
               on={st.on} setOn={st.setOn} entries={st.entries} setEntries={st.setEntriesFor} />
           )}
           {step === 2 && <AssignStep draft={st.draft} set={st.set} settings={st.live.length} />}
