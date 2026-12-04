@@ -9,6 +9,7 @@ import type {
   Value,
   WindowsPolicy,
 } from '@/data/windowsPolicySchema'
+import { CATEGORIES } from '@/data/windowsPolicySchema'
 
 const allSettings = (cat: CategoryDef) => cat.sections.flatMap((s) => s.settings)
 
@@ -110,6 +111,15 @@ export function isNameTaken(name: string, all: WindowsPolicy[], selfId?: string)
   return all.some((p) => p.id !== selfId && normName(p.name) === n)
 }
 
+/** A free name for a copy: "X (copy)", then "X (copy 2)", "X (copy 3)"… */
+export function copyName(name: string, all: Pick<WindowsPolicy, 'id' | 'name'>[]): string {
+  const taken = (n: string) => isNameTaken(n, all as WindowsPolicy[])
+  if (!taken(`${name} (copy)`)) return `${name} (copy)`
+  let i = 2
+  while (taken(`${name} (copy ${i})`)) i++
+  return `${name} (copy ${i})`
+}
+
 export function parseNumberInput(raw: string, min = 0, max?: number): { value?: number; error?: string } {
   const t = raw.trim()
   if (t === '') return {}
@@ -158,4 +168,17 @@ export function formatValue(setting: SettingDef, value: Value): string {
   if (typeof value === 'boolean') return value ? 'On' : 'Off'
   if (typeof value === 'number') return setting.unit ? `${value} ${setting.unit}` : String(value)
   return label(value)
+}
+
+/** The first chosen category, in chosen order, that has a validation error. */
+export function firstInvalidCategory(
+  chosen: CategoryId[],
+  values: Partial<Record<CategoryId, CategorySettings>>,
+  catalog: CategoryDef[] = CATEGORIES,
+): CategoryId | null {
+  for (const id of chosen) {
+    const cat = catalog.find((c) => c.id === id)
+    if (cat && Object.keys(validateCategory(cat, values[id] ?? {})).length > 0) return id
+  }
+  return null
 }

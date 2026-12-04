@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import type { CategoryId, CategorySettings, WindowsPolicy } from '@/data/windowsPolicySchema'
 import { seedWindowsPolicies } from '@/data/windowsPolicies'
-import { movePolicy } from '@/lib/windowsPolicy'
+import { copyName, movePolicy } from '@/lib/windowsPolicy'
 
 const CURRENT_USER = 'gautam'
 const uid = () => `wp-${Math.random().toString(36).slice(2, 9)}`
@@ -63,7 +63,7 @@ export function WindowsPolicyProvider({ children }: { children: ReactNode }) {
       const copy: WindowsPolicy = {
         ...src,
         id: uid(),
-        name: `${src.name} (copy)`,
+        name: copyName(src.name, list),
         order: list.length + 1,
         enabled: false,
         audit: stamp(),

@@ -70,7 +70,7 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
   const groupsDirty = !!groups && !!policy && !same([...groups].sort(), [...policy.groupIds].sort())
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      (cardDirty || groupsDirty) && currentLocation.pathname !== nextLocation.pathname,
+      !!policy && (cardDirty || groupsDirty) && currentLocation.pathname !== nextLocation.pathname,
   )
 
   if (!policy) {
@@ -136,7 +136,7 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
         actions={
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon" aria-label="Policy actions">
+              <Button variant="outline" size="icon" aria-label="Policy actions" disabled={!!editing || !!groups}>
                 <MoreVertical className="size-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -355,6 +355,8 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
         policy={deleting ? policy : null}
         onCancel={() => setDeleting(false)}
         onConfirm={() => {
+          setEditing(null)
+          setGroups(null)
           remove(policy.id)
           navigate(WP_BASE)
         }}

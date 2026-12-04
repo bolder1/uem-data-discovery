@@ -85,7 +85,10 @@ function SectionCard({
   const main = visible.filter((s) => !s.advanced)
   const advanced = visible.filter((s) => s.advanced)
   // Open Advanced by default when something in it is already set or has an error.
-  const [open, setOpen] = useState(() => advanced.some((s) => values[s.id] !== undefined || errors[s.id]))
+  const [open, setOpen] = useState(() => advanced.some((s) => values[s.id] !== undefined))
+  // An error inside Advanced always shows, even if the admin collapsed it.
+  const hasError = advanced.some((s) => errors[s.id])
+  const expanded = open || hasError
 
   const row = (s: (typeof visible)[number]) => (
     <SettingRow
@@ -107,14 +110,14 @@ function SectionCard({
         <div className="mt-1 border-t pt-2">
           <button
             type="button"
-            aria-expanded={open}
+            aria-expanded={expanded}
             onClick={() => setOpen((o) => !o)}
             className="flex items-center gap-1.5 py-1 text-sm font-medium text-muted-foreground hover:text-foreground"
           >
-            <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} />
+            <ChevronDown className={cn('size-4 transition-transform', expanded && 'rotate-180')} />
             Advanced ({advanced.length})
           </button>
-          {open && <div className="divide-y">{advanced.map(row)}</div>}
+          {expanded && <div className="divide-y">{advanced.map(row)}</div>}
         </div>
       )}
     </Card>

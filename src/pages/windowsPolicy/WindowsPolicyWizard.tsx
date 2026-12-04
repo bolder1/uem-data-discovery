@@ -14,7 +14,7 @@ import { ManagedSummary } from '@/components/windowsPolicy/ManagedSummary'
 import { GroupPicker } from '@/components/windowsPolicy/GroupPicker'
 import { groupName, WP_BASE } from '@/components/windowsPolicy/policyMeta'
 import { CATEGORIES, type CategoryId, type CategorySettings } from '@/data/windowsPolicySchema'
-import { buildPolicy, isNameTaken, kioskAppProblem, validateCategory, type PolicyDraft } from '@/lib/windowsPolicy'
+import { buildPolicy, firstInvalidCategory, isNameTaken, kioskAppProblem, validateCategory, type PolicyDraft } from '@/lib/windowsPolicy'
 import { useWindowsPolicies } from '@/store/WindowsPolicyContext'
 import { cn } from '@/lib/utils'
 
@@ -95,6 +95,9 @@ export function WindowsPolicyWizard() {
   }
 
   const back = () => {
+    // Leaving the Configure step any way but Next drops the shortcut back to
+    // Review, so categories ticked meanwhile get walked and validated.
+    setReturnToReview(false)
     if (step === 0) return navigate(WP_BASE)
     if (step === 2 && sub > 0) return setSub(sub - 1)
     if (step === 3) setSub(Math.max(0, chosen.length - 1))
@@ -108,6 +111,14 @@ export function WindowsPolicyWizard() {
   }
 
   const save = () => {
+    // Backstop: never save a chosen category that still has errors.
+    const bad = firstInvalidCategory(chosen.map((c) => c.id), draft.values)
+    if (bad) {
+      setTried((t) => ({ ...t, [bad]: true }))
+      setReturnToReview(true)
+      setSub(chosen.findIndex((c) => c.id === bad))
+      return setStep(2)
+    }
     const created = addPolicy(buildPolicy(draft, policies.length + 1, CATEGORIES))
     saved.current = true
     navigate(`${WP_BASE}/${created.id}`, { state: { justSaved: true } })
@@ -129,7 +140,11 @@ export function WindowsPolicyWizard() {
       />
 
       <Card className="p-6">
-        <Stepper steps={STEPS} current={step} onStepClick={(i) => i < step && setStep(i)} />
+        <Stepper steps={STEPS} current={step} onStepClick={(i) => {
+            if (i >= step) return
+            setReturnToReview(false)
+            setStep(i)
+          }} />
         {step === 2 && chosen.length > 1 && (
           <div className="mt-5 flex flex-wrap gap-2 border-t pt-4" aria-label="Categories to configure">
             {chosen.map((c, i) => (

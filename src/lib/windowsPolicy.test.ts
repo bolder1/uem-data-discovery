@@ -3,6 +3,8 @@ import { Settings } from 'lucide-react'
 import type { CategoryDef, SettingDef, WindowsPolicy } from '@/data/windowsPolicySchema'
 import {
   buildPolicy,
+  copyName,
+  firstInvalidCategory,
   effectiveSettings,
   isVisible,
   isNameTaken,
@@ -218,5 +220,32 @@ describe('validateCategory', () => {
   })
   it('validateCategory reports number errors', () => {
     expect(validateCategory(fixture, { days: -2 })).toEqual({ days: 'Must be 0 or more' })
+  })
+})
+
+describe('copyName', () => {
+  const named = (...names: string[]) => names.map((name, i) => ({ id: `p${i}`, name }) as WindowsPolicy)
+
+  it('uses "(copy)" when that name is free', () => {
+    expect(copyName('Kiosk', named('Kiosk'))).toBe('Kiosk (copy)')
+  })
+
+  it('counts up when "(copy)" is taken, ignoring case and spaces', () => {
+    expect(copyName('Kiosk', named('Kiosk', 'kiosk  (COPY)'))).toBe('Kiosk (copy 2)')
+    expect(copyName('Kiosk', named('Kiosk', 'Kiosk (copy)', 'Kiosk (copy 2)'))).toBe('Kiosk (copy 3)')
+  })
+})
+
+describe('firstInvalidCategory', () => {
+  it('returns the first chosen category with errors, in chosen order', () => {
+    expect(firstInvalidCategory(['osUpdates', 'kiosk'], {})).toBe('kiosk')
+  })
+
+  it('returns null when every chosen category is valid', () => {
+    expect(firstInvalidCategory(['osUpdates'], {})).toBeNull()
+  })
+
+  it('ignores categories that are not chosen', () => {
+    expect(firstInvalidCategory(['osUpdates'], { kiosk: {} })).toBeNull()
   })
 })
