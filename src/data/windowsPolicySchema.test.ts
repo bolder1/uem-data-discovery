@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CATEGORIES } from './windowsPolicySchema'
 import { LIVE_SETTINGS } from './windowsLiveInventory'
 import { conditionSettings } from '@/lib/windowsPolicy'
+import { seedWindowsPolicies } from './windowsPolicies'
 
 const all = CATEGORIES.flatMap((c) =>
   c.sections.flatMap((s) => s.settings.map((setting) => ({ cat: c, section: s, setting }))),
@@ -65,6 +66,28 @@ describe('windows policy schema', () => {
       (s) => s.id === 'accounts',
     )!.settings
     expect(win11.map((r) => r.setting.id).sort()).toEqual(accounts.map((s) => s.id).sort())
+  })
+
+  it('seed policies only use schema setting ids and valid option values', () => {
+    const problems: string[] = []
+    for (const p of seedWindowsPolicies) {
+      for (const [catId, values] of Object.entries(p.categories)) {
+        const cat = CATEGORIES.find((c) => c.id === catId)
+        if (!cat) {
+          problems.push(`${p.name}: unknown category ${catId}`)
+          continue
+        }
+        const defs = cat.sections.flatMap((s) => s.settings)
+        for (const [key, value] of Object.entries(values ?? {})) {
+          const def = defs.find((d) => d.id === key)
+          if (!def) problems.push(`${p.name}: ${catId}.${key}`)
+          else if (def.options && !(Array.isArray(value) ? value : [value]).every((v) => def.options!.some((o) => o.value === v)))
+            problems.push(`${p.name}: ${catId}.${key}=${String(value)}`)
+        }
+      }
+    }
+    expect(problems).toEqual([])
+    expect(seedWindowsPolicies.map((p) => p.order)).toEqual([1, 2, 3])
   })
 
   it('options exist for every choice control', () => {

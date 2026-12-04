@@ -68,7 +68,7 @@ const contentFilteringChildren: NavLeaf[] = [
 // live page; the rest are stubbed the way the other modules fill in over time.
 const mobileDeviceMgmtChildren: NavLeaf[] = [
   { label: 'Application Management', icon: AppWindow, to: AM_BASE },
-  { label: 'Policies', icon: ShieldCheck, to: `${AM_BASE}/policies` },
+  { label: 'Policies', icon: ShieldCheck, to: `${MDM_BASE}/windows/policies` },
   { label: 'Apple App Library', icon: LayoutGrid, to: `${MDM_BASE}/apple/app-library` },
   { label: 'Categories', icon: Tag, to: `${MDM_BASE}/categories` },
   { label: 'Geofencing', icon: MapPin, inert: true },

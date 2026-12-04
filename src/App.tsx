@@ -10,7 +10,8 @@ import { ApplicationManagementProvider } from '@/store/ApplicationManagementCont
 import { AppShell } from '@/components/layout/AppShell'
 import { Placeholder } from '@/pages/Placeholder'
 import { ApplicationManagement } from '@/pages/applicationManagement/ApplicationManagement'
-import { ApplicationPolicies } from '@/pages/applicationManagement/ApplicationPolicies'
+import { WindowsPoliciesList } from '@/pages/windowsPolicy/WindowsPoliciesList'
+import { WindowsPolicyProvider } from '@/store/WindowsPolicyContext'
 import { Dashboard } from '@/pages/v2/Dashboard'
 import { SourcesCatalog } from '@/pages/v2/SourcesCatalog'
 import { ProviderDetail } from '@/pages/v2/ProviderDetail'
@@ -60,9 +61,13 @@ const router = createBrowserRouter([
         path: 'application-management',
         children: [
           { index: true, element: <ApplicationManagement /> },
-          { path: 'policies', element: <ApplicationPolicies /> },
+          // Old address of the policies page; drawers still link here.
+          { path: 'policies', element: <Navigate to="/mdm/windows/policies" replace /> },
         ],
       },
+      { path: 'mdm/windows/policies', element: <WindowsPoliciesList /> },
+      { path: 'mdm/windows/policies/new', element: <Placeholder /> },
+      { path: 'mdm/windows/policies/:policyId', element: <Placeholder /> },
       { path: 'mdm/apple/app-library', element: <AppLibrary /> },
       { path: 'mdm/apple/app-library/:appId', element: <AppSetupPage /> },
       { path: 'mdm/categories', element: <CategoriesPage /> },
@@ -82,9 +87,11 @@ export default function App() {
       <ContentFilteringProvider>
         <ApplicationManagementProvider>
           <AppLibraryProvider>
-            <TooltipProvider delayDuration={200}>
-              <RouterProvider router={router} />
-            </TooltipProvider>
+            <WindowsPolicyProvider>
+              <TooltipProvider delayDuration={200}>
+                <RouterProvider router={router} />
+              </TooltipProvider>
+            </WindowsPolicyProvider>
           </AppLibraryProvider>
         </ApplicationManagementProvider>
       </ContentFilteringProvider>
