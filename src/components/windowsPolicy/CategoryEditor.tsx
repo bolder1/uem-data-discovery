@@ -4,7 +4,7 @@
 // settings are not drawn, but their values stay in `values` so switching back
 // restores them.
 import { useEffect, useState } from 'react'
-import { ArrowRight, ChevronDown, Check, Info } from 'lucide-react'
+import { ArrowRight, ChevronDown, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { sectionIcon, type CategoryDef, type CategorySettings, type SectionDef, type Value } from '@/data/windowsPolicySchema'
@@ -238,17 +238,12 @@ function SectionCard({
         >
           <span
             className={cn(
-              'relative flex size-8 shrink-0 items-center justify-center rounded-lg border',
+              'flex size-8 shrink-0 items-center justify-center rounded-lg border',
               configuredCount > 0 ? 'bg-card text-foreground' : 'bg-secondary/60 text-muted-foreground',
             )}
             aria-hidden="true"
           >
             <Icon className="size-4" />
-            {configuredCount > 0 && (
-              <span className="absolute -right-1 -bottom-1 flex size-3.5 items-center justify-center rounded-full bg-foreground text-background ring-2 ring-card">
-                <Check className="size-2.5" />
-              </span>
-            )}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold text-foreground">{section.title}</span>
