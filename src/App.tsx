@@ -28,6 +28,9 @@ import { AppLibrary } from '@/pages/apps/AppLibrary'
 import { AppSetupPage } from '@/pages/apps/AppSetupPage'
 import { CategoriesPage } from '@/pages/apps/CategoriesPage'
 import { AppLibraryProvider } from '@/store/AppLibraryContext'
+import { ProfilesProvider } from '@/store/ProfilesContext'
+import { ProfilesList } from '@/pages/profiles/ProfilesList'
+import { ConfigProfileRoute } from '@/pages/profiles/ConfigProfileRoute'
 import { DevicesList } from '@/pages/devices/DevicesList'
 import { DeviceDetail } from '@/pages/devices/DeviceDetail'
 import { DeviceActivityPage } from '@/pages/devices/DeviceActivityPage'
@@ -70,6 +73,9 @@ const router = createBrowserRouter([
       { path: 'mdm/windows/policies', element: <WindowsPoliciesList /> },
       { path: 'mdm/windows/policies/new', element: <WindowsPolicyWizard /> },
       { path: 'mdm/windows/policies/:policyId', element: <WindowsPolicyDetail /> },
+      { path: 'mdm/apple/profiles', element: <ProfilesList /> },
+      { path: 'mdm/apple/profiles/new', element: <ConfigProfileRoute />, handle: { wide: true } },
+      { path: 'mdm/apple/profiles/:profileId', element: <ConfigProfileRoute />, handle: { wide: true } },
       { path: 'mdm/apple/app-library', element: <AppLibrary /> },
       { path: 'mdm/apple/app-library/:appId', element: <AppSetupPage /> },
       { path: 'mdm/categories', element: <CategoriesPage /> },
@@ -90,9 +96,11 @@ export default function App() {
         <ApplicationManagementProvider>
           <AppLibraryProvider>
             <WindowsPolicyProvider>
-              <TooltipProvider delayDuration={200}>
-                <RouterProvider router={router} />
-              </TooltipProvider>
+              <ProfilesProvider>
+                <TooltipProvider delayDuration={200}>
+                  <RouterProvider router={router} />
+                </TooltipProvider>
+              </ProfilesProvider>
             </WindowsPolicyProvider>
           </AppLibraryProvider>
         </ApplicationManagementProvider>
