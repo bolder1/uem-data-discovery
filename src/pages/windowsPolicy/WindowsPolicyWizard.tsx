@@ -164,7 +164,7 @@ export function WindowsPolicyWizard() {
       {step === BASICS && (
         <div className="mx-auto w-full max-w-4xl">
           <Card className="gap-0 p-0">
-            <div className="grid gap-5 p-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="space-y-5 p-6">
               <div className="space-y-1.5">
                 <Label htmlFor="wp-name">
                   Name<span className="text-destructive">*</span>
