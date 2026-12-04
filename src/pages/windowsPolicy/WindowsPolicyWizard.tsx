@@ -4,9 +4,9 @@
 //   Basics → Configure → Assign → Review & save
 // There is no "What to manage" step: every category is listed in Configure,
 // and a category is part of the policy once anything in it is set.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useBlocker, useNavigate } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, ChevronDown } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -35,7 +35,7 @@ export function WindowsPolicyWizard() {
   const saved = useRef(false)
 
   const [step, setStep] = useState(BASICS)
-  const [active, setActive] = useState<CategoryId | null>(CATEGORIES[0].id)
+  const [active, setActive] = useState<CategoryId>(CATEGORIES[0].id)
   const [tried, setTried] = useState<Record<string, boolean>>({})
   const [draft, setDraft] = useState<PolicyDraft>({ name: '', description: '', chosen: [], values: {}, groupIds: [] })
   // 1 = highest. A new policy goes to the bottom unless the admin picks a place.
@@ -310,8 +310,8 @@ function ConfigureStep({
   kioskContext,
   emptyError,
 }: {
-  active: CategoryId | null
-  setActive: (id: CategoryId | null) => void
+  active: CategoryId
+  setActive: (id: CategoryId) => void
   values: PolicyDraft['values']
   onChange: (id: CategoryId, v: CategorySettings) => void
   errorsFor: (id: CategoryId) => Record<string, string>
@@ -319,85 +319,73 @@ function ConfigureStep({
   kioskContext: { catalogApps: string[]; onAddAppCatalog: () => void }
   emptyError: boolean
 }) {
+  const cat = CATEGORIES.find((c) => c.id === active)!
   const count = (id: CategoryId) => managedSettings(CATEGORIES.find((c) => c.id === id)!, values[id] ?? {}).length
   const onCount = CATEGORIES.filter((c) => count(c.id) > 0).length
 
-  // When another step opens a category (a validation jump, "Add App Catalog"), bring it into view.
-  const first = useRef(true)
-  useEffect(() => {
-    if (first.current) {
-      first.current = false
-      return
-    }
-    if (active) document.getElementById(`cat-${active}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' })
-  }, [active])
-
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-sm text-muted-foreground">Settings you leave alone stay Not configured: devices keep what they have.</p>
-        <p className="text-xs text-muted-foreground tabular-nums">
-          {onCount} of {CATEGORIES.length} configured
-        </p>
-      </div>
-      {emptyError && <p className="text-sm text-destructive">Configure at least one setting</p>}
-
-      <Card className="gap-0 divide-y overflow-hidden p-0">
-        {CATEGORIES.map((c) => {
-          const open = c.id === active
-          const n = count(c.id)
-          const bad = hasErrors(c.id)
-          return (
-            <section key={c.id} id={`cat-${c.id}`} className="scroll-mt-40">
-              <h2>
+    <Card className="grid gap-0 overflow-hidden p-0 md:h-[max(520px,calc(100svh-230px))] md:grid-cols-[280px_1fr] md:grid-rows-[minmax(0,1fr)]">
+      <div className="flex min-h-0 flex-col border-b md:border-r md:border-b-0">
+        <div className="border-b px-4 py-3">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-sm font-semibold">Categories</h2>
+            <p className="text-xs text-muted-foreground tabular-nums">
+              {onCount} of {CATEGORIES.length} configured
+            </p>
+          </div>
+          {emptyError && <p className="mt-1 text-xs text-destructive">Configure at least one setting</p>}
+        </div>
+        <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-2">
+          {CATEGORIES.map((c) => {
+            const sel = c.id === active
+            const n = count(c.id)
+            const bad = hasErrors(c.id)
+            return (
+              <li key={c.id}>
                 <button
                   type="button"
-                  aria-expanded={open}
-                  aria-controls={`cat-${c.id}-body`}
-                  onClick={() => setActive(open ? null : c.id)}
-                  className="flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-secondary/50"
+                  onClick={() => setActive(c.id)}
+                  aria-current={sel ? 'true' : undefined}
+                  className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left transition-colors', sel ? 'bg-brand/10' : 'hover:bg-secondary')}
                 >
                   <span
                     className={cn(
-                      'flex size-9 shrink-0 items-center justify-center rounded-lg border',
-                      n ? 'bg-card text-foreground' : 'bg-secondary text-muted-foreground',
+                      'flex size-7 shrink-0 items-center justify-center rounded-md',
+                      sel ? 'bg-card text-brand shadow-xs' : n ? 'bg-brand/10 text-brand' : 'bg-secondary text-muted-foreground',
                     )}
                   >
-                    <c.icon className="size-4" />
+                    <c.icon className="size-3.5" />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold">{c.label}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{c.description}</span>
-                  </span>
+                  <span className={cn('min-w-0 flex-1 truncate text-sm', sel && 'font-medium text-brand')}>{c.label}</span>
                   {bad ? (
-                    <span className="shrink-0 text-xs font-medium text-destructive">Needs a fix</span>
-                  ) : n > 0 ? (
-                    <span className="shrink-0 rounded-full border px-2 py-px text-xs font-medium tabular-nums">
-                      {n} {n === 1 ? 'setting' : 'settings'}
-                    </span>
+                    <span className="shrink-0 rounded-full bg-destructive/10 px-1.5 text-[11px] font-medium text-destructive">Fix</span>
                   ) : (
-                    <span className="shrink-0 text-xs text-muted-foreground">Not configured</span>
+                    n > 0 && (
+                      <span className="shrink-0 rounded-full bg-brand/10 px-1.5 text-[11px] font-medium text-brand tabular-nums">{n}</span>
+                    )
                   )}
-                  <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')} />
                 </button>
-              </h2>
-              {open && (
-                <div id={`cat-${c.id}-body`} className="border-t bg-card px-5 pb-4 pl-[4.75rem]">
-                  <CategoryEditor
-                    flat
-                    category={c}
-                    values={values[c.id] ?? {}}
-                    onChange={(v) => onChange(c.id, v)}
-                    errors={errorsFor(c.id)}
-                    context={c.id === 'kiosk' ? kioskContext : undefined}
-                  />
-                </div>
-              )}
-            </section>
-          )
-        })}
-      </Card>
-    </div>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+
+      <div className="min-w-0 overflow-y-auto p-6">
+        <div className="mb-4">
+          <h2 className="text-base font-semibold">{cat.label}</h2>
+          <p className="text-sm text-muted-foreground">Settings you leave alone stay Not configured: devices keep what they have.</p>
+        </div>
+        <CategoryEditor
+          key={cat.id}
+          category={cat}
+          values={values[cat.id] ?? {}}
+          onChange={(v) => onChange(cat.id, v)}
+          errors={errorsFor(cat.id)}
+          context={cat.id === 'kiosk' ? kioskContext : undefined}
+        />
+      </div>
+    </Card>
   )
 }
 
