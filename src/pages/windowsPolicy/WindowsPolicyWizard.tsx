@@ -11,8 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { DiscardDraftDialog } from '@/components/common'
+import { Counter, DiscardDraftDialog } from '@/components/common'
 import { PageFooter } from '@/components/layout/PageFooter'
 import { StepTabs } from '@/pages/profiles/ConfigProfileEditorV2'
 import { CategoryEditor } from '@/components/windowsPolicy/CategoryEditor'
@@ -183,21 +182,20 @@ export function WindowsPolicyWizard() {
               <div className="space-y-1.5">
                 <Label htmlFor="wp-priority">Priority</Label>
                 <p className="text-xs text-muted-foreground">1 is highest. The higher policy wins a conflict.</p>
-                <Select value={String(priority)} onValueChange={(v) => setPriority(Number(v))}>
-                  <SelectTrigger id="wp-priority" className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {policies.map((p, i) => (
-                      <SelectItem key={p.id} value={String(i + 1)}>
-                        {i + 1} · above {p.name}
-                      </SelectItem>
-                    ))}
-                    <SelectItem value={String(policies.length + 1)}>
-                      {policies.length + 1} · {policies.length ? 'last' : 'first policy'}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Counter id="wp-priority" label="Priority" value={priority} onChange={setPriority} min={1} max={policies.length + 1} />
+                  <p className="text-sm text-muted-foreground">
+                    {priority <= policies.length ? (
+                      <>
+                        Above <span className="font-medium text-foreground">{policies[priority - 1].name}</span>
+                      </>
+                    ) : policies.length ? (
+                      'Last, below every other policy'
+                    ) : (
+                      'The first policy'
+                    )}
+                  </p>
+                </div>
               </div>
             </div>
           </Card>
