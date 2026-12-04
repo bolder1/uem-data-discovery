@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { Settings } from 'lucide-react'
-import type { CategoryDef, SettingDef, WindowsPolicy } from '@/data/windowsPolicySchema'
+import { CATEGORIES, type CategoryDef, type SettingDef, type WindowsPolicy } from '@/data/windowsPolicySchema'
 import {
   buildPolicy,
   copyName,
   firstInvalidCategory,
   effectiveSettings,
   isVisible,
+  linkedSections,
+  visibleCounts,
   isNameTaken,
   kioskAppProblem,
   managedSettings,
@@ -247,5 +249,22 @@ describe('firstInvalidCategory', () => {
 
   it('ignores categories that are not chosen', () => {
     expect(firstInvalidCategory(['osUpdates'], { kiosk: {} })).toBeNull()
+  })
+})
+
+describe('section links', () => {
+  const os = CATEGORIES.find((c) => c.id === 'osUpdates')!
+
+  it('lists sections whose settings depend on this section', () => {
+    expect(linkedSections(os, 'install')).toEqual(['source', 'schedule'])
+  })
+
+  it('has no links for a section nothing depends on', () => {
+    expect(linkedSections(os, 'restarts')).toEqual([])
+  })
+
+  it('counts visible settings per section', () => {
+    expect(visibleCounts(os, {}).schedule).toBe(0)
+    expect(visibleCounts(os, { autoUpdate: 'scheduled' }).schedule).toBe(3)
   })
 })

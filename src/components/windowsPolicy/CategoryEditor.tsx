@@ -1,14 +1,21 @@
-// One category's settings as stacked section cards. With several sections each
-// card folds open and shut (no side index), and every section has a collapsed
-// Advanced group. Hidden (show-when) settings are not drawn, but their values
-// stay in `values` so switching back restores them.
-import { useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+// One category's settings. Several sections form an accordion: one open at a
+// time, numbered so it's clear more follow, with a heads-up whenever a change
+// here adds or removes settings in another section. Hidden (show-when)
+// settings are not drawn, but their values stay in `values` so switching back
+// restores them.
+import { useEffect, useState } from 'react'
+import { ArrowRight, ChevronDown, Check, Info } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import type { CategoryDef, CategorySettings, SectionDef, Value } from '@/data/windowsPolicySchema'
-import { isVisible } from '@/lib/windowsPolicy'
+import { isVisible, linkedSections, visibleCounts } from '@/lib/windowsPolicy'
 import { cn } from '@/lib/utils'
 import { SettingRow, type SettingContext } from './SettingRow'
+
+interface Notice {
+  from: string
+  changes: { id: string; delta: number }[]
+}
 
 export function CategoryEditor({
   category,
@@ -23,45 +30,95 @@ export function CategoryEditor({
   errors?: Record<string, string>
   context?: SettingContext
 }) {
+  const sections = category.sections
+  const collapsible = sections.length > 1
+  const hasError = (s: SectionDef) => s.settings.some((d) => errors[d.id])
+  const setIn = (s: SectionDef) => s.settings.filter((d) => values[d.id] !== undefined).length
+  const title = (id: string) => sections.find((s) => s.id === id)?.title ?? id
+
+  const [openId, setOpenId] = useState<string | null>(() => (sections.find(hasError) ?? sections[0]).id)
+  // Sections that gained settings from a change elsewhere, until they're opened.
+  const [fresh, setFresh] = useState<Record<string, number>>({})
+  const [notice, setNotice] = useState<Notice | null>(null)
+
+  const open = (id: string | null) => {
+    setOpenId(id)
+    if (id) setFresh(({ [id]: _seen, ...rest }) => rest)
+  }
+
+  // When validation flags a section that's folded, open it so the error is seen.
+  const errorKey = Object.keys(errors).sort().join()
+  useEffect(() => {
+    const current = sections.find((s) => s.id === openId)
+    if (current && hasError(current)) return
+    const bad = sections.find(hasError)
+    if (bad) open(bad.id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [errorKey])
+
   const set = (id: string, v: Value | undefined) => {
     const next = { ...values }
     if (v === undefined) delete next[id]
     else next[id] = v
+    if (collapsible) {
+      const from = sections.find((s) => s.settings.some((d) => d.id === id))!.id
+      const before = visibleCounts(category, values)
+      const after = visibleCounts(category, next)
+      const changes = sections
+        .filter((s) => s.id !== from && after[s.id] !== before[s.id])
+        .map((s) => ({ id: s.id, delta: after[s.id] - before[s.id] }))
+      if (changes.length) {
+        setNotice({ from, changes })
+        setFresh((f) => {
+          const out = { ...f }
+          for (const c of changes) {
+            const n = (out[c.id] ?? 0) + c.delta
+            if (n > 0) out[c.id] = n
+            else delete out[c.id]
+          }
+          return out
+        })
+      }
+    }
     onChange(next)
   }
-  const collapsible = category.sections.length > 1
-  const setIn = (s: SectionDef) => s.settings.filter((d) => values[d.id] !== undefined).length
-  // Start with the first section open, plus any that already hold a value.
-  const [open, setOpen] = useState<Set<string>>(
-    () => new Set(category.sections.filter((s, i) => i === 0 || setIn(s) > 0).map((s) => s.id)),
-  )
-  const toggle = (id: string) =>
-    setOpen((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
 
+  const cardFor = (s: SectionDef, i: number) => (
+    <SectionCard
+      key={s.id}
+      id={`section-${category.id}-${s.id}`}
+      category={category}
+      section={s}
+      values={values}
+      errors={errors}
+      context={context}
+      onSet={set}
+      collapsible={collapsible}
+      index={i}
+      total={sections.length}
+      open={!collapsible || openId === s.id}
+      onToggle={() => open(openId === s.id ? null : s.id)}
+      configuredCount={setIn(s)}
+      bad={hasError(s)}
+      freshCount={fresh[s.id] ?? 0}
+      links={linkedSections(category, s.id)}
+      notice={notice?.from === s.id ? notice : null}
+      onDismissNotice={() => setNotice(null)}
+      titleOf={title}
+      onOpen={open}
+      next={sections[i + 1]}
+    />
+  )
+
+  if (!collapsible) return cardFor(sections[0], 0)
+
+  const done = sections.filter((s) => setIn(s) > 0).length
   return (
-    <div className="space-y-3">
-      {category.sections.map((s) => (
-        <SectionCard
-          key={s.id}
-          id={`section-${category.id}-${s.id}`}
-          category={category}
-          section={s}
-          values={values}
-          errors={errors}
-          context={context}
-          onSet={set}
-          collapsible={collapsible}
-          // A section with an error always shows, even if it was folded.
-          open={!collapsible || open.has(s.id) || s.settings.some((d) => errors[d.id])}
-          onToggle={() => toggle(s.id)}
-          configuredCount={setIn(s)}
-        />
-      ))}
+    <div className="space-y-2">
+      <p className="text-xs text-muted-foreground tabular-nums">
+        {sections.length} sections · {done} with settings · open one at a time
+      </p>
+      <Card className="gap-0 divide-y overflow-hidden p-0">{sections.map(cardFor)}</Card>
     </div>
   )
 }
@@ -75,9 +132,19 @@ function SectionCard({
   context,
   onSet,
   collapsible,
+  index,
+  total,
   open,
   onToggle,
   configuredCount,
+  bad,
+  freshCount,
+  links,
+  notice,
+  onDismissNotice,
+  titleOf,
+  onOpen,
+  next,
 }: {
   id: string
   category: CategoryDef
@@ -87,9 +154,19 @@ function SectionCard({
   context?: SettingContext
   onSet: (id: string, v: Value | undefined) => void
   collapsible: boolean
+  index: number
+  total: number
   open: boolean
   onToggle: () => void
   configuredCount: number
+  bad: boolean
+  freshCount: number
+  links: string[]
+  notice: Notice | null
+  onDismissNotice: () => void
+  titleOf: (id: string) => string
+  onOpen: (id: string) => void
+  next?: SectionDef
 }) {
   const visible = section.settings.filter((s) => isVisible(category, s, values))
   const main = visible.filter((s) => !s.advanced)
@@ -110,81 +187,143 @@ function SectionCard({
     />
   )
 
-  const heading = (
-    <span className="min-w-0 flex-1">
-      <span className="block text-sm font-semibold text-foreground">{section.title}</span>
-      {section.description && <span className="mt-0.5 block text-xs text-muted-foreground">{section.description}</span>}
-    </span>
+  const settingsBlock = (
+    <>
+      {main.length === 0 && advanced.length === 0 && (
+        <p className="py-3 text-sm text-muted-foreground">Nothing to set here with your current choices.</p>
+      )}
+      <div className="divide-y">{main.map(row)}</div>
+      {advanced.length > 0 && (
+        <div className="mt-1 border-t pt-2">
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setAdvOpen((o) => !o)}
+            className="flex items-center gap-1.5 py-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+          >
+            <ChevronDown className={cn('size-4 transition-transform', expanded && 'rotate-180')} />
+            Advanced ({advanced.length})
+          </button>
+          {expanded && <div className="divide-y">{advanced.map(row)}</div>}
+        </div>
+      )}
+    </>
   )
 
-  // A category with one section: the page already names it and frames it, so
-  // draw the settings straight onto it instead of a card inside a card.
+  // A category with one section: the page already names it and frames it.
   if (!collapsible) {
     return (
       <div id={id} className="scroll-mt-4">
         {section.description && <p className="text-xs text-muted-foreground">{section.description}</p>}
-        <div className="divide-y">{main.map(row)}</div>
-        {advanced.length > 0 && (
-          <div className="mt-1 border-t pt-2">
-            <button
-              type="button"
-              aria-expanded={expanded}
-              onClick={() => setAdvOpen((o) => !o)}
-              className="flex items-center gap-1.5 py-1 text-sm font-medium text-muted-foreground hover:text-foreground"
-            >
-              <ChevronDown className={cn('size-4 transition-transform', expanded && 'rotate-180')} />
-              Advanced ({advanced.length})
-            </button>
-            {expanded && <div className="divide-y">{advanced.map(row)}</div>}
-          </div>
-        )}
+        {settingsBlock}
       </div>
     )
   }
 
+  const describe = (c: { id: string; delta: number }) =>
+    c.delta > 0
+      ? `${c.delta} ${c.delta === 1 ? 'setting' : 'settings'} added to ${titleOf(c.id)}`
+      : `${-c.delta} ${c.delta === -1 ? 'setting' : 'settings'} in ${titleOf(c.id)} no longer ${c.delta === -1 ? 'applies' : 'apply'}`
+
   return (
-    <Card id={id} className="scroll-mt-4 gap-0 overflow-hidden p-0">
-      {collapsible ? (
-        <h3>
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={`${id}-body`}
-            onClick={onToggle}
-            className="flex w-full items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-secondary/40"
-          >
-            {heading}
-            {configuredCount > 0 && (
-              <span className="shrink-0 rounded-full bg-secondary px-2 py-px text-[11px] font-medium text-secondary-foreground tabular-nums">
-                {configuredCount} set
-              </span>
+    <section id={id} className={cn('scroll-mt-4', open && 'bg-secondary/20')}>
+      <h3>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={`${id}-body`}
+          onClick={onToggle}
+          className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-secondary/50"
+        >
+          <span
+            className={cn(
+              'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium tabular-nums',
+              configuredCount > 0 ? 'border-foreground/20 bg-card text-foreground' : 'text-muted-foreground',
             )}
-            <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')} />
-          </button>
-        </h3>
-      ) : (
-        <h3 className="flex px-5 pt-4">{heading}</h3>
-      )}
+            aria-hidden="true"
+          >
+            {configuredCount > 0 ? <Check className="size-3.5" /> : index + 1}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-foreground">{section.title}</span>
+            {!open && section.description && (
+              <span className="block truncate text-xs text-muted-foreground">{section.description}</span>
+            )}
+          </span>
+          {bad ? (
+            <span className="shrink-0 text-xs font-medium text-destructive">Needs a fix</span>
+          ) : freshCount > 0 ? (
+            <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-foreground">
+              <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
+              {freshCount} new {freshCount === 1 ? 'setting' : 'settings'}
+            </span>
+          ) : (
+            configuredCount > 0 && (
+              <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{configuredCount} set</span>
+            )
+          )}
+          <span className="sr-only">
+            Section {index + 1} of {total}
+          </span>
+          <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')} />
+        </button>
+      </h3>
 
       {open && (
-        <div id={`${id}-body`} className={cn('px-5 pb-4', collapsible ? 'border-t' : 'pt-1')}>
-          <div className="divide-y">{main.map(row)}</div>
-          {advanced.length > 0 && (
-            <div className="mt-1 border-t pt-2">
-              <button
-                type="button"
-                aria-expanded={expanded}
-                onClick={() => setAdvOpen((o) => !o)}
-                className="flex items-center gap-1.5 py-1 text-sm font-medium text-muted-foreground hover:text-foreground"
-              >
-                <ChevronDown className={cn('size-4 transition-transform', expanded && 'rotate-180')} />
-                Advanced ({advanced.length})
+        <div id={`${id}-body`} className="px-4 pb-4 pl-[3.25rem]">
+          {section.description && <p className="-mt-1 text-xs text-muted-foreground">{section.description}</p>}
+          {settingsBlock}
+
+          {notice && (
+            <div role="status" className="mt-3 flex items-start gap-2.5 rounded-lg border bg-card px-3 py-2.5 text-sm">
+              <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+              <div className="min-w-0 flex-1 space-y-1">
+                {notice.changes.map((c) => (
+                  <p key={c.id}>
+                    {describe(c)}.{' '}
+                    {c.delta > 0 && (
+                      <button type="button" className="font-medium underline-offset-2 hover:underline" onClick={() => onOpen(c.id)}>
+                        Review {titleOf(c.id)}
+                      </button>
+                    )}
+                  </p>
+                ))}
+              </div>
+              <button type="button" onClick={onDismissNotice} className="text-xs text-muted-foreground hover:text-foreground">
+                Dismiss
               </button>
-              {expanded && <div className="divide-y">{advanced.map(row)}</div>}
             </div>
           )}
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+            <p className="text-xs text-muted-foreground">
+              {links.length > 0 ? (
+                <>
+                  Choices here also change{' '}
+                  {links.map((l, i) => (
+                    <span key={l}>
+                      {i > 0 && ', '}
+                      <button type="button" className="font-medium text-foreground underline-offset-2 hover:underline" onClick={() => onOpen(l)}>
+                        {titleOf(l)}
+                      </button>
+                    </span>
+                  ))}
+                </>
+              ) : (
+                <span className="tabular-nums">
+                  Section {index + 1} of {total}
+                </span>
+              )}
+            </p>
+            {next && (
+              <Button variant="ghost" size="sm" onClick={() => onOpen(next.id)}>
+                Next: {next.title}
+                <ArrowRight className="size-4" />
+              </Button>
+            )}
+          </div>
         </div>
       )}
-    </Card>
+    </section>
   )
 }

@@ -182,3 +182,16 @@ export function firstInvalidCategory(
   }
   return null
 }
+
+/** Ids of the other sections in a category with settings that show or hide based on a setting in `sectionId`. */
+export function linkedSections(cat: CategoryDef, sectionId: string): string[] {
+  const own = new Set(cat.sections.find((s) => s.id === sectionId)?.settings.map((s) => s.id) ?? [])
+  return cat.sections
+    .filter((s) => s.id !== sectionId && s.settings.some((d) => conditionSettings(d).some((c) => own.has(c))))
+    .map((s) => s.id)
+}
+
+/** How many settings each section currently shows. */
+export function visibleCounts(cat: CategoryDef, values: CategorySettings): Record<string, number> {
+  return Object.fromEntries(cat.sections.map((s) => [s.id, s.settings.filter((d) => isVisible(cat, d, values)).length]))
+}
