@@ -1,50 +1,56 @@
-// Create a Windows Management Policy: Basics → What to manage → Configure
-// (one sub-step per chosen category) → Assign → Review & save.
+// Create a Windows Management Policy, laid out like the Apple Profile builder:
+// a sticky header (back link, editable name, summary, Cancel / Create), dot
+// steps, and a slim bottom bar that only moves between steps.
+//   Basics → Configure → Assign → Review & save
+// There is no "What to manage" step: every category is listed in Configure,
+// and a category is part of the policy once anything in it is set.
 import { useMemo, useRef, useState, type ReactNode } from 'react'
-import { useBlocker, useNavigate } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, ShieldCheck } from 'lucide-react'
+import { Link, useBlocker, useNavigate } from 'react-router-dom'
+import { AlertTriangle, ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { DiscardDraftDialog, PageHeader, Stepper } from '@/components/common'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { DiscardDraftDialog } from '@/components/common'
+import { PageFooter } from '@/components/layout/PageFooter'
+import { StepTabs } from '@/pages/profiles/ConfigProfileEditorV2'
 import { CategoryEditor } from '@/components/windowsPolicy/CategoryEditor'
 import { ManagedSummary } from '@/components/windowsPolicy/ManagedSummary'
 import { GroupPicker } from '@/components/windowsPolicy/GroupPicker'
 import { groupName, WP_BASE } from '@/components/windowsPolicy/policyMeta'
 import { CATEGORIES, type CategoryId, type CategorySettings } from '@/data/windowsPolicySchema'
-import { buildPolicy, firstInvalidCategory, isNameTaken, kioskAppProblem, validateCategory, type PolicyDraft } from '@/lib/windowsPolicy'
+import {
+  buildPolicy, firstInvalidCategory, isNameTaken, kioskAppProblem, managedSettings, validateCategory,
+  type PolicyDraft,
+} from '@/lib/windowsPolicy'
 import { useWindowsPolicies } from '@/store/WindowsPolicyContext'
 import { cn } from '@/lib/utils'
 
-const STEPS = [
-  { key: 'basics', label: 'Basics' },
-  { key: 'manage', label: 'What to manage' },
-  { key: 'configure', label: 'Configure' },
-  { key: 'assign', label: 'Assign' },
-  { key: 'review', label: 'Review & save' },
-]
-
-const settingCount = (id: CategoryId) =>
-  CATEGORIES.find((c) => c.id === id)!.sections.reduce((n, s) => n + s.settings.length, 0)
+const STEPS = ['Basics', 'Configure', 'Assign', 'Review & save'] as const
+const [BASICS, CONFIGURE, ASSIGN, REVIEW] = [0, 1, 2, 3]
 
 export function WindowsPolicyWizard() {
   const { policies, addPolicy } = useWindowsPolicies()
   const navigate = useNavigate()
   const saved = useRef(false)
 
-  const [step, setStep] = useState(0)
-  const [sub, setSub] = useState(0)
-  const [returnToReview, setReturnToReview] = useState(false)
+  const [step, setStep] = useState(BASICS)
+  const [active, setActive] = useState<CategoryId>(CATEGORIES[0].id)
   const [tried, setTried] = useState<Record<string, boolean>>({})
   const [draft, setDraft] = useState<PolicyDraft>({ name: '', description: '', chosen: [], values: {}, groupIds: [] })
+  // 1 = highest. A new policy goes to the bottom unless the admin picks a place.
+  const [priority, setPriority] = useState(policies.length + 1)
 
-  const chosen = useMemo(() => CATEGORIES.filter((c) => draft.chosen.includes(c.id)), [draft.chosen])
-  const current = chosen[sub]
+  /** Categories with at least one setting that will be saved (hidden values don't count). */
+  const configured = useMemo(
+    () => CATEGORIES.filter((c) => managedSettings(c, draft.values[c.id] ?? {}).length > 0),
+    [draft.values],
+  )
+  const ids = configured.map((c) => c.id)
+  const full: PolicyDraft = { ...draft, chosen: ids }
 
-  const dirty =
-    draft.name.trim() !== '' || draft.description.trim() !== '' || draft.chosen.length > 0 || draft.groupIds.length > 0
+  const dirty = draft.name.trim() !== '' || configured.length > 0 || draft.groupIds.length > 0
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) => !saved.current && dirty && currentLocation.pathname !== nextLocation.pathname,
   )
@@ -54,291 +60,338 @@ export function WindowsPolicyWizard() {
     : isNameTaken(draft.name, policies)
       ? 'A policy with this name already exists'
       : null
-  const categoryErrors = (id: CategoryId) =>
-    validateCategory(CATEGORIES.find((c) => c.id === id)!, draft.values[id] ?? {})
+  const errorsFor = (id: CategoryId) => validateCategory(CATEGORIES.find((c) => c.id === id)!, draft.values[id] ?? {})
 
+  const setName = (name: string) => setDraft((d) => ({ ...d, name }))
   const setValues = (id: CategoryId, values: CategorySettings) =>
     setDraft((d) => ({ ...d, values: { ...d.values, [id]: values } }))
-  const toggleCategory = (id: CategoryId) =>
-    setDraft((d) => ({ ...d, chosen: d.chosen.includes(id) ? d.chosen.filter((c) => c !== id) : [...d.chosen, id] }))
 
   const kioskContext = {
-    catalogApps: draft.chosen.includes('appCatalog') ? ((draft.values.appCatalog?.apps as string[]) ?? []) : [],
-    onAddAppCatalog: () => {
-      const next = [...draft.chosen, 'appCatalog' as CategoryId]
-      setDraft((d) => ({ ...d, chosen: d.chosen.includes('appCatalog') ? d.chosen : next }))
-      // Jump to App Catalog; it sits before Kiosk, so Next brings the admin back here.
-      setSub(CATEGORIES.filter((c) => next.includes(c.id)).findIndex((c) => c.id === 'appCatalog'))
-    },
+    catalogApps: (draft.values.appCatalog?.apps as string[] | undefined) ?? [],
+    onAddAppCatalog: () => setActive('appCatalog'),
   }
 
-  const next = () => {
-    if (step === 0) {
+  /** Can the admin leave `from`? Marks what to show and returns false if not. */
+  const check = (from: number) => {
+    if (from === BASICS) {
       setTried((t) => ({ ...t, basics: true }))
-      if (nameError) return
+      return !nameError
     }
-    if (step === 1) {
-      setTried((t) => ({ ...t, manage: true }))
-      if (chosen.length === 0) return
-      setSub(0)
-    }
-    if (step === 2 && current) {
-      setTried((t) => ({ ...t, [current.id]: true }))
-      if (Object.keys(categoryErrors(current.id)).length > 0) return
-      if (returnToReview) {
-        setReturnToReview(false)
-        return setStep(4)
+    if (from === CONFIGURE) {
+      setTried((t) => ({ ...t, configure: true }))
+      if (configured.length === 0) return false
+      const bad = firstInvalidCategory(ids, draft.values)
+      if (bad) {
+        setTried((t) => ({ ...t, [bad]: true }))
+        setActive(bad)
+        return false
       }
-      if (sub < chosen.length - 1) return setSub(sub + 1)
     }
-    setStep((s) => s + 1)
+    return true
   }
 
-  const back = () => {
-    // Leaving the Configure step any way but Next drops the shortcut back to
-    // Review, so categories ticked meanwhile get walked and validated.
-    setReturnToReview(false)
-    if (step === 0) return navigate(WP_BASE)
-    if (step === 2 && sub > 0) return setSub(sub - 1)
-    if (step === 3) setSub(Math.max(0, chosen.length - 1))
-    setStep((s) => s - 1)
-  }
-
-  const editCategory = (i: number) => {
-    setSub(i)
-    setReturnToReview(true)
-    setStep(2)
+  /** Jump to a step: back always works; forward checks every step on the way. */
+  const go = (to: number) => {
+    for (let s = step; s < to; s++) {
+      if (!check(s)) return setStep(s)
+    }
+    setStep(to)
   }
 
   const save = () => {
-    // Backstop: never save a chosen category that still has errors.
-    const bad = firstInvalidCategory(chosen.map((c) => c.id), draft.values)
-    if (bad) {
-      setTried((t) => ({ ...t, [bad]: true }))
-      setReturnToReview(true)
-      setSub(chosen.findIndex((c) => c.id === bad))
-      return setStep(2)
+    for (const s of [BASICS, CONFIGURE]) {
+      if (!check(s)) return setStep(s)
     }
-    const created = addPolicy(buildPolicy(draft, policies.length + 1, CATEGORIES))
+    // order n − 0.5 lands just above today's n; the store renumbers 1..N.
+    const created = addPolicy(buildPolicy(full, priority - 0.5, CATEGORIES))
     saved.current = true
     navigate(`${WP_BASE}/${created.id}`, { state: { justSaved: true } })
   }
 
-  const kioskProblem = kioskAppProblem({ categories: buildPolicy(draft, 0, CATEGORIES).categories })
+  const kioskProblem = kioskAppProblem({ categories: buildPolicy(full, 0, CATEGORIES).categories })
+  const reach = draft.groupIds.length === 0 ? 'Not assigned' : `${draft.groupIds.length} ${draft.groupIds.length === 1 ? 'group' : 'groups'}`
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="flex flex-1 flex-col">
       <DiscardDraftDialog blocker={blocker} what="policy" />
-      <PageHeader
-        breadcrumb={[
-          { label: 'Mobile Device Management' },
-          { label: 'Windows' },
-          { label: 'Policies', to: WP_BASE },
-          { label: 'Create policy' },
-        ]}
-        title="Create policy"
-      />
 
-      <Card className="p-6">
-        <Stepper steps={STEPS} current={step} onStepClick={(i) => {
-            if (i >= step) return
-            setReturnToReview(false)
-            setStep(i)
-          }} />
-        {step === 2 && chosen.length > 1 && (
-          <div className="mt-5 flex flex-wrap gap-2 border-t pt-4" aria-label="Categories to configure">
-            {chosen.map((c, i) => (
-              <button
-                key={c.id}
-                type="button"
-                disabled={i > sub}
-                onClick={() => i < sub && setSub(i)}
-                aria-current={i === sub ? 'step' : undefined}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium',
-                  i === sub && 'border-brand/40 bg-brand/5 text-brand',
-                  i < sub && 'text-foreground hover:bg-accent',
-                  i > sub && 'text-muted-foreground',
-                )}
-              >
-                {i < sub ? <Check className="size-3" /> : <c.icon className="size-3" />}
-                {c.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </Card>
-
-      <div className="min-h-[320px]">
-        {step === 0 && (
-          <Card className="max-w-2xl space-y-5 p-6">
-            <div className="space-y-1.5">
-              <Label htmlFor="wp-name">
-                Name<span className="ml-0.5 text-destructive">*</span>
-              </Label>
-              <Input
-                id="wp-name"
-                autoFocus
-                value={draft.name}
-                aria-invalid={!!(tried.basics && nameError)}
-                onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
-                placeholder="For example, Baseline security"
-              />
-              {tried.basics && nameError && <p className="text-xs text-destructive">{nameError}</p>}
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="wp-desc">Description</Label>
-              <Textarea
-                id="wp-desc"
-                value={draft.description}
-                onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))}
-                placeholder="What this policy is for"
-              />
-            </div>
-            <p className="text-xs text-muted-foreground">
-              New policies go to the bottom of the list. Change the priority from the list.
-            </p>
-          </Card>
-        )}
-
-        {step === 1 && (
-          <div className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {CATEGORIES.map((c) => {
-                const on = draft.chosen.includes(c.id)
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => toggleCategory(c.id)}
-                    className={cn(
-                      'relative flex flex-col items-start gap-2 rounded-xl border bg-card p-4 text-left transition-colors hover:border-brand/40',
-                      on && 'border-brand/40 bg-brand/5',
-                    )}
-                  >
-                    <span className={cn('flex size-8 items-center justify-center rounded-lg bg-secondary text-muted-foreground', on && 'bg-brand/10 text-brand')}>
-                      <c.icon className="size-4" />
-                    </span>
-                    <span className="text-sm font-semibold text-foreground">{c.label}</span>
-                    <span className="text-xs text-muted-foreground">{c.description}</span>
-                    <span className="mt-auto text-xs text-muted-foreground tabular-nums">{settingCount(c.id)} settings</span>
-                    {on && <Check className="absolute top-3 right-3 size-4 text-brand" />}
-                  </button>
-                )
-              })}
-            </div>
-            {tried.manage && chosen.length === 0 && (
-              <p className="text-sm text-destructive">Choose at least one thing to manage</p>
-            )}
-          </div>
-        )}
-
-        {step === 2 && current && (
-          <div className="space-y-3">
-            <div>
-              <h2 className="text-base font-semibold">{current.label}</h2>
-              <p className="text-sm text-muted-foreground">
-                Settings you leave alone stay Not configured: devices keep what they have.
-              </p>
-            </div>
-            <CategoryEditor
-              key={current.id}
-              category={current}
-              values={draft.values[current.id] ?? {}}
-              onChange={(v) => setValues(current.id, v)}
-              errors={tried[current.id] ? categoryErrors(current.id) : {}}
-              context={current.id === 'kiosk' ? kioskContext : undefined}
+      {/* Header: same shape as the Apple Profile builder's */}
+      <header className="sticky top-0 z-20 -mx-4 -mt-7 mb-6 bg-background/95 px-4 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="flex items-center justify-between gap-3 pt-3">
+          <Link to={WP_BASE} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+            <ArrowLeft className="size-4" />
+            Windows Policies
+          </Link>
+        </div>
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pt-2 pb-4">
+          <div className="min-w-0 flex-1">
+            <input
+              value={draft.name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Name this policy"
+              aria-label="Policy name"
+              className={cn(
+                '-ml-1.5 w-full max-w-xl truncate rounded-md bg-transparent px-1.5 text-2xl font-semibold tracking-tight outline-none hover:bg-secondary/70 focus:bg-secondary focus:ring-2 focus:ring-ring/40',
+                !draft.name.trim() && 'placeholder:text-amber-700/60',
+              )}
             />
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+              <span>Windows policy</span>
+              <span aria-hidden>·</span>
+              <span className="tabular-nums">Priority {priority} of {policies.length + 1}</span>
+              <span aria-hidden>·</span>
+              <span>
+                {configured.length} {configured.length === 1 ? 'category' : 'categories'}
+              </span>
+              <span aria-hidden>·</span>
+              <span>{reach}</span>
+              {!draft.name.trim() && <span className="text-amber-700">· Add a name to save</span>}
+            </p>
           </div>
-        )}
-
-        {step === 3 && (
-          <div className="space-y-3">
-            <GroupPicker value={draft.groupIds} onChange={(groupIds) => setDraft((d) => ({ ...d, groupIds }))} />
-            {draft.groupIds.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                Not assigned: this policy won't reach any device until you add a group.
-              </p>
-            )}
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" onClick={() => navigate(WP_BASE)}>
+              Cancel
+            </Button>
+            <Button onClick={save} disabled={!draft.name.trim()}>
+              <Check className="size-4" />
+              Create policy
+            </Button>
           </div>
-        )}
+        </div>
+        <StepTabs steps={STEPS} step={step} onPick={go} locked={!draft.name.trim()} />
+      </header>
 
-        {step === 4 && (
-          <div className="space-y-4">
-            {(draft.groupIds.length === 0 || kioskProblem) && (
-              <div className="space-y-1.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                {draft.groupIds.length === 0 && (
-                  <p className="flex items-center gap-2">
-                    <AlertTriangle className="size-4 shrink-0" />
-                    Not assigned: this policy won't reach any device until you add a group.
-                  </p>
-                )}
-                {kioskProblem && (
-                  <p className="flex items-center gap-2">
-                    <AlertTriangle className="size-4 shrink-0" />
-                    {kioskProblem}
-                  </p>
-                )}
+      {step === BASICS && (
+        <div className="mx-auto w-full max-w-4xl">
+          <Card className="gap-0 p-0">
+            <div className="grid gap-5 p-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <div className="space-y-1.5">
+                <Label htmlFor="wp-name">
+                  Name<span className="text-destructive">*</span>
+                </Label>
+                <p className="text-xs text-muted-foreground">Shown in the policy list and on device reports.</p>
+                <Input
+                  id="wp-name"
+                  value={draft.name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Corporate laptop baseline"
+                  aria-invalid={tried.basics && !!nameError}
+                  autoFocus
+                />
+                {tried.basics && nameError && <p className="text-xs text-destructive">{nameError}</p>}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="wp-priority">Priority</Label>
+                <p className="text-xs text-muted-foreground">1 is highest. The higher policy wins a conflict.</p>
+                <Select value={String(priority)} onValueChange={(v) => setPriority(Number(v))}>
+                  <SelectTrigger id="wp-priority" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {policies.map((p, i) => (
+                      <SelectItem key={p.id} value={String(i + 1)}>
+                        {i + 1} · above {p.name}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value={String(policies.length + 1)}>
+                      {policies.length + 1} · {policies.length ? 'last' : 'first policy'}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {step === CONFIGURE && (
+        <ConfigureStep
+          active={active}
+          setActive={setActive}
+          values={draft.values}
+          onChange={setValues}
+          errorsFor={(id) => (tried[id] ? errorsFor(id) : {})}
+          hasErrors={(id) => !!tried[id] && Object.keys(errorsFor(id)).length > 0}
+          kioskContext={kioskContext}
+          emptyError={tried.configure && configured.length === 0}
+        />
+      )}
+
+      {step === ASSIGN && (
+        <div className="mx-auto w-full max-w-6xl space-y-3">
+          <GroupPicker value={draft.groupIds} onChange={(groupIds) => setDraft((d) => ({ ...d, groupIds }))} />
+          {draft.groupIds.length === 0 && (
+            <p className="text-sm text-muted-foreground">Not assigned: this policy won't reach any device until you add a group.</p>
+          )}
+        </div>
+      )}
+
+      {step === REVIEW && (
+        <div className="mx-auto w-full max-w-4xl space-y-4">
+          {(draft.groupIds.length === 0 || kioskProblem) && (
+            <div className="space-y-1.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              {draft.groupIds.length === 0 && (
+                <p className="flex items-center gap-2">
+                  <AlertTriangle className="size-4 shrink-0" />
+                  Not assigned: this policy won't reach any device until you add a group.
+                </p>
+              )}
+              {kioskProblem && (
+                <p className="flex items-center gap-2">
+                  <AlertTriangle className="size-4 shrink-0" />
+                  {kioskProblem}
+                </p>
+              )}
+            </div>
+          )}
+          <ReviewBlock title="Basics" onEdit={() => setStep(BASICS)}>
+            <p className="text-sm font-medium">{draft.name.trim()}</p>
+            <p className="text-xs text-muted-foreground tabular-nums">
+              Priority {priority} of {policies.length + 1}
+            </p>
+          </ReviewBlock>
+          {configured.map((c) => (
+            <ReviewBlock
+              key={c.id}
+              title={c.label}
+              icon={<c.icon className="size-4" />}
+              onEdit={() => {
+                setActive(c.id)
+                setStep(CONFIGURE)
+              }}
+            >
+              <ManagedSummary category={c} values={draft.values[c.id] ?? {}} />
+            </ReviewBlock>
+          ))}
+          <ReviewBlock title="Assigned groups" onEdit={() => setStep(ASSIGN)}>
+            {draft.groupIds.length === 0 ? (
+              <p className="text-sm text-muted-foreground">None</p>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {draft.groupIds.map((g) => (
+                  <span key={g} className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium">
+                    {groupName(g)}
+                  </span>
+                ))}
               </div>
             )}
-            <ReviewBlock title="Basics" onEdit={() => setStep(0)}>
-              <p className="text-sm font-medium">{draft.name.trim()}</p>
-              {draft.description.trim() && <p className="text-sm text-muted-foreground">{draft.description.trim()}</p>}
-              <p className="text-xs text-muted-foreground">Priority {policies.length + 1} of {policies.length + 1}</p>
-            </ReviewBlock>
-            {chosen.map((c, i) => (
-              <ReviewBlock key={c.id} title={c.label} icon={<c.icon className="size-4" />} onEdit={() => editCategory(i)}>
-                <ManagedSummary category={c} values={draft.values[c.id] ?? {}} />
-              </ReviewBlock>
-            ))}
-            <ReviewBlock title="Assigned groups" onEdit={() => setStep(3)}>
-              {draft.groupIds.length === 0 ? (
-                <p className="text-sm text-muted-foreground">None</p>
-              ) : (
-                <div className="flex flex-wrap gap-1.5">
-                  {draft.groupIds.map((g) => (
-                    <span key={g} className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium">{groupName(g)}</span>
-                  ))}
-                </div>
-              )}
-            </ReviewBlock>
-          </div>
-        )}
-      </div>
+          </ReviewBlock>
+        </div>
+      )}
 
-      <div className="flex items-center justify-between border-t pt-5">
-        <Button variant="ghost" onClick={back}>
-          <ArrowLeft className="size-4" />
-          {step === 0 ? 'Cancel' : 'Back'}
-        </Button>
-        {step < STEPS.length - 1 ? (
-          <Button onClick={next}>
-            {step === 2 && returnToReview ? 'Back to review' : 'Next'}
+      {/* The bottom bar only moves between steps; saving lives in the header. */}
+      <PageFooter wide compact>
+        {step > BASICS && (
+          <Button variant="ghost" onClick={() => setStep(step - 1)}>
+            <ArrowLeft className="size-4" />
+            {STEPS[step - 1]}
+          </Button>
+        )}
+        {step < REVIEW && (
+          <Button className="ml-auto" variant="outline" disabled={!draft.name.trim()} onClick={() => go(step + 1)}>
+            Next: {STEPS[step + 1]}
             <ArrowRight className="size-4" />
           </Button>
-        ) : (
-          <Button onClick={save}>
-            <ShieldCheck className="size-4" />
-            Save policy
-          </Button>
         )}
-      </div>
+      </PageFooter>
     </div>
   )
 }
 
-function ReviewBlock({
-  title,
-  icon,
-  onEdit,
-  children,
+/**
+ * Every category on the left, the chosen one on the right — the Apple Profile
+ * Settings layout. A category shows a count once something in it is set.
+ */
+function ConfigureStep({
+  active,
+  setActive,
+  values,
+  onChange,
+  errorsFor,
+  hasErrors,
+  kioskContext,
+  emptyError,
 }: {
-  title: string
-  icon?: ReactNode
-  onEdit: () => void
-  children: ReactNode
+  active: CategoryId
+  setActive: (id: CategoryId) => void
+  values: PolicyDraft['values']
+  onChange: (id: CategoryId, v: CategorySettings) => void
+  errorsFor: (id: CategoryId) => Record<string, string>
+  hasErrors: (id: CategoryId) => boolean
+  kioskContext: { catalogApps: string[]; onAddAppCatalog: () => void }
+  emptyError: boolean
 }) {
+  const cat = CATEGORIES.find((c) => c.id === active)!
+  const count = (id: CategoryId) => managedSettings(CATEGORIES.find((c) => c.id === id)!, values[id] ?? {}).length
+  const onCount = CATEGORIES.filter((c) => count(c.id) > 0).length
+
+  return (
+    <Card className="grid gap-0 overflow-hidden p-0 md:h-[max(520px,calc(100svh-230px))] md:grid-cols-[280px_1fr] md:grid-rows-[minmax(0,1fr)]">
+      <div className="flex min-h-0 flex-col border-b md:border-r md:border-b-0">
+        <div className="border-b px-4 py-3">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-sm font-semibold">Categories</h2>
+            <p className="text-xs text-muted-foreground tabular-nums">
+              {onCount} of {CATEGORIES.length} configured
+            </p>
+          </div>
+          {emptyError && <p className="mt-1 text-xs text-destructive">Configure at least one setting</p>}
+        </div>
+        <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-2">
+          {CATEGORIES.map((c) => {
+            const sel = c.id === active
+            const n = count(c.id)
+            const bad = hasErrors(c.id)
+            return (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  onClick={() => setActive(c.id)}
+                  aria-current={sel ? 'true' : undefined}
+                  className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left transition-colors', sel ? 'bg-brand/10' : 'hover:bg-secondary')}
+                >
+                  <span
+                    className={cn(
+                      'flex size-7 shrink-0 items-center justify-center rounded-md',
+                      sel ? 'bg-card text-brand shadow-xs' : n ? 'bg-brand/10 text-brand' : 'bg-secondary text-muted-foreground',
+                    )}
+                  >
+                    <c.icon className="size-3.5" />
+                  </span>
+                  <span className={cn('min-w-0 flex-1 truncate text-sm', sel && 'font-medium text-brand')}>{c.label}</span>
+                  {bad ? (
+                    <span className="shrink-0 rounded-full bg-destructive/10 px-1.5 text-[11px] font-medium text-destructive">Fix</span>
+                  ) : (
+                    n > 0 && (
+                      <span className="shrink-0 rounded-full bg-brand/10 px-1.5 text-[11px] font-medium text-brand tabular-nums">{n}</span>
+                    )
+                  )}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+
+      <div className="min-w-0 overflow-y-auto p-6">
+        <div className="mb-4">
+          <h2 className="text-base font-semibold">{cat.label}</h2>
+          <p className="text-sm text-muted-foreground">Settings you leave alone stay Not configured: devices keep what they have.</p>
+        </div>
+        <CategoryEditor
+          key={cat.id}
+          category={cat}
+          values={values[cat.id] ?? {}}
+          onChange={(v) => onChange(cat.id, v)}
+          errors={errorsFor(cat.id)}
+          context={cat.id === 'kiosk' ? kioskContext : undefined}
+        />
+      </div>
+    </Card>
+  )
+}
+
+function ReviewBlock({ title, icon, onEdit, children }: { title: string; icon?: ReactNode; onEdit: () => void; children: ReactNode }) {
   return (
     <Card className="gap-3 p-5">
       <div className="flex items-center justify-between">
@@ -354,4 +407,3 @@ function ReviewBlock({
     </Card>
   )
 }
-

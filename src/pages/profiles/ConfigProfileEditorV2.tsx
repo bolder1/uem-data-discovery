@@ -204,11 +204,15 @@ export function reachOf(d: ConfigProfile) {
  * Done steps show a check, the current one is a filled dot with a soft halo.
  * Every step is a button (jump back or ahead); steps after 1 wait for a name.
  */
-export function StepTabs({ step, onPick, locked }: { step: number; onPick: (i: number) => void; locked: boolean }) {
+export function StepTabs({ step, onPick, locked, steps = STEPS }: {
+  step: number; onPick: (i: number) => void; locked: boolean
+  /** Step labels; defaults to the profile builder's. Other builders pass their own. */
+  steps?: readonly string[]
+}) {
   return (
     <nav aria-label="Progress" className="overflow-x-auto pb-3">
       <ol className="flex w-max items-center">
-        {STEPS.map((s, i) => {
+        {steps.map((s, i) => {
           const active = i === step
           const done = i < step
           const blocked = locked && i > 0

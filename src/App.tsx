@@ -71,7 +71,7 @@ const router = createBrowserRouter([
         ],
       },
       { path: 'mdm/windows/policies', element: <WindowsPoliciesList /> },
-      { path: 'mdm/windows/policies/new', element: <WindowsPolicyWizard /> },
+      { path: 'mdm/windows/policies/new', element: <WindowsPolicyWizard />, handle: { wide: true } },
       { path: 'mdm/windows/policies/:policyId', element: <WindowsPolicyDetail /> },
       { path: 'mdm/apple/profiles', element: <ProfilesList /> },
       { path: 'mdm/apple/profiles/new', element: <ConfigProfileRoute />, handle: { wide: true } },
