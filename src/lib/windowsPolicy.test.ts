@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { Settings } from 'lucide-react'
-import type { CategoryDef, WindowsPolicy } from '@/data/windowsPolicySchema'
+import type { CategoryDef, SettingDef, WindowsPolicy } from '@/data/windowsPolicySchema'
 import {
   buildPolicy,
   effectiveSettings,
+  isVisible,
   isNameTaken,
   kioskAppProblem,
   managedSettings,
@@ -79,6 +80,24 @@ describe('effectiveSettings', () => {
 
   it('effectiveSettings drops empty strings and empty arrays', () => {
     expect(effectiveSettings(fixture, { source: '', tags: [], days: 0 })).toEqual({ days: 0 })
+  })
+})
+
+describe('isVisible', () => {
+  it('isVisible requires every condition when showWhen is a list', () => {
+    const both: SettingDef = {
+      id: 'driver',
+      label: 'Driver',
+      kind: 'text',
+      showWhen: [
+        { setting: 'source', in: ['wsus'] },
+        { setting: 'days', in: [1] },
+      ],
+      liveSource: [],
+    }
+    expect(isVisible(fixture, both, { source: 'wsus', days: 1 })).toBe(true)
+    expect(isVisible(fixture, both, { source: 'wsus', days: 2 })).toBe(false)
+    expect(isVisible(fixture, both, { source: 'wu', days: 1 })).toBe(false)
   })
 })
 

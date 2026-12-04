@@ -20,11 +20,19 @@ const sameValue = (a: Value | undefined, b: Value) =>
 
 /** A setting is visible when it has no condition, or its parent is visible and holds an allowed value. */
 export function isVisible(cat: CategoryDef, setting: SettingDef, values: CategorySettings): boolean {
-  const cond = setting.showWhen
-  if (!cond) return true
-  const parent = allSettings(cat).find((s) => s.id === cond.setting)
-  if (parent && !isVisible(cat, parent, values)) return false
-  return cond.in.some((v) => sameValue(values[cond.setting], v))
+  if (!setting.showWhen) return true
+  const conds = Array.isArray(setting.showWhen) ? setting.showWhen : [setting.showWhen]
+  return conds.every((cond) => {
+    const parent = allSettings(cat).find((s) => s.id === cond.setting)
+    if (parent && !isVisible(cat, parent, values)) return false
+    return cond.in.some((v) => sameValue(values[cond.setting], v))
+  })
+}
+
+/** The setting ids a setting's visibility depends on. */
+export function conditionSettings(setting: SettingDef): string[] {
+  if (!setting.showWhen) return []
+  return (Array.isArray(setting.showWhen) ? setting.showWhen : [setting.showWhen]).map((c) => c.setting)
 }
 
 /** What gets saved: visible, non-empty values only. Hidden values stay in the draft, never in the policy. */
