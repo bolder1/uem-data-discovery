@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, ChevronDown, Check, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import type { CategoryDef, CategorySettings, SectionDef, Value } from '@/data/windowsPolicySchema'
+import { sectionIcon, type CategoryDef, type CategorySettings, type SectionDef, type Value } from '@/data/windowsPolicySchema'
 import { isVisible, linkedSections, visibleCounts } from '@/lib/windowsPolicy'
 import { cn } from '@/lib/utils'
 import { SettingRow, type SettingContext } from './SettingRow'
@@ -220,6 +220,7 @@ function SectionCard({
     )
   }
 
+  const Icon = sectionIcon(category, section)
   const describe = (c: { id: string; delta: number }) =>
     c.delta > 0
       ? `${c.delta} ${c.delta === 1 ? 'setting' : 'settings'} added to ${titleOf(c.id)}`
@@ -237,12 +238,17 @@ function SectionCard({
         >
           <span
             className={cn(
-              'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium tabular-nums',
-              configuredCount > 0 ? 'border-foreground/20 bg-card text-foreground' : 'text-muted-foreground',
+              'relative flex size-8 shrink-0 items-center justify-center rounded-lg border',
+              configuredCount > 0 ? 'bg-card text-foreground' : 'bg-secondary/60 text-muted-foreground',
             )}
             aria-hidden="true"
           >
-            {configuredCount > 0 ? <Check className="size-3.5" /> : index + 1}
+            <Icon className="size-4" />
+            {configuredCount > 0 && (
+              <span className="absolute -right-1 -bottom-1 flex size-3.5 items-center justify-center rounded-full bg-foreground text-background ring-2 ring-card">
+                <Check className="size-2.5" />
+              </span>
+            )}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold text-foreground">{section.title}</span>
@@ -270,7 +276,7 @@ function SectionCard({
       </h3>
 
       {open && (
-        <div id={`${id}-body`} className="px-4 pb-4 pl-[3.25rem]">
+        <div id={`${id}-body`} className="px-4 pb-4 pl-[3.75rem]">
           {section.description && <p className="-mt-1 text-xs text-muted-foreground">{section.description}</p>}
           {settingsBlock}
 

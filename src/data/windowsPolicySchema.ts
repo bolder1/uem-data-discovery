@@ -3,6 +3,25 @@
 // from it. See docs/superpowers/specs/2026-12-04-windows-policy-form-design.md.
 import { iconFor } from './apps'
 import {
+  Activity,
+  Bug,
+  CalendarClock,
+  Clock,
+  Cloud,
+  Database,
+  Download,
+  FolderLock,
+  HardDrive,
+  Layers,
+  LifeBuoy,
+  ListX,
+  PauseCircle,
+  RotateCcw,
+  ScanSearch,
+  Server,
+  Smartphone,
+  Usb,
+  UserRound,
   FileBadge,
   KeyRound,
   LayoutGrid,
@@ -588,4 +607,35 @@ export function categoryById(id: CategoryId): CategoryDef {
   const cat = CATEGORIES.find((c) => c.id === id)
   if (!cat) throw new Error(`Unknown category ${id}`)
   return cat
+}
+
+// ── Section icons ────────────────────────────────────────────────────────
+// Shown in front of each section in a category's accordion.
+const SECTION_ICONS: Record<string, LucideIcon> = {
+  'osUpdates.install': Download,
+  'osUpdates.version': Layers,
+  'osUpdates.source': Server,
+  'osUpdates.schedule': CalendarClock,
+  'osUpdates.activeHours': Clock,
+  'osUpdates.defer': PauseCircle,
+  'osUpdates.restarts': RotateCcw,
+  'bitlocker.general': Lock,
+  'bitlocker.os': HardDrive,
+  'bitlocker.osRecovery': LifeBuoy,
+  'bitlocker.fixed': Database,
+  'bitlocker.removable': Usb,
+  'defender.realtime': Activity,
+  'defender.scans': ScanSearch,
+  'defender.threats': Bug,
+  'defender.ransomware': FolderLock,
+  'defender.exclusions': ListX,
+  'defender.cloud': Cloud,
+  'defender.updates': RefreshCw,
+  'passwords.device': Smartphone,
+  'passwords.accounts': UserRound,
+  'passwords.lockscreen': MonitorSmartphone,
+}
+
+export function sectionIcon(category: CategoryDef, section: SectionDef): LucideIcon {
+  return SECTION_ICONS[`${category.id}.${section.id}`] ?? category.icon
 }

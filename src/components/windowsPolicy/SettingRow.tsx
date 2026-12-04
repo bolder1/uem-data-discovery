@@ -1,7 +1,7 @@
 // One policy setting, drawn from its schema definition. `undefined` means
 // Not configured; any value means the policy manages the setting.
 import { useState, type ReactNode } from 'react'
-import { AlertTriangle, FileKey2, Plus, X } from 'lucide-react'
+import { AlertTriangle, Ban, Check, FileKey2, LayoutGrid, List, Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -17,6 +17,13 @@ export interface SettingContext {
   catalogApps?: string[]
   /** Offered when the Kiosk picker has nothing to choose from. */
   onAddAppCatalog?: () => void
+}
+
+// Allow and Block carry meaning, so each gets its own quiet colour; any other
+// choice (Show/Hide, Include/Exclude…) is just selected, in neutral.
+const TOGGLE_TONE: Record<string, { on: string; icon: typeof Check }> = {
+  allow: { on: 'bg-emerald-50 font-medium text-emerald-700 ring-1 ring-emerald-200', icon: Check },
+  block: { on: 'bg-red-50 font-medium text-red-700 ring-1 ring-red-200', icon: Ban },
 }
 
 const ASR_RULES = [
@@ -128,20 +135,25 @@ function Control({
     case 'toggle':
       return (
         <div id={id} role="group" aria-label={setting.label} className="inline-flex rounded-md border bg-background p-0.5">
-          {options.map((o) => (
-            <button
-              key={o.value}
-              type="button"
-              aria-pressed={value === o.value}
-              onClick={() => onChange(o.value)}
-              className={cn(
-                'rounded px-3 py-1 text-sm transition-colors',
-                value === o.value ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent',
-              )}
-            >
-              {o.label}
-            </button>
-          ))}
+          {options.map((o) => {
+            const on = value === o.value
+            const tone = TOGGLE_TONE[o.value]
+            return (
+              <button
+                key={o.value}
+                type="button"
+                aria-pressed={on}
+                onClick={() => onChange(o.value)}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded px-3 py-1 text-sm transition-colors',
+                  on ? (tone?.on ?? 'bg-secondary font-medium text-foreground shadow-xs') : 'text-muted-foreground hover:bg-accent',
+                )}
+              >
+                {on && tone && <tone.icon className="size-3.5" />}
+                {o.label}
+              </button>
+            )
+          })}
         </div>
       )
 
@@ -351,6 +363,7 @@ function AppList({ id, values, onChange }: { id: string; values: string[]; onCha
   const added = values.map(windowsApp).filter((a): a is WindowsApp => !!a)
   const remove = (appId: string) => onChange(values.filter((v) => v !== appId))
   const empty = added.length === 0
+  const [view, setView] = useAppsView()
 
   if (empty) {
     return (
@@ -371,56 +384,122 @@ function AppList({ id, values, onChange }: { id: string; values: string[]; onCha
     )
   }
 
-  // Apps as tiles across the full width; the last tile adds more.
+  const stores = added.filter((a) => a.source === 'Store').length
+  const msis = added.length - stores
+
   return (
-    <ul id={id} className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
-      {added.map((a) => (
-        <li key={a.id} className="group flex items-center gap-3 rounded-xl border bg-card p-3">
-          <AppIcon app={{ ...a, platform: 'windows' }} size="md" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{a.name}</p>
-            <p className="truncate text-xs text-muted-foreground">{a.publisher}</p>
-            <SourceTag source={a.source} />
+    <div id={id} className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground tabular-nums">
+          <span className="font-medium text-foreground">
+            {added.length} {added.length === 1 ? 'app' : 'apps'}
+          </span>
+          {stores > 0 && ` · ${stores} from Microsoft Store`}
+          {msis > 0 && ` · ${msis} MSI ${msis === 1 ? 'package' : 'packages'}`}
+        </p>
+        <div className="flex items-center gap-2">
+          <div role="group" aria-label="View" className="inline-flex rounded-md border bg-background p-0.5">
+            {(
+              [
+                ['cards', LayoutGrid, 'Card view'],
+                ['list', List, 'List view'],
+              ] as const
+            ).map(([v, Icon, label]) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={view === v}
+                aria-label={label}
+                title={label}
+                onClick={() => setView(v)}
+                className={cn(
+                  'flex size-7 items-center justify-center rounded transition-colors',
+                  view === v ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                <Icon className="size-4" />
+              </button>
+            ))}
           </div>
-          <Button variant="ghost" size="icon" className="size-8 shrink-0 self-start text-muted-foreground" onClick={() => remove(a.id)} aria-label={`Remove ${a.name}`}>
-            <X className="size-4" />
-          </Button>
-        </li>
-      ))}
-      <li>
-        <AddAppsButton values={values} onChange={onChange} tile />
-      </li>
-    </ul>
+          <AddAppsButton values={values} onChange={onChange} />
+        </div>
+      </div>
+
+      {view === 'cards' ? (
+        <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+          {added.map((a) => (
+            <li key={a.id} className="flex items-center gap-3 rounded-xl border bg-card p-3">
+              <AppIcon app={{ ...a, platform: 'windows' }} size="md" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{a.name}</p>
+                <p className="truncate text-xs text-muted-foreground">{a.publisher}</p>
+                <SourceTag source={a.source} className="mt-1" />
+              </div>
+              <RemoveApp app={a} onRemove={remove} className="self-start" />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="divide-y rounded-xl border bg-card">
+          {added.map((a) => (
+            <li key={a.id} className="flex items-center gap-3 px-3 py-2">
+              <AppIcon app={{ ...a, platform: 'windows' }} size="sm" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{a.name}</p>
+                <p className="truncate text-xs text-muted-foreground">{a.publisher}</p>
+              </div>
+              <SourceTag source={a.source} className="hidden sm:inline-block" />
+              <RemoveApp app={a} onRemove={remove} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
 
-function SourceTag({ source }: { source: WindowsApp['source'] }) {
+function RemoveApp({ app, onRemove, className }: { app: WindowsApp; onRemove: (id: string) => void; className?: string }) {
   return (
-    <span className="mt-1 inline-block rounded border px-1.5 py-px text-[11px] font-medium text-muted-foreground">
+    <Button
+      variant="ghost"
+      size="icon"
+      className={cn('size-8 shrink-0 text-muted-foreground', className)}
+      onClick={() => onRemove(app.id)}
+      aria-label={`Remove ${app.name}`}
+    >
+      <X className="size-4" />
+    </Button>
+  )
+}
+
+function SourceTag({ source, className }: { source: WindowsApp['source']; className?: string }) {
+  return (
+    <span className={cn('inline-block shrink-0 rounded border px-1.5 py-px text-[11px] font-medium text-muted-foreground', className)}>
       {source === 'Store' ? 'Microsoft Store' : 'MSI package'}
     </span>
   )
 }
 
-function AddAppsButton({ values, onChange, tile = false }: { values: string[]; onChange: (v: string[]) => void; tile?: boolean }) {
+// The admin's card/list choice, remembered across policies on this browser.
+function useAppsView() {
+  const [view, setView] = useState<'cards' | 'list'>(() =>
+    localStorage.getItem('wp-apps-view') === 'list' ? 'list' : 'cards',
+  )
+  const set = (v: 'cards' | 'list') => {
+    setView(v)
+    localStorage.setItem('wp-apps-view', v)
+  }
+  return [view, set] as const
+}
+
+function AddAppsButton({ values, onChange }: { values: string[]; onChange: (v: string[]) => void }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      {tile ? (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="flex h-full min-h-[76px] w-full items-center justify-center gap-2 rounded-xl border border-dashed text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/50 hover:text-foreground"
-        >
-          <Plus className="size-4" />
-          Add apps
-        </button>
-      ) : (
-        <Button variant="outline" onClick={() => setOpen(true)}>
-          <Plus className="size-4" />
-          Add apps
-        </Button>
-      )}
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <Plus className="size-4" />
+        Add apps
+      </Button>
       <AddAppsSheet open={open} onOpenChange={setOpen} values={values} onSave={onChange} />
     </>
   )
