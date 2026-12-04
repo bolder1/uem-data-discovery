@@ -11,6 +11,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { Placeholder } from '@/pages/Placeholder'
 import { ApplicationManagement } from '@/pages/applicationManagement/ApplicationManagement'
 import { WindowsPoliciesList } from '@/pages/windowsPolicy/WindowsPoliciesList'
+import { WindowsPolicyWizard } from '@/pages/windowsPolicy/WindowsPolicyWizard'
 import { WindowsPolicyProvider } from '@/store/WindowsPolicyContext'
 import { Dashboard } from '@/pages/v2/Dashboard'
 import { SourcesCatalog } from '@/pages/v2/SourcesCatalog'
@@ -66,7 +67,7 @@ const router = createBrowserRouter([
         ],
       },
       { path: 'mdm/windows/policies', element: <WindowsPoliciesList /> },
-      { path: 'mdm/windows/policies/new', element: <Placeholder /> },
+      { path: 'mdm/windows/policies/new', element: <WindowsPolicyWizard /> },
       { path: 'mdm/windows/policies/:policyId', element: <Placeholder /> },
       { path: 'mdm/apple/app-library', element: <AppLibrary /> },
       { path: 'mdm/apple/app-library/:appId', element: <AppSetupPage /> },

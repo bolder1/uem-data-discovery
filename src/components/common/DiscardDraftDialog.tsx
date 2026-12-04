@@ -44,7 +44,12 @@ export function DiscardDraftDialog({
             Keep editing
           </AlertDialogCancel>
           <AlertDialogAction
-            onClick={() => {
+            onClick={(e) => {
+              // Keep Radix from closing the dialog itself: its close would call
+              // reset() right after proceed(), and on browser Back (an async
+              // history.go) that reset wins and the blocker fires again. The
+              // dialog closes anyway once the blocker leaves 'blocked'.
+              e.preventDefault()
               if (blocker.state === 'blocked') blocker.proceed()
             }}
           >
