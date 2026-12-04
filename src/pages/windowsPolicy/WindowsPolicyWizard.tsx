@@ -269,7 +269,7 @@ export function WindowsPolicyWizard() {
               <div className="flex flex-wrap gap-1.5">
                 {draft.groupIds.map((g) => (
                   <span key={g} className="inline-flex items-center gap-1.5 rounded-md border bg-card py-0.5 pr-2 pl-0.5 text-xs font-medium">
-<GroupIcon id={g} size="sm" className="size-5 border-0 bg-transparent" />
+<GroupIcon size="sm" className="size-5 border-0 bg-transparent" />
                     {groupName(g)}
                   </span>
                 ))}

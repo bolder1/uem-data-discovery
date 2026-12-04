@@ -38,7 +38,7 @@ export function GroupPicker({ value, onChange }: { value: string[]; onChange: (i
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-3">
-                    <GroupIcon id={g.id} />
+                    <GroupIcon />
                     <div className="min-w-0">
                       <p className="text-sm font-medium">{g.name}</p>
                       <p className="text-xs text-muted-foreground">{g.criteria}</p>
@@ -72,7 +72,7 @@ export function GroupPicker({ value, onChange }: { value: string[]; onChange: (i
           <ul className="space-y-1.5">
             {value.map((id) => (
               <li key={id} className="flex items-center gap-2.5 rounded-md border bg-card px-2.5 py-2 text-sm">
-                <GroupIcon id={id} size="sm" />
+                <GroupIcon size="sm" />
                 <span className="min-w-0 flex-1 truncate">{groupName(id)}</span>
                 <button
                   type="button"

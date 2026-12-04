@@ -1,18 +1,8 @@
-// A recognisable icon per device group, in the same neutral tile as category icons.
-import { Briefcase, FlaskConical, House, Laptop, Smartphone, Tablet, Users, Wand2, ListChecks, type LucideIcon } from 'lucide-react'
+// The device-group icon, in the same neutral tile as category icons.
+import { ListChecks, Users, Wand2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-const BY_GROUP: Record<string, LucideIcon> = {
-  'dg-eng-macs': Laptop,
-  'dg-sales-iphones': Smartphone,
-  'dg-kiosks': Tablet,
-  'dg-remote': House,
-  'dg-pilot': FlaskConical,
-  'dg-leaders': Briefcase,
-}
-
-export function GroupIcon({ id, size = 'md', className }: { id: string; size?: 'sm' | 'md'; className?: string }) {
-  const Icon = BY_GROUP[id] ?? Users
+export function GroupIcon({ size = 'md', className }: { size?: 'sm' | 'md'; className?: string }) {
   return (
     <span
       aria-hidden="true"
@@ -22,7 +12,7 @@ export function GroupIcon({ id, size = 'md', className }: { id: string; size?: '
         className,
       )}
     >
-      <Icon className={size === 'sm' ? 'size-3.5' : 'size-4'} />
+      <Users className={size === 'sm' ? 'size-3.5' : 'size-4'} />
     </span>
   )
 }

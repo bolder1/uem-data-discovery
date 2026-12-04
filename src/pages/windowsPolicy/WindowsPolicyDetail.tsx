@@ -180,7 +180,7 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
           ) : (
             policy.groupIds.map((id) => (
               <span key={id} className="inline-flex items-center gap-1.5 rounded-md border bg-card py-0.5 pr-2 pl-0.5 text-xs font-medium">
-<GroupIcon id={id} size="sm" className="size-5 border-0 bg-transparent" />
+<GroupIcon size="sm" className="size-5 border-0 bg-transparent" />
                 {groupName(id)}
               </span>
             ))
