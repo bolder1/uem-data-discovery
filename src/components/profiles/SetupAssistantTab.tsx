@@ -22,8 +22,9 @@ type Filter = 'all' | 'skipped' | 'shown'
  * the new list of skipped screens.
  */
 function toggleScreens(skipped: string[], screens: string[], checked: boolean): string[] {
-  // TODO(human)
-  return skipped
+  // Ticked: add the ones not skipped yet, keeping today's order. Unticked: drop them all.
+  if (checked) return [...skipped, ...screens.filter((s) => !skipped.includes(s))]
+  return skipped.filter((s) => !screens.includes(s))
 }
 
 /** A checkbox state for a set of screens: all skipped, some, or none. */
