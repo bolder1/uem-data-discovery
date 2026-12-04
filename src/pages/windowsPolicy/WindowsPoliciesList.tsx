@@ -2,7 +2,7 @@
 // who it reaches, and its priority; reorder with the arrow buttons.
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowDown, ArrowUp, MoreVertical, Plus, Search, SearchX } from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, ExternalLink, MoreVertical, Plus, Search, SearchX, ShieldCheck, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
@@ -37,6 +37,7 @@ export function WindowsPoliciesList() {
   return (
     <div className="space-y-6">
       <PageHeader
+        breadcrumb={[{ label: 'Mobile Device Management' }, { label: 'Windows' }, { label: 'Policies' }]}
         title="Windows Management Policies"
         description="What Windows devices enrolled in MDM are allowed to do. When two policies set the same thing on a device, the higher one in the list wins."
         actions={
@@ -59,8 +60,26 @@ export function WindowsPoliciesList() {
       </div>
 
       <Card className="overflow-hidden p-0">
-        {shown.length === 0 ? (
-          <EmptyState icon={SearchX} title={`No policies match '${q.trim()}'`} className="py-12" />
+        {policies.length === 0 ? (
+          <EmptyState
+            icon={ShieldCheck}
+            title="No policies yet"
+            description="Create a policy to decide what Windows devices can do."
+            action={
+              <Button onClick={() => navigate(`${WP_BASE}/new`)}>
+                <Plus className="size-4" />
+                Create policy
+              </Button>
+            }
+            className="border-0 py-12"
+          />
+        ) : shown.length === 0 ? (
+          <EmptyState
+            icon={SearchX}
+            title={`No policies match '${q.trim()}'`}
+            description="Try another name, or clear the search."
+            className="border-0 py-12"
+          />
         ) : (
           <Table>
             <TableHeader>
@@ -137,10 +156,17 @@ export function WindowsPoliciesList() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem onSelect={() => navigate(`${WP_BASE}/${p.id}`)}>Open</DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => duplicate(p.id)}>Duplicate</DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => navigate(`${WP_BASE}/${p.id}`)}>
+                            <ExternalLink className="size-4" />
+                            Open
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => duplicate(p.id)}>
+                            <Copy className="size-4" />
+                            Duplicate
+                          </DropdownMenuItem>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem className="text-destructive" onSelect={() => setDeleting(p)}>
+                          <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(p)}>
+                            <Trash2 className="size-4" />
                             Delete
                           </DropdownMenuItem>
                         </DropdownMenuContent>

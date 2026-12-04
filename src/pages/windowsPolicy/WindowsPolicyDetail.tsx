@@ -3,7 +3,7 @@
 // only one card can be open at a time.
 import { useState } from 'react'
 import { Link, useBlocker, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { AlertTriangle, FileQuestion, MoreVertical, Pencil, Plus } from 'lucide-react'
+import { AlertTriangle, Copy, FileQuestion, MinusCircle, MoreVertical, Pencil, Plus, Power, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import {
@@ -80,7 +80,7 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
         title="This policy doesn't exist"
         description="It may have been deleted."
         action={
-          <Button asChild variant="outline">
+          <Button asChild>
             <Link to={WP_BASE}>Back to Windows Management Policies</Link>
           </Button>
         }
@@ -125,7 +125,12 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumb={[{ label: 'Windows Management Policies', to: WP_BASE }, { label: policy.name }]}
+        breadcrumb={[
+          { label: 'Mobile Device Management' },
+          { label: 'Windows' },
+          { label: 'Policies', to: WP_BASE },
+          { label: policy.name },
+        ]}
         title={policy.name}
         description={policy.description || undefined}
         actions={
@@ -142,13 +147,16 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
                   setFlash(true)
                 }}
               >
+                <Power className="size-4" />
                 {policy.enabled ? 'Turn off' : 'Turn on'}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => navigate(`${WP_BASE}/${duplicate(policy.id).id}`)}>
+                <Copy className="size-4" />
                 Duplicate
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-destructive" onSelect={() => setDeleting(true)}>
+              <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+                <Trash2 className="size-4" />
                 Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -205,15 +213,20 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
 
       <div className="space-y-4">
         {shown.length === 0 && (
-          <p className="text-sm text-muted-foreground">This policy doesn't manage anything yet. Add a category to start.</p>
+          <EmptyState
+            icon={FileQuestion}
+            title="This policy doesn't manage anything yet"
+            description="Add a category to start."
+            className="py-10"
+          />
         )}
         {shown.map((cat) => {
           const isOpen = editing?.cat === cat.id
           const Icon = cat.icon
           const notes = overrides.filter((o) => o.categoryId === cat.id)
           return (
-            <Card key={cat.id} className={cn('gap-4 p-5', isOpen && 'ring-1 ring-primary/30')}>
-              <div className="flex items-center justify-between gap-3">
+            <Card key={cat.id} className={cn('gap-0 p-0', isOpen && 'ring-1 ring-primary/30')}>
+              <div className="flex min-h-14 items-center justify-between gap-3 border-b px-5 py-3">
                 <h2 className="flex items-center gap-2 text-sm font-semibold">
                   <Icon className="size-4 text-muted-foreground" />
                   {cat.label}
@@ -230,7 +243,8 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem className="text-destructive" onSelect={() => setRemoving(cat.id)}>
+                        <DropdownMenuItem variant="destructive" onSelect={() => setRemoving(cat.id)}>
+                          <MinusCircle className="size-4" />
                           Remove category
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -239,6 +253,7 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
                 )}
               </div>
 
+              <div className="space-y-4 px-5 py-4">
               {notes.map((n) => {
                 const winner = policies.find((p) => p.id === n.policyId)
                 return (
@@ -280,6 +295,7 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
               ) : (
                 <ManagedSummary category={cat} values={policy.categories[cat.id] ?? {}} />
               )}
+              </div>
             </Card>
           )
         })}

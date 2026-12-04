@@ -54,7 +54,7 @@ export function SettingRow({
             <span className="rounded border px-1.5 py-px text-[11px] text-muted-foreground">Windows 11</span>
           )}
           {configured && (
-            <span className="rounded-full bg-primary/10 px-2 py-px text-[11px] font-medium text-primary">
+            <span className="rounded-full bg-secondary px-2 py-px text-[11px] font-medium text-secondary-foreground">
               Configured
             </span>
           )}
@@ -175,7 +175,7 @@ function Control({
                 onClick={() => onChange(on ? list.filter((v) => v !== o.value) : [...list, o.value])}
                 className={cn(
                   'rounded-full border px-2.5 py-1 text-xs transition-colors',
-                  on ? 'border-primary bg-primary/10 font-medium text-primary' : 'text-muted-foreground hover:bg-accent',
+                  on ? 'border-brand/40 bg-brand/5 font-medium text-brand' : 'text-muted-foreground hover:bg-accent',
                 )}
               >
                 {o.label}
@@ -307,7 +307,7 @@ function ChipsInput({
           {values.map((v) => (
             <span key={v} className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs">
               {v}
-              <button type="button" aria-label={`Remove ${v}`} onClick={() => onChange(values.filter((x) => x !== v))}>
+              <button type="button" className="rounded-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none" aria-label={`Remove ${v}`} onClick={() => onChange(values.filter((x) => x !== v))}>
                 <X className="size-3" />
               </button>
             </span>

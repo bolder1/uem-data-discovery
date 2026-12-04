@@ -62,8 +62,13 @@ export function GroupPicker({ value, onChange }: { value: string[]; onChange: (i
             {value.map((id) => (
               <li key={id} className="flex items-center justify-between rounded-md bg-secondary px-3 py-1.5 text-sm">
                 {groupName(id)}
-                <button type="button" aria-label={`Remove ${groupName(id)}`} onClick={() => toggle(id)}>
-                  <X className="size-3.5 text-muted-foreground" />
+                <button
+                  type="button"
+                  className="rounded-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  aria-label={`Remove ${groupName(id)}`}
+                  onClick={() => toggle(id)}
+                >
+                  <X className="size-3.5" />
                 </button>
               </li>
             ))}

@@ -119,7 +119,12 @@ export function WindowsPolicyWizard() {
     <div className="mx-auto max-w-5xl space-y-6">
       <DiscardDraftDialog blocker={blocker} what="policy" />
       <PageHeader
-        breadcrumb={[{ label: 'Windows Management Policies', to: WP_BASE }, { label: 'Create policy' }]}
+        breadcrumb={[
+          { label: 'Mobile Device Management' },
+          { label: 'Windows' },
+          { label: 'Policies', to: WP_BASE },
+          { label: 'Create policy' },
+        ]}
         title="Create policy"
       />
 
@@ -131,13 +136,14 @@ export function WindowsPolicyWizard() {
               <button
                 key={c.id}
                 type="button"
+                disabled={i > sub}
                 onClick={() => i < sub && setSub(i)}
                 aria-current={i === sub ? 'step' : undefined}
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium',
-                  i === sub && 'border-primary bg-primary/10 text-primary',
+                  i === sub && 'border-brand/40 bg-brand/5 text-brand',
                   i < sub && 'text-foreground hover:bg-accent',
-                  i > sub && 'cursor-default text-muted-foreground',
+                  i > sub && 'text-muted-foreground',
                 )}
               >
                 {i < sub ? <Check className="size-3" /> : <c.icon className="size-3" />}
@@ -192,17 +198,17 @@ export function WindowsPolicyWizard() {
                     aria-pressed={on}
                     onClick={() => toggleCategory(c.id)}
                     className={cn(
-                      'relative flex flex-col items-start gap-2 rounded-xl border bg-card p-4 text-left transition-colors hover:border-primary/50',
-                      on && 'border-primary ring-1 ring-primary',
+                      'relative flex flex-col items-start gap-2 rounded-xl border bg-card p-4 text-left transition-colors hover:border-brand/40',
+                      on && 'border-brand/40 bg-brand/5',
                     )}
                   >
-                    <span className={cn('flex size-8 items-center justify-center rounded-lg bg-secondary text-muted-foreground', on && 'bg-primary text-primary-foreground')}>
+                    <span className={cn('flex size-8 items-center justify-center rounded-lg bg-secondary text-muted-foreground', on && 'bg-brand/10 text-brand')}>
                       <c.icon className="size-4" />
                     </span>
                     <span className="text-sm font-semibold text-foreground">{c.label}</span>
                     <span className="text-xs text-muted-foreground">{c.description}</span>
                     <span className="mt-auto text-xs text-muted-foreground tabular-nums">{settingCount(c.id)} settings</span>
-                    {on && <Check className="absolute top-3 right-3 size-4 text-primary" />}
+                    {on && <Check className="absolute top-3 right-3 size-4 text-brand" />}
                   </button>
                 )
               })}
