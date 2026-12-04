@@ -4,8 +4,7 @@
 // settings are not drawn, but their values stay in `values` so switching back
 // restores them.
 import { useEffect, useState } from 'react'
-import { ArrowRight, ChevronDown, Info } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ChevronDown, Info } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { sectionIcon, type CategoryDef, type CategorySettings, type SectionDef, type Value } from '@/data/windowsPolicySchema'
 import { isVisible, linkedSections, visibleCounts } from '@/lib/windowsPolicy'
@@ -106,7 +105,6 @@ export function CategoryEditor({
       onDismissNotice={() => setNotice(null)}
       titleOf={title}
       onOpen={open}
-      next={sections[i + 1]}
     />
   )
 
@@ -144,7 +142,6 @@ function SectionCard({
   onDismissNotice,
   titleOf,
   onOpen,
-  next,
 }: {
   id: string
   category: CategoryDef
@@ -166,7 +163,6 @@ function SectionCard({
   onDismissNotice: () => void
   titleOf: (id: string) => string
   onOpen: (id: string) => void
-  next?: SectionDef
 }) {
   const visible = section.settings.filter((s) => isVisible(category, s, values))
   const main = visible.filter((s) => !s.advanced)
@@ -296,33 +292,19 @@ function SectionCard({
             </div>
           )}
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-            <p className="text-xs text-muted-foreground">
-              {links.length > 0 ? (
-                <>
-                  Choices here also change{' '}
-                  {links.map((l, i) => (
-                    <span key={l}>
-                      {i > 0 && ', '}
-                      <button type="button" className="font-medium text-foreground underline-offset-2 hover:underline" onClick={() => onOpen(l)}>
-                        {titleOf(l)}
-                      </button>
-                    </span>
-                  ))}
-                </>
-              ) : (
-                <span className="tabular-nums">
-                  Section {index + 1} of {total}
+          {links.length > 0 && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Choices here also change{' '}
+              {links.map((l, i) => (
+                <span key={l}>
+                  {i > 0 && ', '}
+                  <button type="button" className="font-medium text-foreground underline-offset-2 hover:underline" onClick={() => onOpen(l)}>
+                    {titleOf(l)}
+                  </button>
                 </span>
-              )}
+              ))}
             </p>
-            {next && (
-              <Button variant="ghost" size="sm" onClick={() => onOpen(next.id)}>
-                Next: {next.title}
-                <ArrowRight className="size-4" />
-              </Button>
-            )}
-          </div>
+          )}
         </div>
       )}
     </section>
