@@ -223,26 +223,37 @@ function SectionCard({
       : `${-c.delta} ${c.delta === -1 ? 'setting' : 'settings'} in ${titleOf(c.id)} no longer ${c.delta === -1 ? 'applies' : 'apply'}`
 
   return (
-    <section id={id} className={cn('scroll-mt-4', open && 'bg-secondary/20')}>
+    <section
+      id={id}
+      className={cn(
+        // The open section: a thin brand bar on the left and a light wash, so it stands apart from the closed ones.
+        'relative scroll-mt-4 transition-colors before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:transition-colors',
+        open ? 'bg-secondary/40 before:bg-brand' : 'before:bg-transparent',
+      )}
+    >
       <h3>
         <button
           type="button"
           aria-expanded={open}
           aria-controls={`${id}-body`}
           onClick={onToggle}
-          className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-secondary/50"
+          className={cn('flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors', !open && 'hover:bg-secondary/50')}
         >
           <span
             className={cn(
               'flex size-8 shrink-0 items-center justify-center rounded-lg border',
-              configuredCount > 0 ? 'bg-card text-foreground' : 'bg-secondary/60 text-muted-foreground',
+              open
+                ? 'border-brand/25 bg-brand/10 text-brand'
+                : configuredCount > 0
+                  ? 'bg-card text-foreground'
+                  : 'bg-secondary/60 text-muted-foreground',
             )}
             aria-hidden="true"
           >
             <Icon className="size-4" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold text-foreground">{section.title}</span>
+            <span className={cn('block text-sm text-foreground', open ? 'font-semibold' : 'font-medium')}>{section.title}</span>
             {!open && section.description && (
               <span className="block truncate text-xs text-muted-foreground">{section.description}</span>
             )}
@@ -262,7 +273,7 @@ function SectionCard({
           <span className="sr-only">
             Section {index + 1} of {total}
           </span>
-          <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')} />
+          <ChevronDown className={cn('size-4 shrink-0 transition-transform', open ? 'rotate-180 text-foreground' : 'text-muted-foreground')} />
         </button>
       </h3>
 
