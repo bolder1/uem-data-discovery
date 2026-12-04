@@ -73,7 +73,7 @@ export function SettingRow({
             <Button
               variant="ghost"
               size="sm"
-              className="ml-auto h-7 px-2 text-xs text-muted-foreground"
+              className="ml-auto h-7 px-2 text-xs text-muted-foreground hover:bg-red-50 hover:text-red-600"
               onClick={() => onChange(undefined)}
               aria-label={`Clear ${setting.label}`}
             >
@@ -463,7 +463,7 @@ function RemoveApp({ app, onRemove, className }: { app: WindowsApp; onRemove: (i
     <Button
       variant="ghost"
       size="icon"
-      className={cn('size-8 shrink-0 text-muted-foreground', className)}
+      className={cn('size-8 shrink-0 text-muted-foreground hover:bg-red-50 hover:text-red-600', className)}
       onClick={() => onRemove(app.id)}
       aria-label={`Remove ${app.name}`}
     >
