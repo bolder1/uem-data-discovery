@@ -131,7 +131,7 @@ export function WindowsPolicyWizard() {
               aria-label="Policy name"
               className={cn(
                 '-ml-1.5 w-full max-w-xl truncate rounded-md bg-transparent px-1.5 text-2xl font-semibold tracking-tight outline-none hover:bg-secondary/70 focus:bg-secondary focus:ring-2 focus:ring-ring/40',
-                !draft.name.trim() && 'placeholder:text-amber-700/60',
+                !draft.name.trim() && 'placeholder:text-muted-foreground/50',
               )}
             />
             <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
@@ -144,7 +144,7 @@ export function WindowsPolicyWizard() {
               </span>
               <span aria-hidden>·</span>
               <span>{reach}</span>
-              {!draft.name.trim() && <span className="text-amber-700">· Add a name to save</span>}
+              {!draft.name.trim() && <span>· Add a name to save</span>}
             </p>
           </div>
           <div className="flex items-center gap-2">

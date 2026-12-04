@@ -4,6 +4,7 @@ import type { AppPlatform } from '@/types'
 import { PlatformIcon } from './PlatformIcon'
 
 const SIZES = {
+  xs: { box: 'size-5 rounded', icon: 'size-3', badge: 'size-3 -right-0.5 -bottom-0.5', glyph: 'size-2' },
   sm: { box: 'size-9 rounded-md', icon: 'size-4', badge: 'size-4 -right-1 -bottom-1', glyph: 'size-2.5' },
   md: { box: 'size-11 rounded-lg', icon: 'size-5', badge: 'size-5 -right-1 -bottom-1', glyph: 'size-3' },
   lg: { box: 'size-14 rounded-xl', icon: 'size-7', badge: 'size-6 -right-1.5 -bottom-1.5', glyph: 'size-3.5' },

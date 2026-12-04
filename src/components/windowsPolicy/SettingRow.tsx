@@ -1,12 +1,14 @@
 // One policy setting, drawn from its schema definition. `undefined` means
 // Not configured; any value means the policy manages the setting.
 import { useState, type ReactNode } from 'react'
-import { AlertTriangle, FileKey2, Plus, X } from 'lucide-react'
+import { AlertTriangle, Check, FileKey2, Plus, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { WINDOWS_APPS, type SettingDef, type Value } from '@/data/windowsPolicySchema'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { AppIcon } from '@/components/applicationManagement/AppIcon'
+import { WINDOWS_APPS, windowsApp, type SettingDef, type Value, type WindowsApp } from '@/data/windowsPolicySchema'
 import { parseNumberInput } from '@/lib/windowsPolicy'
 import { cn } from '@/lib/utils'
 
@@ -41,9 +43,11 @@ export function SettingRow({
 }) {
   const configured = value !== undefined && value !== '' && !(Array.isArray(value) && value.length === 0)
   const inputId = `setting-${setting.id}`
+  // A list of apps needs the whole width; its label sits above it.
+  const wide = setting.kind === 'appList'
 
   return (
-    <div className="grid gap-x-6 gap-y-2 py-3.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className={cn('grid gap-x-6 gap-y-2 py-3.5', wide ? 'gap-y-3' : 'sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]')}>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor={inputId} className="text-sm font-medium text-foreground">
@@ -58,6 +62,17 @@ export function SettingRow({
               Configured
             </span>
           )}
+          {wide && configured && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="ml-auto h-7 px-2 text-xs text-muted-foreground"
+              onClick={() => onChange(undefined)}
+              aria-label={`Clear ${setting.label}`}
+            >
+              Remove all
+            </Button>
+          )}
         </div>
         {setting.help && <p className="mt-0.5 text-xs text-muted-foreground">{setting.help}</p>}
       </div>
@@ -67,7 +82,7 @@ export function SettingRow({
           <div className="min-w-0 flex-1">
             <Control id={inputId} setting={setting} value={value} onChange={onChange} invalid={!!error} context={context} />
           </div>
-          {configured && (
+          {configured && !wide && (
             <Button
               variant="ghost"
               size="sm"
@@ -154,6 +169,7 @@ function Control({
           <SelectContent>
             {shown.map((o) => (
               <SelectItem key={o.value} value={o.value}>
+                {setting.id === 'app' && windowsApp(o.value) && <AppIcon app={{ ...windowsApp(o.value)!, platform: 'windows' }} size="xs" />}
                 {o.label}
               </SelectItem>
             ))}
@@ -332,41 +348,111 @@ function ChipsInput({
 }
 
 function AppList({ id, values, onChange }: { id: string; values: string[]; onChange: (v: string[]) => void }) {
-  const added = WINDOWS_APPS.filter((a) => values.includes(a.id))
-  const available = WINDOWS_APPS.filter((a) => !values.includes(a.id))
+  const added = values.map(windowsApp).filter((a): a is WindowsApp => !!a)
+  const remove = (appId: string) => onChange(values.filter((v) => v !== appId))
+  const empty = added.length === 0
+
+  // One tree for both states, so the picker stays open while the first app lands.
   return (
-    <div id={id} className="space-y-3">
-      {added.length === 0 ? (
-        <p className="rounded-md border border-dashed px-3 py-2 text-sm text-muted-foreground">No apps added yet</p>
+    <div
+      id={id}
+      className={cn(empty ? 'flex flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-8 text-center' : 'space-y-3')}
+    >
+      {empty ? (
+        <>
+          <div className="flex -space-x-2">
+            {WINDOWS_APPS.slice(0, 4).map((a) => (
+              <AppIcon key={a.id} app={{ ...a, platform: 'windows' }} size="sm" className="rounded-md ring-2 ring-card" />
+            ))}
+          </div>
+          <div>
+            <p className="text-sm font-medium">No apps yet</p>
+            <p className="text-xs text-muted-foreground">Pick Store apps or MSI packages to install on every device in this policy.</p>
+          </div>
+        </>
       ) : (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y rounded-lg border">
           {added.map((a) => (
-            <li key={a.id} className="flex items-center justify-between gap-3 px-3 py-2">
-              <div className="min-w-0">
+            <li key={a.id} className="flex items-center gap-3 px-3 py-2.5">
+              <AppIcon app={{ ...a, platform: 'windows' }} size="sm" />
+              <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{a.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {a.publisher} · <span className="font-medium">{a.source}</span>
-                </p>
+                <p className="truncate text-xs text-muted-foreground">{a.publisher}</p>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => onChange(values.filter((v) => v !== a.id))}>
-                Remove
+              <SourceTag source={a.source} />
+              <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" onClick={() => remove(a.id)} aria-label={`Remove ${a.name}`}>
+                <X className="size-4" />
               </Button>
             </li>
           ))}
         </ul>
       )}
-      {available.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {available.map((a) => (
-            <Button key={a.id} variant="outline" size="sm" className="h-7 text-xs" onClick={() => onChange([...values, a.id])}>
-              <Plus className="size-3" />
-              {a.name}
-              <span className="text-muted-foreground">· {a.source}</span>
-            </Button>
-          ))}
-        </div>
-      )}
+      <AddAppsPicker values={values} onChange={onChange} />
     </div>
+  )
+}
+
+function SourceTag({ source }: { source: WindowsApp['source'] }) {
+  return (
+    <span className="shrink-0 rounded border px-1.5 py-px text-[11px] font-medium text-muted-foreground">
+      {source === 'Store' ? 'Microsoft Store' : 'MSI package'}
+    </span>
+  )
+}
+
+// Searchable list of every catalogue app. Ticking adds, unticking removes, and
+// the popover stays open so several apps can be picked in one go.
+function AddAppsPicker({ values, onChange }: { values: string[]; onChange: (v: string[]) => void }) {
+  const [query, setQuery] = useState('')
+  const q = query.trim().toLowerCase()
+  const shown = WINDOWS_APPS.filter((a) => !q || `${a.name} ${a.publisher}`.toLowerCase().includes(q))
+  const toggle = (appId: string) =>
+    onChange(values.includes(appId) ? values.filter((v) => v !== appId) : [...values, appId])
+
+  return (
+    <Popover onOpenChange={(o) => !o && setQuery('')}>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="sm">
+          <Plus className="size-4" />
+          Add apps
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-[360px] p-0">
+        <div className="border-b p-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search apps" className="h-8 pl-8" aria-label="Search apps" />
+          </div>
+        </div>
+        <ul className="max-h-72 overflow-y-auto p-1">
+          {shown.map((a) => {
+            const on = values.includes(a.id)
+            return (
+              <li key={a.id}>
+                <button
+                  type="button"
+                  onClick={() => toggle(a.id)}
+                  aria-pressed={on}
+                  className={cn('flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-accent', on && 'bg-brand/5')}
+                >
+                  <AppIcon app={{ ...a, platform: 'windows' }} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{a.name}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {a.publisher} · {a.source}
+                    </p>
+                  </div>
+                  <span className={cn('flex size-5 shrink-0 items-center justify-center rounded-full border', on ? 'border-brand bg-brand text-white' : 'text-transparent')}>
+                    <Check className="size-3" />
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+          {shown.length === 0 && <li className="px-2 py-6 text-center text-sm text-muted-foreground">No apps match “{query}”</li>}
+        </ul>
+      </PopoverContent>
+    </Popover>
   )
 }
 

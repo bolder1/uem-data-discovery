@@ -1,6 +1,7 @@
 // Read-only list of what a category manages, grouped by section. Used on the
 // Review step and the policy detail page.
-import type { CategoryDef, CategorySettings } from '@/data/windowsPolicySchema'
+import { windowsApp, type CategoryDef, type CategorySettings, type SettingDef, type Value } from '@/data/windowsPolicySchema'
+import { AppIcon } from '@/components/applicationManagement/AppIcon'
 import { formatValue, managedSettings } from '@/lib/windowsPolicy'
 
 export function ManagedSummary({ category, values }: { category: CategoryDef; values: CategorySettings }) {
@@ -22,12 +23,29 @@ export function ManagedSummary({ category, values }: { category: CategoryDef; va
             {rows.map(({ setting, value }) => (
               <div key={setting.id} className="contents">
                 <dt className="text-muted-foreground">{setting.label}</dt>
-                <dd className="text-foreground">{formatValue(setting, value)}</dd>
+                <dd className="text-foreground">{renderValue(setting, value)}</dd>
               </div>
             ))}
           </dl>
         </div>
       ))}
     </div>
+  )
+}
+
+// App settings show each app with its logo; everything else is plain text.
+function renderValue(setting: SettingDef, value: Value) {
+  const isApp = setting.kind === 'appList' || setting.id === 'app'
+  const apps = isApp ? (Array.isArray(value) ? value : [String(value)]).map(windowsApp) : []
+  if (!isApp || apps.some((a) => !a)) return formatValue(setting, value)
+  return (
+    <span className="flex flex-wrap gap-x-3 gap-y-1.5">
+      {apps.map((a) => (
+        <span key={a!.id} className="inline-flex items-center gap-1.5">
+          <AppIcon app={{ ...a!, platform: 'windows' }} size="xs" />
+          {a!.name}
+        </span>
+      ))}
+    </span>
   )
 }

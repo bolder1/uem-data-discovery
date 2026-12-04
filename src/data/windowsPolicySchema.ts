@@ -1,6 +1,7 @@
 // The Windows Management Policy settings schema. Every setting is defined once
 // here; the create flow, the Review list and the detail summaries all render
 // from it. See docs/superpowers/specs/2026-12-04-windows-policy-form-design.md.
+import { iconFor } from './apps'
 import {
   FileBadge,
   KeyRound,
@@ -146,15 +147,29 @@ const WEEKDAYS = o(
   ['sat', 'Saturday'],
 )
 
-/** Windows apps this prototype can add to a policy (Store + MSI). */
-export const WINDOWS_APPS: { id: string; name: string; publisher: string; source: 'Store' | 'MSI' }[] = [
-  { id: 'outlook', name: 'Outlook for Windows', publisher: 'Microsoft Corporation', source: 'Store' },
-  { id: 'teams', name: 'Microsoft Teams', publisher: 'Microsoft Corporation', source: 'Store' },
-  { id: 'slack', name: 'Slack', publisher: 'Slack Technologies Inc.', source: 'Store' },
-  { id: 'firefox', name: 'Mozilla Firefox', publisher: 'Mozilla', source: 'Store' },
-  { id: 'zoom', name: 'Zoom Workplace', publisher: 'Zoom Communications, Inc.', source: 'Store' },
-  { id: 'go', name: 'Go Programming Language amd64 go1.24.13', publisher: 'go.dev', source: 'MSI' },
+/** Windows apps this prototype can add to a policy (Store + MSI), with their real logos. */
+export interface WindowsApp {
+  id: string
+  name: string
+  publisher: string
+  source: 'Store' | 'MSI'
+  iconUrl: string
+}
+export const WINDOWS_APPS: WindowsApp[] = [
+  { id: 'outlook', name: 'Outlook for Windows', publisher: 'Microsoft Corporation', source: 'Store', iconUrl: iconFor('com.microsoft.Office.Outlook', '') },
+  { id: 'teams', name: 'Microsoft Teams', publisher: 'Microsoft Corporation', source: 'Store', iconUrl: iconFor('com.microsoft.skype.teams', '') },
+  { id: 'word', name: 'Microsoft Word', publisher: 'Microsoft Corporation', source: 'Store', iconUrl: iconFor('com.microsoft.Office.Word', '') },
+  { id: 'excel', name: 'Microsoft Excel', publisher: 'Microsoft Corporation', source: 'Store', iconUrl: iconFor('com.microsoft.Office.Excel', '') },
+  { id: 'slack', name: 'Slack', publisher: 'Slack Technologies Inc.', source: 'Store', iconUrl: iconFor('com.tinyspeck.chatlyio', '') },
+  { id: 'zoom', name: 'Zoom Workplace', publisher: 'Zoom Communications, Inc.', source: 'Store', iconUrl: '/app-icons/zoom.svg' },
+  { id: 'firefox', name: 'Mozilla Firefox', publisher: 'Mozilla', source: 'Store', iconUrl: '/app-icons/firefox.svg' },
+  { id: 'chrome', name: 'Google Chrome', publisher: 'Google LLC', source: 'MSI', iconUrl: '/app-icons/chrome.svg' },
+  { id: '7zip', name: '7-Zip', publisher: 'Igor Pavlov', source: 'MSI', iconUrl: '/app-icons/7zip.svg' },
+  { id: 'vlc', name: 'VLC media player', publisher: 'VideoLAN', source: 'MSI', iconUrl: '/app-icons/vlc.svg' },
+  { id: 'notepadpp', name: 'Notepad++', publisher: 'Notepad++ Team', source: 'MSI', iconUrl: '/app-icons/notepadpp.svg' },
+  { id: 'go', name: 'Go Programming Language amd64 go1.24.13', publisher: 'go.dev', source: 'MSI', iconUrl: '/app-icons/go.svg' },
 ]
+export const windowsApp = (id: string) => WINDOWS_APPS.find((a) => a.id === id)
 const APP_OPTIONS = WINDOWS_APPS.map((a) => ({ value: a.id, label: a.name }))
 
 // The seven-row recovery block BitLocker repeats per drive. `p` prefixes ids,
