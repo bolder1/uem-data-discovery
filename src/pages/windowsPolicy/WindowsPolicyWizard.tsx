@@ -6,7 +6,20 @@
 // and a category is part of the policy once anything in it is set.
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useBlocker, useNavigate } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, ArrowRight, Check } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpDown,
+  Check,
+  CheckCircle2,
+  CircleAlert,
+  FileText,
+  Monitor,
+  Pencil,
+  ShieldCheck,
+  Users,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -18,8 +31,8 @@ import { CategoryEditor } from '@/components/windowsPolicy/CategoryEditor'
 import { ManagedSummary } from '@/components/windowsPolicy/ManagedSummary'
 import { GroupPicker } from '@/components/windowsPolicy/GroupPicker'
 import { GroupIcon } from '@/components/windowsPolicy/GroupIcon'
-import { groupName, WP_BASE } from '@/components/windowsPolicy/policyMeta'
-import { CATEGORIES, type CategoryId, type CategorySettings } from '@/data/windowsPolicySchema'
+import { deviceCount, groupName, WP_BASE } from '@/components/windowsPolicy/policyMeta'
+import { CATEGORIES, type CategoryDef, type CategoryId, type CategorySettings } from '@/data/windowsPolicySchema'
 import {
   buildPolicy, firstInvalidCategory, isNameTaken, kioskAppProblem, managedSettings, validateCategory,
   type PolicyDraft,
@@ -226,57 +239,22 @@ export function WindowsPolicyWizard() {
       )}
 
       {step === REVIEW && (
-        <div className="mx-auto w-full max-w-4xl space-y-4">
-          {(draft.groupIds.length === 0 || kioskProblem) && (
-            <div className="space-y-1.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-              {draft.groupIds.length === 0 && (
-                <p className="flex items-center gap-2">
-                  <AlertTriangle className="size-4 shrink-0" />
-                  Not assigned: this policy won't reach any device until you add a group.
-                </p>
-              )}
-              {kioskProblem && (
-                <p className="flex items-center gap-2">
-                  <AlertTriangle className="size-4 shrink-0" />
-                  {kioskProblem}
-                </p>
-              )}
-            </div>
-          )}
-          <ReviewBlock title="Basics" onEdit={() => setStep(BASICS)}>
-            <p className="text-sm font-medium">{draft.name.trim()}</p>
-            <p className="text-xs text-muted-foreground tabular-nums">
-              Priority {priority} of {policies.length + 1}
-            </p>
-          </ReviewBlock>
-          {configured.map((c) => (
-            <ReviewBlock
-              key={c.id}
-              title={c.label}
-              icon={<c.icon className="size-4" />}
-              onEdit={() => {
-                setActive(c.id)
-                setStep(CONFIGURE)
-              }}
-            >
-              <ManagedSummary category={c} values={draft.values[c.id] ?? {}} />
-            </ReviewBlock>
-          ))}
-          <ReviewBlock title="Assigned groups" onEdit={() => setStep(ASSIGN)}>
-            {draft.groupIds.length === 0 ? (
-              <p className="text-sm text-muted-foreground">None</p>
-            ) : (
-              <div className="flex flex-wrap gap-1.5">
-                {draft.groupIds.map((g) => (
-                  <span key={g} className="inline-flex items-center gap-1.5 rounded-md border bg-card py-0.5 pr-2 pl-0.5 text-xs font-medium">
-<GroupIcon size="sm" className="size-5 border-0 bg-transparent" />
-                    {groupName(g)}
-                  </span>
-                ))}
-              </div>
-            )}
-          </ReviewBlock>
-        </div>
+        <ReviewStep
+          name={draft.name.trim()}
+          priority={priority}
+          total={policies.length + 1}
+          above={priority <= policies.length ? policies[priority - 1].name : null}
+          categories={configured}
+          values={draft.values}
+          groupIds={draft.groupIds}
+          kioskProblem={kioskProblem}
+          onEditBasics={() => setStep(BASICS)}
+          onEditCategory={(id) => {
+            setActive(id)
+            setStep(CONFIGURE)
+          }}
+          onEditGroups={() => setStep(ASSIGN)}
+        />
       )}
 
       {/* The bottom bar only moves between steps; saving lives in the header. */}
@@ -391,15 +369,145 @@ function ConfigureStep({
   )
 }
 
-function ReviewBlock({ title, icon, onEdit, children }: { title: string; icon?: ReactNode; onEdit: () => void; children: ReactNode }) {
+/** Review & save: what the policy sets on the left; readiness, basics and reach on the right. */
+function ReviewStep({
+  name,
+  priority,
+  total,
+  above,
+  categories,
+  values,
+  groupIds,
+  kioskProblem,
+  onEditBasics,
+  onEditCategory,
+  onEditGroups,
+}: {
+  name: string
+  priority: number
+  total: number
+  above: string | null
+  categories: CategoryDef[]
+  values: PolicyDraft['values']
+  groupIds: string[]
+  kioskProblem: string | null
+  onEditBasics: () => void
+  onEditCategory: (id: CategoryId) => void
+  onEditGroups: () => void
+}) {
+  const counts = categories.map((c) => managedSettings(c, values[c.id] ?? {}).length)
+  const settings = counts.reduce((a, b) => a + b, 0)
+  const devices = deviceCount(groupIds)
+  const checks = [
+    { ok: !!name, label: name ? 'Named' : 'Needs a name' },
+    { ok: settings > 0, label: `${settings} ${settings === 1 ? 'setting' : 'settings'} in ${categories.length} ${categories.length === 1 ? 'category' : 'categories'}` },
+    {
+      ok: groupIds.length > 0,
+      label: groupIds.length ? `Reaches ${devices} ${devices === 1 ? 'device' : 'devices'}` : "Not assigned: won't reach any device",
+    },
+    ...(kioskProblem ? [{ ok: false, label: kioskProblem }] : []),
+  ]
+  const open = checks.filter((c) => !c.ok).length
+
   return (
-    <Card className="gap-3 p-5">
+    <div className="mx-auto grid w-full max-w-6xl items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="space-y-4">
+        {categories.map((c, i) => (
+          <Card key={c.id} className="gap-4 p-5">
+            <div className="flex items-center gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-secondary/60 text-muted-foreground">
+                <c.icon className="size-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold">{c.label}</h3>
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  {counts[i]} {counts[i] === 1 ? 'setting' : 'settings'}
+                </p>
+              </div>
+              <Button variant="ghost" size="sm" onClick={() => onEditCategory(c.id)}>
+                <Pencil className="size-3.5" />
+                Edit
+              </Button>
+            </div>
+            <ManagedSummary category={c} values={values[c.id] ?? {}} />
+          </Card>
+        ))}
+      </div>
+
+      <aside className="space-y-4 lg:sticky lg:top-52">
+        <Card className={cn('gap-3 p-5', open ? 'border-amber-200' : 'border-emerald-200')}>
+          <div className="flex items-center gap-2.5">
+            <span
+              className={cn(
+                'flex size-8 items-center justify-center rounded-full',
+                open ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700',
+              )}
+            >
+              {open ? <AlertTriangle className="size-4" /> : <ShieldCheck className="size-4" />}
+            </span>
+            <div>
+              <h3 className="text-sm font-semibold">{open ? `${open} ${open === 1 ? 'thing' : 'things'} to check` : 'Ready to create'}</h3>
+              <p className="text-xs text-muted-foreground">{open ? 'You can still create it.' : 'Everything looks good.'}</p>
+            </div>
+          </div>
+          <ul className="space-y-2 text-sm">
+            {checks.map((c) => (
+              <li key={c.label} className="flex items-start gap-2">
+                {c.ok ? (
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                ) : (
+                  <CircleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                )}
+                <span className={c.ok ? 'text-foreground' : 'text-amber-800'}>{c.label}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <AsideCard title="Basics" icon={<FileText className="size-4" />} onEdit={onEditBasics}>
+          <p className="truncate text-sm font-medium">{name}</p>
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+            <ArrowUpDown className="size-3.5" />
+            Priority {priority} of {total}
+            {above && <span className="truncate">· above {above}</span>}
+          </p>
+        </AsideCard>
+
+        <AsideCard title="Assigned groups" icon={<Users className="size-4" />} onEdit={onEditGroups}>
+          {groupIds.length === 0 ? (
+            <p className="text-sm text-muted-foreground">None yet</p>
+          ) : (
+            <>
+              <ul className="space-y-1.5">
+                {groupIds.map((g) => (
+                  <li key={g} className="flex items-center gap-2 text-sm">
+                    <GroupIcon size="sm" />
+                    <span className="truncate">{groupName(g)}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+                <Monitor className="size-3.5" />
+                {devices} {devices === 1 ? 'device' : 'devices'}
+              </p>
+            </>
+          )}
+        </AsideCard>
+      </aside>
+    </div>
+  )
+}
+
+function AsideCard({ title, icon, onEdit, children }: { title: string; icon: ReactNode; onEdit: () => void; children: ReactNode }) {
+  return (
+    <Card className="gap-2.5 p-5">
       <div className="flex items-center justify-between">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
-          {icon && <span className="text-muted-foreground">{icon}</span>}
+          <span className="text-muted-foreground">{icon}</span>
           {title}
         </h3>
-        <Button variant="ghost" size="sm" onClick={onEdit}>
+        <Button variant="ghost" size="sm" className="-mr-2 h-7" onClick={onEdit}>
+          <Pencil className="size-3.5" />
           Edit
         </Button>
       </div>
