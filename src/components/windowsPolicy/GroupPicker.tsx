@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { deviceGroups } from '@/data/directory'
 import { groupName } from './policyMeta'
+import { GroupIcon, GroupTypeIcon } from './GroupIcon'
 
 export function GroupPicker({ value, onChange }: { value: string[]; onChange: (ids: string[]) => void }) {
   const [q, setQ] = useState('')
@@ -36,10 +37,20 @@ export function GroupPicker({ value, onChange }: { value: string[]; onChange: (i
                   <Checkbox checked={value.includes(g.id)} onCheckedChange={() => toggle(g.id)} aria-label={`Select ${g.name}`} />
                 </TableCell>
                 <TableCell>
-                  <p className="text-sm font-medium">{g.name}</p>
-                  <p className="text-xs text-muted-foreground">{g.criteria}</p>
+                  <div className="flex items-center gap-3">
+                    <GroupIcon id={g.id} />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">{g.name}</p>
+                      <p className="text-xs text-muted-foreground">{g.criteria}</p>
+                    </div>
+                  </div>
                 </TableCell>
-                <TableCell className="text-sm">{g.type}</TableCell>
+                <TableCell className="text-sm">
+                  <span className="inline-flex items-center gap-1.5">
+                    <GroupTypeIcon type={g.type} />
+                    {g.type}
+                  </span>
+                </TableCell>
                 <TableCell className="tabular-nums text-sm">{g.members.length}</TableCell>
               </TableRow>
             ))}
@@ -60,8 +71,9 @@ export function GroupPicker({ value, onChange }: { value: string[]; onChange: (i
         ) : (
           <ul className="space-y-1.5">
             {value.map((id) => (
-              <li key={id} className="flex items-center justify-between rounded-md bg-secondary px-3 py-1.5 text-sm">
-                {groupName(id)}
+              <li key={id} className="flex items-center gap-2.5 rounded-md border bg-card px-2.5 py-2 text-sm">
+                <GroupIcon id={id} size="sm" />
+                <span className="min-w-0 flex-1 truncate">{groupName(id)}</span>
                 <button
                   type="button"
                   className="rounded-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"

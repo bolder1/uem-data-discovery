@@ -17,6 +17,7 @@ import { StepTabs } from '@/pages/profiles/ConfigProfileEditorV2'
 import { CategoryEditor } from '@/components/windowsPolicy/CategoryEditor'
 import { ManagedSummary } from '@/components/windowsPolicy/ManagedSummary'
 import { GroupPicker } from '@/components/windowsPolicy/GroupPicker'
+import { GroupIcon } from '@/components/windowsPolicy/GroupIcon'
 import { groupName, WP_BASE } from '@/components/windowsPolicy/policyMeta'
 import { CATEGORIES, type CategoryId, type CategorySettings } from '@/data/windowsPolicySchema'
 import {
@@ -267,7 +268,8 @@ export function WindowsPolicyWizard() {
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {draft.groupIds.map((g) => (
-                  <span key={g} className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium">
+                  <span key={g} className="inline-flex items-center gap-1.5 rounded-md border bg-card py-0.5 pr-2 pl-0.5 text-xs font-medium">
+<GroupIcon id={g} size="sm" className="size-5 border-0 bg-transparent" />
                     {groupName(g)}
                   </span>
                 ))}

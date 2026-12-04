@@ -29,6 +29,7 @@ import { DeletePolicyDialog } from '@/components/windowsPolicy/DeletePolicyDialo
 import { GroupPicker } from '@/components/windowsPolicy/GroupPicker'
 import { ManagedSummary } from '@/components/windowsPolicy/ManagedSummary'
 import { PolicyStatusBadge } from '@/components/windowsPolicy/PolicyStatusBadge'
+import { GroupIcon } from '@/components/windowsPolicy/GroupIcon'
 import { groupName, WP_BASE } from '@/components/windowsPolicy/policyMeta'
 import { CATEGORIES, categoryById, type CategoryId, type CategorySettings } from '@/data/windowsPolicySchema'
 import { effectiveSettings, kioskAppProblem, overriddenBy, policyStatus, validateCategory } from '@/lib/windowsPolicy'
@@ -178,7 +179,8 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
             <span className="text-sm text-muted-foreground">None — this policy reaches no devices</span>
           ) : (
             policy.groupIds.map((id) => (
-              <span key={id} className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium">
+              <span key={id} className="inline-flex items-center gap-1.5 rounded-md border bg-card py-0.5 pr-2 pl-0.5 text-xs font-medium">
+<GroupIcon id={id} size="sm" className="size-5 border-0 bg-transparent" />
                 {groupName(id)}
               </span>
             ))
