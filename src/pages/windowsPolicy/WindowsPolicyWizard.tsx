@@ -304,7 +304,7 @@ function ConfigureStep({
   const onCount = CATEGORIES.filter((c) => count(c.id) > 0).length
 
   return (
-    <Card className="grid gap-0 overflow-hidden p-0 md:h-[max(520px,calc(100svh-230px))] md:grid-cols-[280px_1fr] md:grid-rows-[minmax(0,1fr)]">
+    <Card className="grid gap-0 overflow-hidden p-0 md:h-[max(420px,calc(100svh-324px))] md:grid-cols-[280px_1fr] md:grid-rows-[minmax(0,1fr)]">
       <div className="flex min-h-0 flex-col border-b md:border-r md:border-b-0">
         <div className="border-b px-4 py-3">
           <div className="flex items-baseline justify-between gap-2">
