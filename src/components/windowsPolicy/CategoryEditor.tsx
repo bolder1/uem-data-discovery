@@ -117,6 +117,31 @@ function SectionCard({
     </span>
   )
 
+  // A category with one section: the page already names it and frames it, so
+  // draw the settings straight onto it instead of a card inside a card.
+  if (!collapsible) {
+    return (
+      <div id={id} className="scroll-mt-4">
+        {section.description && <p className="text-xs text-muted-foreground">{section.description}</p>}
+        <div className="divide-y">{main.map(row)}</div>
+        {advanced.length > 0 && (
+          <div className="mt-1 border-t pt-2">
+            <button
+              type="button"
+              aria-expanded={expanded}
+              onClick={() => setAdvOpen((o) => !o)}
+              className="flex items-center gap-1.5 py-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+            >
+              <ChevronDown className={cn('size-4 transition-transform', expanded && 'rotate-180')} />
+              Advanced ({advanced.length})
+            </button>
+            {expanded && <div className="divide-y">{advanced.map(row)}</div>}
+          </div>
+        )}
+      </div>
+    )
+  }
+
   return (
     <Card id={id} className="scroll-mt-4 gap-0 overflow-hidden p-0">
       {collapsible ? (

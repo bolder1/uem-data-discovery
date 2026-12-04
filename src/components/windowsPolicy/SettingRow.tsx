@@ -1,12 +1,12 @@
 // One policy setting, drawn from its schema definition. `undefined` means
 // Not configured; any value means the policy manages the setting.
 import { useState, type ReactNode } from 'react'
-import { AlertTriangle, Check, FileKey2, Plus, Search, X } from 'lucide-react'
+import { AlertTriangle, FileKey2, Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { AddAppsSheet } from './AddAppsSheet'
 import { AppIcon } from '@/components/applicationManagement/AppIcon'
 import { WINDOWS_APPS, windowsApp, type SettingDef, type Value, type WindowsApp } from '@/data/windowsPolicySchema'
 import { parseNumberInput } from '@/lib/windowsPolicy'
@@ -352,107 +352,77 @@ function AppList({ id, values, onChange }: { id: string; values: string[]; onCha
   const remove = (appId: string) => onChange(values.filter((v) => v !== appId))
   const empty = added.length === 0
 
-  // One tree for both states, so the picker stays open while the first app lands.
-  return (
-    <div
-      id={id}
-      className={cn(empty ? 'flex flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-8 text-center' : 'space-y-3')}
-    >
-      {empty ? (
-        <>
-          <div className="flex -space-x-2">
-            {WINDOWS_APPS.slice(0, 4).map((a) => (
-              <AppIcon key={a.id} app={{ ...a, platform: 'windows' }} size="sm" className="rounded-md ring-2 ring-card" />
-            ))}
-          </div>
-          <div>
-            <p className="text-sm font-medium">No apps yet</p>
-            <p className="text-xs text-muted-foreground">Pick Store apps or MSI packages to install on every device in this policy.</p>
-          </div>
-        </>
-      ) : (
-        <ul className="divide-y rounded-lg border">
-          {added.map((a) => (
-            <li key={a.id} className="flex items-center gap-3 px-3 py-2.5">
-              <AppIcon app={{ ...a, platform: 'windows' }} size="sm" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{a.name}</p>
-                <p className="truncate text-xs text-muted-foreground">{a.publisher}</p>
-              </div>
-              <SourceTag source={a.source} />
-              <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" onClick={() => remove(a.id)} aria-label={`Remove ${a.name}`}>
-                <X className="size-4" />
-              </Button>
-            </li>
+  if (empty) {
+    return (
+      <div id={id} className="flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-xl border border-dashed px-6 py-10 text-center">
+        <div className="flex -space-x-2">
+          {WINDOWS_APPS.slice(0, 5).map((a) => (
+            <AppIcon key={a.id} app={{ ...a, platform: 'windows' }} size="md" className="rounded-lg ring-2 ring-card" />
           ))}
-        </ul>
-      )}
-      <AddAppsPicker values={values} onChange={onChange} />
-    </div>
+        </div>
+        <div className="space-y-1">
+          <p className="text-sm font-medium">No apps yet</p>
+          <p className="max-w-sm text-xs text-muted-foreground">
+            Pick Microsoft Store apps or MSI packages. They install on every device this policy reaches.
+          </p>
+        </div>
+        <AddAppsButton values={values} onChange={onChange} />
+      </div>
+    )
+  }
+
+  // Apps as tiles across the full width; the last tile adds more.
+  return (
+    <ul id={id} className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+      {added.map((a) => (
+        <li key={a.id} className="group flex items-center gap-3 rounded-xl border bg-card p-3">
+          <AppIcon app={{ ...a, platform: 'windows' }} size="md" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">{a.name}</p>
+            <p className="truncate text-xs text-muted-foreground">{a.publisher}</p>
+            <SourceTag source={a.source} />
+          </div>
+          <Button variant="ghost" size="icon" className="size-8 shrink-0 self-start text-muted-foreground" onClick={() => remove(a.id)} aria-label={`Remove ${a.name}`}>
+            <X className="size-4" />
+          </Button>
+        </li>
+      ))}
+      <li>
+        <AddAppsButton values={values} onChange={onChange} tile />
+      </li>
+    </ul>
   )
 }
 
 function SourceTag({ source }: { source: WindowsApp['source'] }) {
   return (
-    <span className="shrink-0 rounded border px-1.5 py-px text-[11px] font-medium text-muted-foreground">
+    <span className="mt-1 inline-block rounded border px-1.5 py-px text-[11px] font-medium text-muted-foreground">
       {source === 'Store' ? 'Microsoft Store' : 'MSI package'}
     </span>
   )
 }
 
-// Searchable list of every catalogue app. Ticking adds, unticking removes, and
-// the popover stays open so several apps can be picked in one go.
-function AddAppsPicker({ values, onChange }: { values: string[]; onChange: (v: string[]) => void }) {
-  const [query, setQuery] = useState('')
-  const q = query.trim().toLowerCase()
-  const shown = WINDOWS_APPS.filter((a) => !q || `${a.name} ${a.publisher}`.toLowerCase().includes(q))
-  const toggle = (appId: string) =>
-    onChange(values.includes(appId) ? values.filter((v) => v !== appId) : [...values, appId])
-
+function AddAppsButton({ values, onChange, tile = false }: { values: string[]; onChange: (v: string[]) => void; tile?: boolean }) {
+  const [open, setOpen] = useState(false)
   return (
-    <Popover onOpenChange={(o) => !o && setQuery('')}>
-      <PopoverTrigger asChild>
-        <Button variant="outline" size="sm">
+    <>
+      {tile ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="flex h-full min-h-[76px] w-full items-center justify-center gap-2 rounded-xl border border-dashed text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/50 hover:text-foreground"
+        >
+          <Plus className="size-4" />
+          Add apps
+        </button>
+      ) : (
+        <Button variant="outline" onClick={() => setOpen(true)}>
           <Plus className="size-4" />
           Add apps
         </Button>
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-[360px] p-0">
-        <div className="border-b p-2">
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search apps" className="h-8 pl-8" aria-label="Search apps" />
-          </div>
-        </div>
-        <ul className="max-h-72 overflow-y-auto p-1">
-          {shown.map((a) => {
-            const on = values.includes(a.id)
-            return (
-              <li key={a.id}>
-                <button
-                  type="button"
-                  onClick={() => toggle(a.id)}
-                  aria-pressed={on}
-                  className={cn('flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-accent', on && 'bg-brand/5')}
-                >
-                  <AppIcon app={{ ...a, platform: 'windows' }} size="sm" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{a.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {a.publisher} · {a.source}
-                    </p>
-                  </div>
-                  <span className={cn('flex size-5 shrink-0 items-center justify-center rounded-full border', on ? 'border-brand bg-brand text-white' : 'text-transparent')}>
-                    <Check className="size-3" />
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-          {shown.length === 0 && <li className="px-2 py-6 text-center text-sm text-muted-foreground">No apps match “{query}”</li>}
-        </ul>
-      </PopoverContent>
-    </Popover>
+      )}
+      <AddAppsSheet open={open} onOpenChange={setOpen} values={values} onSave={onChange} />
+    </>
   )
 }
 

@@ -30,7 +30,12 @@ export function AppIcon({
         <img
           src={app.iconUrl}
           alt=""
-          className={cn('border border-black/5 bg-white object-cover', s.box)}
+          // Full-bleed store artwork fills the tile; vector logos get breathing room.
+          className={cn(
+            'border border-black/5 bg-white',
+            app.iconUrl.endsWith('.svg') ? 'object-contain p-[14%]' : 'object-cover',
+            s.box,
+          )}
         />
       ) : (
         <div
