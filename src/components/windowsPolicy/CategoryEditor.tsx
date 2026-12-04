@@ -15,12 +15,15 @@ export function CategoryEditor({
   onChange,
   errors = {},
   context,
+  flat = false,
 }: {
   category: CategoryDef
   values: CategorySettings
   onChange: (next: CategorySettings) => void
   errors?: Record<string, string>
   context?: SettingContext
+  /** Sections as plain groups with no index or cards, for use inside an accordion. */
+  flat?: boolean
 }) {
   const set = (id: string, v: Value | undefined) => {
     const next = { ...values }
@@ -28,7 +31,7 @@ export function CategoryEditor({
     else next[id] = v
     onChange(next)
   }
-  const multi = category.sections.length > 1
+  const multi = category.sections.length > 1 && !flat
   const anchor = (s: SectionDef) => `section-${category.id}-${s.id}`
 
   return (
@@ -46,10 +49,11 @@ export function CategoryEditor({
           </ol>
         </nav>
       )}
-      <div className="space-y-4">
+      <div className={cn(flat ? 'divide-y' : 'space-y-4')}>
         {category.sections.map((s) => (
           <SectionCard
             key={s.id}
+            flat={flat}
             id={anchor(s)}
             category={category}
             section={s}
@@ -72,7 +76,9 @@ function SectionCard({
   errors,
   context,
   onSet,
+  flat,
 }: {
+  flat: boolean
   id: string
   category: CategoryDef
   section: SectionDef
@@ -101,8 +107,9 @@ function SectionCard({
     />
   )
 
+  const Box = flat ? 'section' : Card
   return (
-    <Card id={id} className="scroll-mt-4 gap-0 px-5 py-4">
+    <Box id={id} className={cn('scroll-mt-4 gap-0', flat ? 'py-5 first:pt-1 last:pb-1' : 'px-5 py-4')}>
       <h3 className="text-sm font-semibold text-foreground">{section.title}</h3>
       {section.description && <p className="mt-0.5 text-xs text-muted-foreground">{section.description}</p>}
       <div className="mt-1 divide-y">{main.map(row)}</div>
@@ -120,6 +127,6 @@ function SectionCard({
           {expanded && <div className="divide-y">{advanced.map(row)}</div>}
         </div>
       )}
-    </Card>
+    </Box>
   )
 }

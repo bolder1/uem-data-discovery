@@ -268,12 +268,11 @@ export const CATEGORIES: CategoryDef[] = [
       {
         id: 'install',
         title: 'How updates install',
+        description: 'The update behaviour every device in this policy follows.',
         settings: [
           { id: 'autoUpdate', label: 'Automatic updates', kind: 'select', options: o(['notify', 'Notify before downloading'], ['autoNotify', 'Install automatically and notify to restart'], ['scheduled', 'Install automatically at the scheduled time'], ['forced', 'Install and restart without asking'], ['off', 'Turn off automatic updates']), liveSource: ['OS Patch / General / Allow auto update'] },
-          { id: 'excludeDrivers', label: 'Driver updates', kind: 'toggle', options: o(['include', 'Include'], ['exclude', 'Exclude']), liveSource: ['OS Patch / General / Exclude driver updates'] },
           { id: 'branch', label: 'Release channel', kind: 'select', options: o(['ga', 'General Availability Channel (stable)'], ['releasePreview', 'Release Preview'], ['beta', 'Beta'], ['dev', 'Dev']), liveSource: ['OS Patch / General / Branch readiness level'] },
-          { id: 'targetProduct', label: 'Target product version', kind: 'select', options: o(['win10', 'Windows 10'], ['win11', 'Windows 11']), help: 'Pair with a target release to hold devices on one version.', liveSource: ['OS Patch / General / Target product version'] },
-          { id: 'targetRelease', label: 'Target release version', kind: 'text', help: 'For example 24H2.', showWhen: { setting: 'targetProduct', in: ['win10', 'win11'] }, liveSource: ['OS Patch / General / Target release version'] },
+          { id: 'excludeDrivers', label: 'Driver updates', kind: 'toggle', options: o(['include', 'Include'], ['exclude', 'Exclude']), liveSource: ['OS Patch / General / Exclude driver updates'] },
           { id: 'detectionHours', label: 'Check for updates every', kind: 'number', unit: 'hours', min: 1, max: 22, advanced: true, liveSource: ['OS Patch / General / Update detection frequency'] }, // ⚠ verify against live
           { id: 'hideUi', label: 'Windows Update settings page', kind: 'toggle', options: o(['allow', 'Show'], ['block', 'Hide']), advanced: true, liveSource: ['OS Patch / General / Disable Windows Update UI access'] },
           { id: 'blockPause', label: 'Let users pause updates', kind: 'toggle', options: ALLOW_BLOCK, advanced: true, liveSource: ['OS Patch / General / Disable pause updates access'] },
@@ -281,8 +280,18 @@ export const CATEGORIES: CategoryDef[] = [
         ],
       },
       {
+        id: 'version',
+        title: 'Windows version',
+        description: 'Hold devices on one Windows release instead of moving to the latest.',
+        settings: [
+          { id: 'targetProduct', label: 'Target product version', kind: 'select', options: o(['win10', 'Windows 10'], ['win11', 'Windows 11']), liveSource: ['OS Patch / General / Target product version'] },
+          { id: 'targetRelease', label: 'Target release version', kind: 'text', help: 'For example 24H2.', showWhen: { setting: 'targetProduct', in: ['win10', 'win11'] }, liveSource: ['OS Patch / General / Target release version'] },
+        ],
+      },
+      {
         id: 'source',
         title: 'Update source',
+        description: 'Where devices download updates from.',
         settings: [
           { id: 'source', label: 'Get updates from', kind: 'select', options: UPDATE_SOURCE, liveSource: ['OS Patch / General / Allow update service'] },
           { id: 'serviceUrl', label: 'WSUS server URL', kind: 'text', required: true, showWhen: WSUS, liveSource: ['OS Patch / General / Update service URL'] },
@@ -293,23 +302,39 @@ export const CATEGORIES: CategoryDef[] = [
       },
       {
         id: 'schedule',
-        title: 'Schedule',
+        title: 'Install schedule',
+        description: 'When updates install. Used when Automatic updates is set to install at the scheduled time.',
         settings: [
-          { id: 'installTime', label: 'Install at', kind: 'time', liveSource: ['OS Patch / Scheduler / Scheduled install time'] },
-          { id: 'installDay', label: 'Install on', kind: 'select', options: WEEKDAYS, liveSource: ['OS Patch / Scheduler / Scheduled install day'] },
-          { id: 'weeks', label: 'Which weeks', kind: 'multiselect', options: o(['every', 'Every week'], ['first', '1st week'], ['second', '2nd week'], ['third', '3rd week'], ['fourth', '4th week']), liveSource: ['OS Patch / Scheduler / Scheduled install every week', 'OS Patch / Scheduler / Scheduled install first week', 'OS Patch / Scheduler / Scheduled install second week', 'OS Patch / Scheduler / Scheduled install third week', 'OS Patch / Scheduler / Scheduled install fourth week'] },
-          { id: 'activeStart', label: 'Active hours start', kind: 'time', help: "Devices won't restart during active hours.", liveSource: ['OS Patch / Scheduler / Active hours start'] },
+          { id: 'installDay', label: 'Install on', kind: 'select', options: WEEKDAYS, showWhen: { setting: 'autoUpdate', in: ['scheduled'] }, liveSource: ['OS Patch / Scheduler / Scheduled install day'] },
+          { id: 'installTime', label: 'Install at', kind: 'time', showWhen: { setting: 'autoUpdate', in: ['scheduled'] }, liveSource: ['OS Patch / Scheduler / Scheduled install time'] },
+          { id: 'weeks', label: 'Which weeks', kind: 'multiselect', options: o(['every', 'Every week'], ['first', '1st week'], ['second', '2nd week'], ['third', '3rd week'], ['fourth', '4th week']), showWhen: { setting: 'autoUpdate', in: ['scheduled'] }, liveSource: ['OS Patch / Scheduler / Scheduled install every week', 'OS Patch / Scheduler / Scheduled install first week', 'OS Patch / Scheduler / Scheduled install second week', 'OS Patch / Scheduler / Scheduled install third week', 'OS Patch / Scheduler / Scheduled install fourth week'] },
+        ],
+      },
+      {
+        id: 'activeHours',
+        title: 'Active hours',
+        description: "Devices won't restart for updates during these hours.",
+        settings: [
+          { id: 'activeStart', label: 'Active hours start', kind: 'time', liveSource: ['OS Patch / Scheduler / Active hours start'] },
           { id: 'activeEnd', label: 'Active hours end', kind: 'time', liveSource: ['OS Patch / Scheduler / Active hours end'] },
-          { id: 'deferQuality', label: 'Defer quality updates', kind: 'number', unit: 'days', max: 30, liveSource: ['OS Patch / Scheduler / Defer quality updates period'] },
-          { id: 'deferFeature', label: 'Defer feature updates', kind: 'number', unit: 'days', max: 365, liveSource: ['OS Patch / Scheduler / Defer feature updates period'] },
-          { id: 'pauseQuality', label: 'Quality updates', kind: 'toggle', options: o(['running', 'Not paused'], ['paused', 'Paused for 35 days']), liveSource: ['OS Patch / General / Pause quality updates'] },
-          { id: 'pauseFeature', label: 'Feature updates', kind: 'toggle', options: o(['running', 'Not paused'], ['paused', 'Paused for 60 days']), liveSource: ['OS Patch / General / Pause feature updates'] },
           { id: 'activeMax', label: 'Longest active-hours range', kind: 'number', unit: 'hours', min: 8, max: 18, advanced: true, liveSource: ['OS Patch / Scheduler / Active hours max range'] },
         ],
       },
       {
+        id: 'defer',
+        title: 'Defer and pause',
+        description: 'Hold updates back for a while after Microsoft releases them.',
+        settings: [
+          { id: 'deferQuality', label: 'Defer quality updates', kind: 'number', unit: 'days', max: 30, liveSource: ['OS Patch / Scheduler / Defer quality updates period'] },
+          { id: 'deferFeature', label: 'Defer feature updates', kind: 'number', unit: 'days', max: 365, liveSource: ['OS Patch / Scheduler / Defer feature updates period'] },
+          { id: 'pauseQuality', label: 'Pause quality updates', kind: 'toggle', options: o(['running', 'Not paused'], ['paused', 'Paused for 35 days']), liveSource: ['OS Patch / General / Pause quality updates'] },
+          { id: 'pauseFeature', label: 'Pause feature updates', kind: 'toggle', options: o(['running', 'Not paused'], ['paused', 'Paused for 60 days']), liveSource: ['OS Patch / General / Pause feature updates'] },
+        ],
+      },
+      {
         id: 'restarts',
-        title: 'Deadlines & restarts',
+        title: 'Deadlines and restarts',
+        description: 'How long users get before updates are forced, and how restarts are handled.',
         settings: [
           { id: 'deadlineQuality', label: 'Quality update deadline', kind: 'number', unit: 'days', max: 30, liveSource: ['OS Patch / Scheduler / Deadline for quality updates'] },
           { id: 'deadlineFeature', label: 'Feature update deadline', kind: 'number', unit: 'days', max: 30, liveSource: ['OS Patch / Scheduler / Deadline for feature updates'] },
