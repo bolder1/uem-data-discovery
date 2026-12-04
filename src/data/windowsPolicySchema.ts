@@ -199,7 +199,7 @@ export const CATEGORIES: CategoryDef[] = [
         id: 'apps',
         title: 'Apps',
         settings: [
-          { id: 'apps', label: 'Apps to install', kind: 'appList', liveSource: ['App Catalog / Store apps', 'App Catalog / MSI packages'] },
+          { id: 'apps', label: 'Apps to install', kind: 'appList', options: APP_OPTIONS, liveSource: ['App Catalog / Store apps', 'App Catalog / MSI packages'] },
         ],
       },
     ],
