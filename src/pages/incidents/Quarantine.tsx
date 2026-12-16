@@ -33,6 +33,7 @@ export function Quarantine() {
   const items = newTenant ? [] : seeded
   const [last, setLast] = useState<{ item: QuarantineItem; what: 'released' | 'deleted'; at: string }>()
   const [deleting, setDeleting] = useState<QuarantineItem>()
+  const [confirming, setConfirming] = useState(false)
   const [params, setParams] = useSearchParams()
   const get = (k: string) => params.get(k) ?? ANY
   const set = (k: string, v: string) =>
@@ -156,7 +157,7 @@ export function Quarantine() {
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onSelect={() => act(i, 'released')}><Send className="size-4" />Release</DropdownMenuItem>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(i)}><Trash2 className="size-4" />Delete permanently</DropdownMenuItem>
+                          <DropdownMenuItem variant="destructive" onSelect={() => { setDeleting(i); setConfirming(true) }}><Trash2 className="size-4" />Delete permanently</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -179,7 +180,8 @@ export function Quarantine() {
           action={<Button variant="outline" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>} />
       )}
 
-      <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(undefined)}>
+      {/* The item stays set while the dialog animates out, so the title never flashes empty. */}
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete “{deleting?.item}” permanently?</AlertDialogTitle>
@@ -190,8 +192,8 @@ export function Quarantine() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-white hover:bg-destructive/90"
-              onClick={() => { if (deleting) act(deleting, 'deleted'); setDeleting(undefined) }}
+              variant="destructive"
+              onClick={() => { if (deleting) act(deleting, 'deleted'); setConfirming(false) }}
             >
               Delete permanently
             </AlertDialogAction>

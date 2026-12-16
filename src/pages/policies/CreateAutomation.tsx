@@ -50,7 +50,7 @@ export function CreateAutomation() {
       <Card className="px-6 py-4"><Stepper steps={steps} current={step} onStepClick={setStep} /></Card>
 
       {step === 0 && (
-        <Card className="max-w-3xl space-y-6 p-6">
+        <Card className="max-w-3xl gap-6 p-6">
           <fieldset className="space-y-2">
             <legend className="pb-1 text-sm font-medium">When</legend>
             <div className="grid gap-2">
@@ -70,7 +70,7 @@ export function CreateAutomation() {
       )}
 
       {step === 1 && (
-        <Card className="max-w-3xl space-y-3 p-6">
+        <Card className="max-w-3xl gap-3 p-6">
           <p className="text-sm font-medium">Then</p>
           {actions.map((a) => (
             <label key={a.id} className={cn('flex items-center gap-3 rounded-lg border px-4 py-3 text-sm', chosen.includes(a.id) && 'border-brand/40 bg-brand/5')}>
@@ -83,7 +83,7 @@ export function CreateAutomation() {
       )}
 
       {step === 2 && trigger && (
-        <Card className="max-w-3xl space-y-6 p-6">
+        <Card className="max-w-3xl gap-6 p-6">
           <div className="space-y-2">
             <Label htmlFor="a-name">Name</Label>
             <Input id="a-name" autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="e.g. Fix non-compliant laptops" />

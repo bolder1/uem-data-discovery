@@ -160,7 +160,7 @@ export function CloudAppsOverview() {
           )}
         </div>
 
-        <Card className="space-y-4 p-5">
+        <Card className="gap-4 p-5">
           <div>
             <h2 className="text-sm font-semibold">Connected apps</h2>
             <p className="mt-1 text-xs text-muted-foreground">Connect an app over its API to scan files already stored in it, not just traffic.</p>

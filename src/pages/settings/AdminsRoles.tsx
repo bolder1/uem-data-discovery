@@ -87,6 +87,7 @@ function ApprovalsCard({ initial }: { initial: Approval[] }) {
 
 function AdminsTab({ list, setList }: { list: Admin[]; setList: (fn: (l: Admin[]) => Admin[]) => void }) {
   const [removing, setRemoving] = useState<Admin | null>(null)
+  const [confirming, setConfirming] = useState(false)
   const [stamp, setStamp] = useState<Stamp>(null)
   const log = (text: string) => setStamp({ text, at: new Date().toISOString() })
 
@@ -120,7 +121,7 @@ function AdminsTab({ list, setList }: { list: Admin[]; setList: (fn: (l: Admin[]
                   </TableCell>
                   <TableCell>
                     <p>{a.role}</p>
-                    {!me && <p className="text-xs text-muted-foreground">{a.title}</p>}
+                    {!me && a.title !== a.role && <p className="text-xs text-muted-foreground">{a.title}</p>}
                   </TableCell>
                   <TableCell className="tabular-nums text-muted-foreground">{me ? 'Now' : relTime(a.lastActive)}</TableCell>
                   <TableCell>
@@ -139,7 +140,7 @@ function AdminsTab({ list, setList }: { list: Admin[]; setList: (fn: (l: Admin[]
                             setList((l) => l.map((x) => (x.id === a.id ? { ...x, mfa: 'Not set up' } : x)))
                             log(`MFA reset for ${a.name}. They set it up again at next sign-in.`)
                           }}><KeyRound className="size-4" />Reset MFA</DropdownMenuItem>
-                          <DropdownMenuItem variant="destructive" onSelect={() => setRemoving(a)}><UserMinus className="size-4" />Remove admin</DropdownMenuItem>
+                          <DropdownMenuItem variant="destructive" onSelect={() => { setRemoving(a); setConfirming(true) }}><UserMinus className="size-4" />Remove admin</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     )}
@@ -151,7 +152,7 @@ function AdminsTab({ list, setList }: { list: Admin[]; setList: (fn: (l: Admin[]
         </Table>
       </Card>
 
-      <AlertDialog open={!!removing} onOpenChange={(o) => !o && setRemoving(null)}>
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Remove {removing?.name} as an admin?</AlertDialogTitle>
@@ -161,11 +162,11 @@ function AdminsTab({ list, setList }: { list: Admin[]; setList: (fn: (l: Admin[]
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => {
+            <AlertDialogAction variant="destructive" onClick={() => {
               if (!removing) return
               setList((l) => l.filter((x) => x.id !== removing.id))
               log(`${removing.name} removed as an admin.`)
-              setRemoving(null)
+              setConfirming(false)
             }}>Remove admin</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -145,7 +145,7 @@ export function AllPolicies() {
                           <Link to={p.editTo}><ArrowRight className="size-4" /></Link>
                         </Button>
                       ) : (
-                        <Button variant="ghost" size="icon" disabled aria-label={`Open ${p.name}`} title="This editor isn't in the prototype yet">
+                        <Button variant="ghost" size="icon" disabled aria-label={`Open ${p.name} (editor not in the prototype yet)`}>
                           <ArrowRight className="size-4" />
                         </Button>
                       )}

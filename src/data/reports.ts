@@ -100,22 +100,22 @@ const seedSchedules: ScheduledReport[] = [
   { id: 'sch-6', reportId: 'public-exposure', frequency: 'Daily', time: '08:00', format: 'PDF', recipients: ['security-team@acme.com'], nextRun: '2026-12-17T08:00:00Z', lastStatus: 'Not run yet', paused: false, createdBy: 'gautam', createdAt: '2026-12-15T17:40:00Z' },
 ]
 
-/** Next time a schedule fires after `from`. Times are treated as UTC in the prototype. */
+/** Next time a schedule fires after `from`, in the admin's own time (shown the same way). */
 export function nextRunFrom(s: Pick<ScheduledReport, 'frequency' | 'day' | 'time'>, from = new Date()): string {
   const [h, m] = s.time.split(':').map(Number)
-  const at = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate(), h, m))
+  const at = new Date(from.getFullYear(), from.getMonth(), from.getDate(), h, m)
   if (s.frequency === 'Daily') {
-    if (at <= from) at.setUTCDate(at.getUTCDate() + 1)
+    if (at <= from) at.setDate(at.getDate() + 1)
   } else if (s.frequency === 'Weekly') {
     const want = (weekdays.indexOf((s.day ?? 'Monday') as (typeof weekdays)[number]) + 1) % 7 // JS: Sunday = 0
-    while (at.getUTCDay() !== want || at <= from) at.setUTCDate(at.getUTCDate() + 1)
+    while (at.getDay() !== want || at <= from) at.setDate(at.getDate() + 1)
   } else {
-    const dayOf = (y: number, mo: number) => (s.day === 'Last day' ? new Date(Date.UTC(y, mo + 1, 0)).getUTCDate() : Number(s.day ?? '1'))
-    at.setUTCDate(dayOf(at.getUTCFullYear(), at.getUTCMonth()))
+    const dayOf = (y: number, mo: number) => (s.day === 'Last day' ? new Date(y, mo + 1, 0).getDate() : Number(s.day ?? '1'))
+    at.setDate(dayOf(at.getFullYear(), at.getMonth()))
     if (at <= from) {
-      at.setUTCDate(1)
-      at.setUTCMonth(at.getUTCMonth() + 1)
-      at.setUTCDate(dayOf(at.getUTCFullYear(), at.getUTCMonth()))
+      at.setDate(1)
+      at.setMonth(at.getMonth() + 1)
+      at.setDate(dayOf(at.getFullYear(), at.getMonth()))
     }
   }
   return at.toISOString()

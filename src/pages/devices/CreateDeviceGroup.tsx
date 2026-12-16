@@ -184,7 +184,7 @@ export function CreateDeviceGroup() {
 
       {step === 1 && (
         <div className="grid items-start gap-6 xl:grid-cols-[1fr_26rem]">
-          <Card className="space-y-6 p-6">
+          <Card className="gap-6 p-6">
             <div className="space-y-2">
               <Label htmlFor="g-name">Name</Label>
               <Input id="g-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="e.g. Finance laptops" aria-invalid={nameTaken || undefined} />

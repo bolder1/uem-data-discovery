@@ -212,7 +212,7 @@ export function CreatePolicy() {
       )}
 
       {step === 1 && kind && (
-        <Card className="max-w-3xl space-y-6 p-6">
+        <Card className="max-w-3xl gap-6 p-6">
           <div className="space-y-2">
             <Label htmlFor="p-name">Name</Label>
             <Input id="p-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
@@ -256,7 +256,7 @@ export function CreatePolicy() {
       )}
 
       {step === 2 && kind && (
-        <Card className="max-w-3xl space-y-6 p-6">
+        <Card className="max-w-3xl gap-6 p-6">
           <div className="flex items-center justify-between gap-4 rounded-lg border px-4 py-3">
             <Label htmlFor="p-all" className="font-normal">{people ? 'All users' : 'All devices'} <span className="text-muted-foreground">({people ? ALL_USERS : ALL_DEVICES})</span></Label>
             <Switch id="p-all" checked={all} onCheckedChange={setAll} />

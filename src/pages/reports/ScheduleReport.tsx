@@ -145,7 +145,7 @@ export function ScheduleReport() {
       )}
 
       {step === 1 && (
-        <Card className="max-w-3xl space-y-6 p-6">
+        <Card className="max-w-3xl gap-6 p-6">
           <Segmented label="How often" options={frequencies} value={frequency} onChange={setFrequency} />
           <div className="grid gap-4 sm:grid-cols-2">
             {frequency === 'Weekly' && (
@@ -182,7 +182,7 @@ export function ScheduleReport() {
       )}
 
       {step === 2 && (
-        <Card className="max-w-3xl space-y-6 p-6">
+        <Card className="max-w-3xl gap-6 p-6">
           <label className="flex items-center gap-3 rounded-lg border px-4 py-3 text-sm">
             <Checkbox checked={toMe} onCheckedChange={(v) => setToMe(v === true)} />
             <span className="flex-1">Send to me <span className="text-muted-foreground">({MY_EMAIL})</span></span>
