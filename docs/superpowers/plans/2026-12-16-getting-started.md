@@ -126,3 +126,13 @@ Plus the `progress` total test written by the human in Task 1 Step 3.
 - [ ] **Step 5: Route + sidebar** — `{ path: 'getting-started', element: <GettingStarted /> }`; Sidebar Getting Started gets `to: '/getting-started'` and a small gray count of remaining required+optional steps (hidden at 0 or before platforms are chosen).
 - [ ] **Step 6: Verify** — `npx tsc -b && npx vitest run` pass; then in the running app check the five Review Focus cases.
 - [ ] **Step 7: Commit**
+
+## UI checklist (ui-consistency:finding-patterns, reference: Apple Profiles list + OnboardingSheet, level 7)
+
+- Page holder `div.space-y-6` — 16/16 pages with PageHeader (L4).
+- Header `PageHeader` title/description/actions — 16 pages (L4).
+- Checklist group: `Card className="gap-0 p-0"` (13, most common), rows `divide-y`.
+- Platform tile: `<button type="button" aria-pressed>` `rounded-lg border p-3 text-left transition-colors`; on `border-brand/40 bg-brand/5`, off `border-border hover:bg-secondary/60` — 7 uses (UploadAppDrawer, AddAppsSheet).
+- Sheet: `SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md"`; header `border-b px-6 py-4 text-left` (9); footer `flex-row justify-end gap-2 border-t px-6 py-3` (4); close guard `useConfirmClose` (13 files).
+- Progress: shared `ui/progress` (first page use).
+- Status: icon + label, never colour alone (DESIGN.md law).

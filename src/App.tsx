@@ -32,6 +32,7 @@ import { ProfilesProvider } from '@/store/ProfilesContext'
 import { ProfilesList } from '@/pages/profiles/ProfilesList'
 import { ConfigProfileRoute } from '@/pages/profiles/ConfigProfileRoute'
 import { DevicesList } from '@/pages/devices/DevicesList'
+import { GettingStarted } from '@/pages/gettingStarted/GettingStarted'
 import { DeviceDetail } from '@/pages/devices/DeviceDetail'
 import { DeviceActivityPage } from '@/pages/devices/DeviceActivityPage'
 
@@ -80,6 +81,7 @@ const router = createBrowserRouter([
       { path: 'mdm/apple/app-library/:appId', element: <AppSetupPage /> },
       { path: 'mdm/categories', element: <CategoriesPage /> },
       // `wide` lets a page use the whole window instead of the 1280px reading width.
+      { path: 'getting-started', element: <GettingStarted /> },
       { path: 'devices', element: <DevicesList />, handle: { wide: true } },
       { path: 'devices/activity', element: <DeviceActivityPage />, handle: { wide: true } },
       { path: 'devices/:deviceId', element: <DeviceDetail />, handle: { wide: true } },
