@@ -24,5 +24,17 @@ function useStored<T extends string>(key: string, allowed: readonly T[], fallbac
   return [value, set]
 }
 
+/** UEM revamp: the proposed job-based navigation vs today's product-based one. Proposed is the default. */
+export const navDesigns = ['proposed', 'current'] as const
+export type NavDesign = (typeof navDesigns)[number]
+export const useNavDesign = () => useStored<NavDesign>('uem-nav-design', navDesigns, 'proposed')
+
+/** Prototype only: show the sample tenant, or a brand-new one with nothing set up (to review empty states). */
+export const tenantDatas = ['sample', 'empty'] as const
+export type TenantData = (typeof tenantDatas)[number]
+export const useTenantData = () => useStored<TenantData>('uem-tenant-data', tenantDatas, 'sample')
+/** True when the prototype is showing a brand-new, empty tenant. */
+export const useEmptyTenant = () => useTenantData()[0] === 'empty'
+
 /** Header design on the app page. Revamped is the default. */
 export const useHeaderDesign = () => useStored<HeaderDesign>('dd-design-header-v2', headerDesigns, 'revamped')

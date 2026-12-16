@@ -32,6 +32,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useNavDesign, useTenantData } from '@/lib/designVariant'
+import { ProposedNav } from './ProposedNav'
 
 interface NavLeaf {
   label: string
@@ -163,8 +165,76 @@ function NavRow({
   )
 }
 
+/** Prototype control: compare the proposed nav with today's. Remove once the revamp is agreed. */
+function PrototypeSwitch<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly { value: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <div>
+      <p className="pb-1.5 text-xs text-sidebar-muted">{label}</p>
+      <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-1 rounded-lg bg-secondary p-1">
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={value === o.value}
+            onClick={() => onChange(o.value)}
+            className={cn(
+              'rounded-md px-2 py-1 text-xs font-medium transition-colors',
+              value === o.value ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Prototype controls: which nav to show and, with the proposed nav, sample or empty tenant data. */
+function NavDesignSwitch() {
+  const [design, setDesign] = useNavDesign()
+  const [data, setData] = useTenantData()
+  return (
+    <div className="shrink-0 space-y-2.5 border-t border-sidebar-border px-4 py-3">
+      <PrototypeSwitch label="Navigation" value={design} onChange={setDesign}
+        options={[{ value: 'proposed', label: 'Proposed' }, { value: 'current', label: 'Current' }]} />
+      {design === 'proposed' && (
+        <PrototypeSwitch label="Tenant data" value={data} onChange={setData}
+          options={[{ value: 'sample', label: 'Sample' }, { value: 'empty', label: 'New tenant' }]} />
+      )}
+    </div>
+  )
+}
+
+function Brand() {
+  return (
+    <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-sidebar-border px-5">
+      <div className="flex size-9 items-center justify-center rounded-lg bg-brand text-brand-foreground">
+        <ShieldHalf className="size-5" />
+      </div>
+      <div className="leading-tight">
+        <p className="text-sm font-semibold text-foreground">miniOrange</p>
+        <p className="text-xs text-muted-foreground">Endpoint Defence</p>
+      </div>
+    </div>
+  )
+}
+
 /** The nav content — shared by the desktop rail and the mobile drawer. */
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+  const [design] = useNavDesign()
+  return (
+    <>
+      <Brand />
+      {design === 'proposed' ? <ProposedNav onNavigate={onNavigate} /> : <CurrentNav onNavigate={onNavigate} />}
+      <NavDesignSwitch />
+    </>
+  )
+}
+
+/** Today's product-based nav, kept for side-by-side comparison. */
+function CurrentNav({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname } = useLocation()
   const onDataDiscovery = pathname.startsWith(DD_BASE)
   const onContentFiltering = pathname.startsWith(CF_BASE)
@@ -181,16 +251,6 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <>
-      <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-sidebar-border px-5">
-        <div className="flex size-9 items-center justify-center rounded-lg bg-brand text-brand-foreground">
-          <ShieldHalf className="size-5" />
-        </div>
-        <div className="leading-tight">
-          <p className="text-sm font-semibold text-foreground">miniOrange</p>
-          <p className="text-xs text-muted-foreground">Endpoint Defence</p>
-        </div>
-      </div>
-
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
         {sections.map((section) => (
           <div key={section.title} className="space-y-1">

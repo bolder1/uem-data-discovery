@@ -34,12 +34,22 @@ import { ConfigProfileRoute } from '@/pages/profiles/ConfigProfileRoute'
 import { DevicesList } from '@/pages/devices/DevicesList'
 import { DeviceDetail } from '@/pages/devices/DeviceDetail'
 import { DeviceActivityPage } from '@/pages/devices/DeviceActivityPage'
+import { Home } from '@/pages/home/Home'
+import { AllPolicies } from '@/pages/policies/AllPolicies'
+import { CreatePolicy } from '@/pages/policies/CreatePolicy'
+import { CloudAppsOverview } from '@/pages/cloudApps/CloudAppsOverview'
+import { IncidentsInbox } from '@/pages/incidents/IncidentsInbox'
 
 const router = createBrowserRouter([
   {
     element: <AppShell />,
     children: [
-      { index: true, element: <Navigate to="/data-discovery" replace /> },
+      { index: true, element: <Navigate to="/home" replace /> },
+      { path: 'home', element: <Home /> },
+      { path: 'policies', element: <AllPolicies />, handle: { wide: true } },
+      { path: 'policies/new', element: <CreatePolicy /> },
+      { path: 'cloud-apps', element: <CloudAppsOverview />, handle: { wide: true } },
+      { path: 'incidents', element: <IncidentsInbox />, handle: { wide: true } },
       {
         path: 'data-discovery',
         children: [

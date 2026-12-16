@@ -1,0 +1,225 @@
+// UEM revamp → Incidents → All incidents (journey J4: triage a data incident).
+// One inbox across device compliance, DLP, email, cloud apps and data scans.
+// The list is for scanning; a side panel shows one incident read-only (DESIGN.md:
+// drawers are for read-only detail) with links to the device, user and policy.
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowRight, CircleCheck, Search, ShieldAlert } from 'lucide-react'
+import { Card } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { EmptyState, PageHeader, StatusDot } from '@/components/common'
+import { cn } from '@/lib/utils'
+import { useEmptyTenant } from '@/lib/designVariant'
+import { relTime } from '@/data/deviceActivity'
+import {
+  deviceName, incidentSources, incidentStatuses, seedIncidents,
+  type Incident, type IncidentStatus, type Severity,
+} from '@/data/incidents'
+
+const SEVERITY_DOT: Record<Severity, string> = { Critical: 'bg-red-500', High: 'bg-orange-500', Medium: 'bg-amber-500', Low: 'bg-slate-400' }
+const STATUS_PILL: Record<IncidentStatus, string> = {
+  New: 'bg-blue-50 text-blue-700 border-blue-200',
+  Investigating: 'bg-amber-50 text-amber-700 border-amber-200',
+  Resolved: 'bg-slate-50 text-slate-600 border-slate-200',
+}
+const SEV_ORDER: Severity[] = ['Critical', 'High', 'Medium', 'Low']
+const ANY = 'any'
+const OPEN = 'open'
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[8rem_1fr] gap-3 py-2 text-sm">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-foreground">{children}</dd>
+    </div>
+  )
+}
+
+function IncidentPanel({ incident, onClose, onStatus }: { incident?: Incident; onClose: () => void; onStatus: (s: IncidentStatus) => void }) {
+  const i = incident
+  return (
+    <Sheet open={!!i} onOpenChange={(o) => !o && onClose()}>
+      <SheetContent className="w-full gap-0 sm:max-w-lg">
+        {i && (
+          <>
+            <SheetHeader className="border-b">
+              <p className="font-mono text-xs text-muted-foreground">{i.id}</p>
+              <SheetTitle className="text-lg">{i.title}</SheetTitle>
+              <SheetDescription className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground"><StatusDot className={SEVERITY_DOT[i.severity]} />{i.severity}</span>
+                <span className={cn('rounded-full border px-2 py-0.5 text-xs font-medium', STATUS_PILL[i.status])}>{i.status}</span>
+                <span className="text-xs">{relTime(i.at)}</span>
+              </SheetDescription>
+            </SheetHeader>
+            <dl className="flex-1 divide-y overflow-y-auto px-4">
+              <Field label="Source">{i.source}</Field>
+              <Field label="Outcome">{i.outcome}</Field>
+              {i.user && <Field label="User">{i.user}</Field>}
+              {i.deviceId && (
+                <Field label="Device">
+                  <Link to={`/devices/${i.deviceId}?tab=security`} className="text-primary hover:underline">{deviceName(i.deviceId)}</Link>
+                </Field>
+              )}
+              {i.location && <Field label="Where">{i.location}</Field>}
+              <Field label="Policy">
+                <Link to={`/policies?q=${encodeURIComponent(i.policy)}`} className="text-primary hover:underline">{i.policy}</Link>
+              </Field>
+              {i.classifier && <Field label="Matched">{i.classifier}</Field>}
+              <Field label="Evidence">
+                {i.evidence}
+                <p className="mt-1 text-xs text-muted-foreground">Matched values are hidden. Full detail is in the audit log.</p>
+              </Field>
+            </dl>
+            <SheetFooter className="flex-row gap-2 border-t">
+              {i.status !== 'Investigating' && i.status !== 'Resolved' && (
+                <Button variant="outline" onClick={() => onStatus('Investigating')}>Start investigating</Button>
+              )}
+              {i.status !== 'Resolved' ? (
+                <Button onClick={() => onStatus('Resolved')}>Mark resolved</Button>
+              ) : (
+                <Button variant="outline" onClick={() => onStatus('New')}>Reopen</Button>
+              )}
+            </SheetFooter>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+export function IncidentsInbox() {
+  const newTenant = useEmptyTenant()
+  const [seeded, setIncidents] = useState(seedIncidents)
+  const incidents = newTenant ? [] : seeded
+  const [params, setParams] = useSearchParams()
+  const get = (k: string, fallback = ANY) => params.get(k) ?? fallback
+  const set = (k: string, v: string, fallback = ANY) =>
+    setParams((p) => { if (!v || v === fallback) p.delete(k); else p.set(k, v); return p }, { replace: true })
+  const openId = params.get('id')
+
+  const status = get('status', OPEN)
+  const q = get('q', '').trim().toLowerCase()
+  const rows = incidents
+    .filter((i) =>
+      (get('source') === ANY || i.source === get('source')) &&
+      (get('severity') === ANY || i.severity === get('severity')) &&
+      (status === ANY || (status === OPEN ? i.status !== 'Resolved' : i.status === status)) &&
+      (!q || `${i.title} ${i.user ?? ''} ${deviceName(i.deviceId) ?? ''} ${i.policy} ${i.id}`.toLowerCase().includes(q)))
+    // Worst first, then newest: the order an analyst works in.
+    .sort((a, b) => SEV_ORDER.indexOf(a.severity) - SEV_ORDER.indexOf(b.severity) || b.at.localeCompare(a.at))
+
+  // Three different "nothing here"s: a tenant with no incidents ever, everything resolved, or filters that match nothing.
+  const narrowed = params.has('q') || params.has('source') || params.has('severity')
+  const allResolved = !narrowed && status === OPEN && incidents.length > 0
+
+  const setStatus = (id: string, s: IncidentStatus) => setIncidents((l) => l.map((i) => (i.id === id ? { ...i, status: s } : i)))
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        breadcrumb={[{ label: 'Incidents' }, { label: 'All incidents' }]}
+        title="Incidents"
+        description="Everything the product blocked, flagged or logged, from devices, email, cloud apps and data scans."
+      />
+
+      <div className={cn('flex flex-wrap items-center gap-2', !incidents.length && 'hidden')}>
+        <div className="relative w-full sm:w-72">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input type="search" value={get('q', '')} onChange={(e) => set('q', e.target.value, '')} placeholder="Search user, device, policy or ID" aria-label="Search incidents" className="h-9 pl-9" />
+        </div>
+        <Select value={status} onValueChange={(v) => set('status', v, OPEN)}>
+          <SelectTrigger className="h-9 w-40" aria-label="Status"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value={OPEN}>Open</SelectItem>
+            {incidentStatuses.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+            <SelectItem value={ANY}>Any status</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={get('source')} onValueChange={(v) => set('source', v)}>
+          <SelectTrigger className="h-9 w-44" aria-label="Source"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ANY}>Any source</SelectItem>
+            {incidentSources.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={get('severity')} onValueChange={(v) => set('severity', v)}>
+          <SelectTrigger className="h-9 w-40" aria-label="Severity"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ANY}>Any severity</SelectItem>
+            {SEV_ORDER.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <span className="ml-auto text-sm tabular-nums text-muted-foreground">{rows.length} incidents</span>
+      </div>
+
+      {rows.length ? (
+        <Card className="gap-0 overflow-hidden py-0">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/60">
+                <TableHead className="w-28">Severity</TableHead>
+                <TableHead>Incident</TableHead>
+                <TableHead>Source</TableHead>
+                <TableHead>User or location</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>When</TableHead>
+                <TableHead className="w-20 text-center">Open</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((i) => (
+                <TableRow key={i.id} className="cursor-pointer" onClick={() => set('id', i.id, '')}>
+                  <TableCell>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium"><StatusDot className={SEVERITY_DOT[i.severity]} />{i.severity}</span>
+                  </TableCell>
+                  <TableCell className="max-w-96">
+                    <p className="truncate font-medium">{i.title}</p>
+                    <p className="truncate text-xs text-muted-foreground">{i.outcome} · {i.policy}</p>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{i.source}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    <p>{i.user ?? i.location}</p>
+                    {i.deviceId && <p className="text-xs">{deviceName(i.deviceId)}</p>}
+                  </TableCell>
+                  <TableCell>
+                    <span className={cn('rounded-full border px-2 py-0.5 text-xs font-medium', STATUS_PILL[i.status])}>{i.status}</span>
+                  </TableCell>
+                  <TableCell className="tabular-nums text-muted-foreground">{relTime(i.at)}</TableCell>
+                  <TableCell className="text-center">
+                    <Button variant="ghost" size="icon" aria-label={`Open ${i.id}`} onClick={(e) => { e.stopPropagation(); set('id', i.id, '') }}>
+                      <ArrowRight className="size-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      ) : (
+        !incidents.length ? (
+          <EmptyState icon={ShieldAlert} title="No incidents yet"
+            description="An incident is logged when a policy blocks, warns on or records something. Turn on a policy to start."
+            action={<Button asChild><Link to="/policies/new">Create policy</Link></Button>} />
+        ) : allResolved ? (
+          <EmptyState icon={CircleCheck} title="No open incidents"
+            description="Everything has been resolved. Resolved incidents stay here and in the audit log."
+            action={<Button variant="outline" onClick={() => set('status', ANY, OPEN)}>Show resolved</Button>} />
+        ) : (
+          <EmptyState icon={Search} title="No incidents match"
+            description="Try another source, severity or status."
+            action={<Button variant="outline" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>} />
+        )
+      )}
+
+      <IncidentPanel
+        incident={incidents.find((i) => i.id === openId)}
+        onClose={() => set('id', '', '')}
+        onStatus={(s) => openId && setStatus(openId, s)}
+      />
+    </div>
+  )
+}

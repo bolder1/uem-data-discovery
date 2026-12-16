@@ -1,0 +1,276 @@
+// UEM revamp → Policies → Create policy (journey J2: "block USB storage for
+// Finance laptops"). One flow for any rule, whatever old product it came from:
+// pick what it does → settings → who it reaches → review. Kinds with a mature
+// editor already (Windows, Apple, scans) open that editor instead.
+import { useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight, Check, ExternalLink, Search } from 'lucide-react'
+import { Card } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Switch } from '@/components/ui/switch'
+import { PageHeader, Stepper } from '@/components/common'
+import { PageFooter } from '@/components/layout/PageFooter'
+import { cn } from '@/lib/utils'
+import { addPolicy, policyTypes, useAllPolicies } from '@/lib/allPolicies'
+import {
+  ALL_DEVICES, ALL_USERS, contentTypes, deviceTargets, modeOptions, peopleTargets, policyKinds,
+  type PolicyKind, type RuleMode,
+} from '@/data/policyCatalog'
+
+const steps = [
+  { key: 'kind', label: 'What it does' },
+  { key: 'settings', label: 'Settings' },
+  { key: 'assign', label: 'Assign' },
+  { key: 'review', label: 'Review' },
+]
+
+/* ── step 1: catalog ─────────────────────────────────────── */
+
+function KindPicker({ value, onPick }: { value?: PolicyKind; onPick: (k: PolicyKind) => void }) {
+  const [query, setQuery] = useState('')
+  const q = query.trim().toLowerCase()
+  const match = (k: PolicyKind) => !q || `${k.label} ${k.summary} ${k.type} ${k.keywords} ${k.platforms.join(' ')}`.toLowerCase().includes(q)
+  const groups = policyTypes.map((t) => ({ type: t, kinds: policyKinds.filter((k) => k.type === t && match(k)) })).filter((g) => g.kinds.length)
+
+  return (
+    <div className="space-y-5">
+      <div className="relative max-w-md">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input autoFocus type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a policy, e.g. USB, clipboard, Google Drive" aria-label="Find a policy type" className="h-10 pl-9" />
+      </div>
+      {groups.map((g) => (
+        <section key={g.type} className="space-y-2">
+          <h2 className="text-sm font-semibold text-foreground">{g.type}</h2>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {g.kinds.map((k) => {
+              const selected = value?.id === k.id
+              const body = (
+                <>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-medium text-foreground">{k.label}</p>
+                    {k.editorTo && <ExternalLink className="size-4 shrink-0 text-muted-foreground" aria-label="Opens its own editor" />}
+                    {k.soon && <span className="rounded border px-1 text-[10px] font-medium uppercase text-muted-foreground">Soon</span>}
+                    {selected && <Check className="size-4 shrink-0 text-brand" />}
+                  </div>
+                  <p className="mt-1 text-sm text-muted-foreground">{k.summary}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">{k.platforms.join(' · ')}</p>
+                </>
+              )
+              const cls = cn(
+                'block rounded-xl border bg-card p-4 text-left transition-colors',
+                selected ? 'border-brand/40 bg-brand/5' : 'hover:border-foreground/20',
+                k.soon && 'cursor-not-allowed opacity-60 hover:border-border',
+              )
+              return k.editorTo ? (
+                <Link key={k.id} to={k.editorTo} className={cls}>{body}</Link>
+              ) : (
+                <button key={k.id} type="button" disabled={k.soon} aria-pressed={selected} onClick={() => onPick(k)} className={cls}>{body}</button>
+              )
+            })}
+          </div>
+        </section>
+      ))}
+      {!groups.length && <p className="text-sm text-muted-foreground">No policy types match “{query}”.</p>}
+    </div>
+  )
+}
+
+/* ── steps 2–4 ───────────────────────────────────────────── */
+
+function TargetList({ title, options, picked, taken = [], onToggle, disabled }: {
+  title: string; options: { name: string; size: number }[]; picked: string[]; taken?: string[]; onToggle: (n: string) => void; disabled?: boolean
+}) {
+  return (
+    <fieldset disabled={disabled} className={cn('space-y-2', disabled && 'opacity-50')}>
+      <legend className="pb-1 text-sm font-medium">{title}</legend>
+      {options.map((o) => (
+        // A group picked on the other side can't be picked here too.
+        <label key={o.name} className={cn('flex items-center gap-3 rounded-lg border px-3 py-2 text-sm', taken.includes(o.name) && 'opacity-50')}>
+          <Checkbox checked={picked.includes(o.name)} disabled={taken.includes(o.name)} onCheckedChange={() => onToggle(o.name)} />
+          <span className="flex-1">{o.name}</span>
+          <span className="tabular-nums text-muted-foreground">{o.size}</span>
+        </label>
+      ))}
+    </fieldset>
+  )
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr] sm:gap-4">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="text-sm text-foreground">{children}</dd>
+    </div>
+  )
+}
+
+export function CreatePolicy() {
+  const navigate = useNavigate()
+  const [step, setStep] = useState(0)
+  const [kind, setKind] = useState<PolicyKind>()
+  const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
+  const [mode, setMode] = useState<RuleMode>('Monitor')
+  const [matches, setMatches] = useState<string[]>([])
+  const [exception, setException] = useState(true)
+  const [all, setAll] = useState(false)
+  const [include, setInclude] = useState<string[]>([])
+  const [exclude, setExclude] = useState<string[]>([])
+
+  const people = kind?.targets === 'people'
+  const targets = people ? peopleTargets : deviceTargets
+  const unit = people ? 'people' : 'devices'
+  const reach = useMemo(() => {
+    const size = (list: string[]) => list.reduce((n, t) => n + (targets.find((o) => o.name === t)?.size ?? 0), 0)
+    // Overlaps aren't known in the prototype, so this is an upper bound.
+    return Math.max(0, (all ? (people ? ALL_USERS : ALL_DEVICES) : size(include)) - size(exclude))
+  }, [all, include, exclude, targets, people])
+
+  const toggle = (list: string[], set: (v: string[]) => void) => (n: string) =>
+    set(list.includes(n) ? list.filter((x) => x !== n) : [...list, n])
+
+  const pick = (k: PolicyKind) => {
+    setKind(k)
+    if (!name || policyKinds.some((p) => p.label === name)) setName(k.label)
+    setInclude([]); setExclude([])
+  }
+
+  // The same control already reaching the same groups: say so before it's created.
+  const existing = useAllPolicies()
+  const overlaps = kind
+    ? existing.filter((p) => p.enabled && p.kind === kind.id &&
+        (all || p.assignedTo.some((t) => t.startsWith('All ') || include.includes(t))))
+    : []
+
+  const ready = [!!kind, name.trim().length > 0, all || include.length > 0, true][step]
+
+  const create = () => {
+    if (!kind) return
+    const id = `new-${Date.now().toString(36)}`
+    addPolicy({
+      id, kind: kind.id, name: name.trim(), description: description.trim() || kind.summary, type: kind.type, platforms: kind.platforms,
+      assignedTo: all ? [people ? 'All users' : 'All devices'] : include, enabled: true,
+      updatedAt: new Date().toISOString(), updatedBy: 'gautam',
+    })
+    navigate(`/policies?created=${id}`)
+  }
+
+  return (
+    <div className="space-y-6 pb-4">
+      <PageHeader
+        breadcrumb={[{ label: 'Policies', to: '/policies' }, { label: 'Create policy' }]}
+        title="Create policy"
+        description="One flow for device, data, web and cloud rules."
+      />
+      <Card className="px-6 py-4"><Stepper steps={steps} current={step} onStepClick={setStep} /></Card>
+
+      {step === 0 && <KindPicker value={kind} onPick={pick} />}
+
+      {step === 1 && kind && (
+        <Card className="max-w-3xl space-y-6 p-6">
+          <div className="space-y-2">
+            <Label htmlFor="p-name">Name</Label>
+            <Input id="p-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="p-desc">Description <span className="font-normal text-muted-foreground">(optional)</span></Label>
+            <Textarea id="p-desc" value={description} onChange={(e) => setDescription(e.target.value)} rows={2} placeholder={kind.summary} />
+          </div>
+          <fieldset className="space-y-2">
+            <legend className="pb-1 text-sm font-medium">When it happens</legend>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {modeOptions.map((m) => (
+                <button key={m.value} type="button" aria-pressed={mode === m.value} onClick={() => setMode(m.value)}
+                  className={cn('rounded-xl border p-3 text-left transition-colors', mode === m.value ? 'border-brand/40 bg-brand/5' : 'hover:border-foreground/20')}>
+                  <p className="text-sm font-medium">{m.label}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{m.note}</p>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          {kind.contentAware && (
+            <fieldset className="space-y-2">
+              <legend className="pb-1 text-sm font-medium">Only when the content matches</legend>
+              <p className="text-xs text-muted-foreground">Leave all unticked to apply to everything. Uses the shared classifiers.</p>
+              <div className="flex flex-wrap gap-2">
+                {contentTypes.map((c) => (
+                  <label key={c} className={cn('flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm', matches.includes(c) && 'border-brand/40 bg-brand/5')}>
+                    <Checkbox checked={matches.includes(c)} onCheckedChange={() => toggle(matches, setMatches)(c)} />{c}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {kind.exception && (
+            <div className="flex items-center justify-between gap-4 rounded-lg border px-4 py-3">
+              <Label htmlFor="p-exc" className="font-normal">{kind.exception}</Label>
+              <Switch id="p-exc" checked={exception} onCheckedChange={setException} />
+            </div>
+          )}
+        </Card>
+      )}
+
+      {step === 2 && kind && (
+        <Card className="max-w-3xl space-y-6 p-6">
+          <div className="flex items-center justify-between gap-4 rounded-lg border px-4 py-3">
+            <Label htmlFor="p-all" className="font-normal">{people ? 'All users' : 'All devices'} <span className="text-muted-foreground">({people ? ALL_USERS : ALL_DEVICES})</span></Label>
+            <Switch id="p-all" checked={all} onCheckedChange={setAll} />
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <TargetList title={people ? 'Include user groups' : 'Include device groups'} options={targets} picked={include} taken={exclude} onToggle={toggle(include, setInclude)} disabled={all} />
+            <TargetList title="Exclude" options={targets} picked={exclude} taken={all ? [] : include} onToggle={toggle(exclude, setExclude)} />
+          </div>
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            Reaches up to <span className="font-medium tabular-nums text-foreground">{reach}</span> {unit}
+            {kind.platforms.length && !people ? ` on ${kind.platforms.join(' and ')}` : ''}.
+          </p>
+        </Card>
+      )}
+
+      {step === 3 && kind && (
+        <Card className="max-w-3xl p-6">
+          <dl className="divide-y">
+            <Row label="Type">{kind.label} · {kind.type}</Row>
+            <Row label="Name">{name}</Row>
+            <Row label="When it happens">{mode}{mode === 'Monitor' ? ' — nothing is stopped yet' : ''}</Row>
+            {kind.contentAware && <Row label="Content">{matches.length ? matches.join(', ') : 'Any content'}</Row>}
+            {kind.exception && <Row label="Exception">{exception ? kind.exception : 'None'}</Row>}
+            <Row label="Assigned to">{all ? (people ? 'All users' : 'All devices') : include.join(', ')}</Row>
+            {exclude.length > 0 && <Row label="Excluded">{exclude.join(', ')}</Row>}
+            <Row label="Reach">Up to {reach} {unit}</Row>
+          </dl>
+          {overlaps.length > 0 && (
+            <div className="mt-4 rounded-lg border px-4 py-3 text-sm">
+              <p className="font-medium">Overlaps with {overlaps.length === 1 ? '1 policy' : `${overlaps.length} policies`} for the same control</p>
+              <ul className="mt-1 space-y-0.5 text-muted-foreground">
+                {overlaps.map((p) => <li key={p.id}>{p.name} · {p.assignedTo.join(', ')}</li>)}
+              </ul>
+              <p className="mt-1 text-xs text-muted-foreground">Where they disagree, the stricter setting wins.</p>
+            </div>
+          )}
+          {mode !== 'Monitor' && (
+            <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              {mode === 'Block' ? 'Blocking' : 'Warning'} starts on the next check-in. To see the impact first, go back and choose Monitor.
+            </p>
+          )}
+        </Card>
+      )}
+
+      <PageFooter>
+        <Button variant="ghost" asChild><Link to="/policies">Cancel</Link></Button>
+        <div className="ml-auto flex items-center gap-2">
+          {step > 0 && <Button variant="outline" onClick={() => setStep(step - 1)}>Back</Button>}
+          {step < steps.length - 1 ? (
+            <Button disabled={!ready} onClick={() => setStep(step + 1)}>Continue<ArrowRight className="size-4" /></Button>
+          ) : (
+            <Button onClick={create}>Create policy</Button>
+          )}
+        </div>
+      </PageFooter>
+    </div>
+  )
+}

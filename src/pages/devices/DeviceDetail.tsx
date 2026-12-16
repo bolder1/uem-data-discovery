@@ -20,6 +20,9 @@ import { HistorySheet } from '@/components/devices/HistorySheet'
 import { LocationTab } from '@/components/devices/LocationTab'
 import { AppsTab, GroupsTab } from '@/components/devices/tabs'
 import { useToast } from '@/components/devices/shared'
+import { SecurityTab } from '@/components/devices/SecurityTab'
+import { deviceIncidents } from '@/data/deviceSecurity'
+import { useNavDesign } from '@/lib/designVariant'
 
 const Count = ({ n, red }: { n: number; red?: boolean }) =>
   n > 0 ? <span className={red ? 'rounded bg-red-100 px-1.5 text-xs text-red-700 tabular-nums' : 'rounded bg-amber-100 px-1.5 text-xs text-amber-800 tabular-nums'}>{n}</span> : null
@@ -27,7 +30,7 @@ const Count = ({ n, red }: { n: number; red?: boolean }) =>
 /** Height of the pinned row (`h-14`). The tab bar pins directly under it (`top-14`). */
 const PINNED_ROW = 56
 
-const TABS = ['actions', 'system', 'location', 'apps', 'groups']
+const TABS = ['actions', 'security', 'system', 'location', 'apps', 'groups']
 
 /** True once the element has scrolled out of sight under the pinned row. */
 function useScrolledAway(el: HTMLElement | null) {
@@ -45,10 +48,13 @@ export function DeviceDetail() {
   const { deviceId } = useParams()
   const d = inventory.find((x) => x.id === deviceId)
   const { toast, node } = useToast()
+  // UEM revamp: the Data & security tab shows with the proposed nav only, so Current stays as today.
+  const [navDesign] = useNavDesign()
+  const unified = navDesign === 'proposed'
   // The tab lives in the URL, so a link, a reload or Back lands on the same view.
   // Switching tabs replaces the entry: Back should leave the page, not replay tab clicks.
   const [params, setParams] = useSearchParams()
-  const tab = TABS.includes(params.get('tab') ?? '') ? params.get('tab')! : 'actions'
+  const tab = TABS.filter((t) => unified || t !== 'security').includes(params.get('tab') ?? '') ? params.get('tab')! : 'actions'
   const setTab = (v: string) => setParams((p) => { p.set('tab', v); return p }, { replace: true })
   const [activityOpen, setActivityOpen] = useState(false)
   const cats = useMemo(() => (d ? systemDetails(d) : []), [d])
@@ -94,6 +100,7 @@ export function DeviceDetail() {
 
   const followUps = events.filter((e) => e.state === 'Failed' || isStuck(e)).length
   const failedApps = deviceApps(d).filter((a) => a.status === 'Failed').length
+  const openIncidents = deviceIncidents(d).filter((i) => i.open).length
 
   return (
     <div className="space-y-6">
@@ -131,6 +138,7 @@ export function DeviceDetail() {
         <div className="sticky top-14 z-10 -mx-4 bg-background/80 px-4 backdrop-blur sm:-mx-6 sm:px-6">
           <TabsList variant="line" className="w-full justify-start overflow-x-auto border-b pb-1">
             <TabsTrigger value="actions" className="flex-none">Actions</TabsTrigger>
+            {unified && <TabsTrigger value="security" className="flex-none">Data & security<Count n={openIncidents} red /></TabsTrigger>}
             <TabsTrigger value="system" className="flex-none">System details</TabsTrigger>
             <TabsTrigger value="location" className="flex-none">Location</TabsTrigger>
             <TabsTrigger value="apps" className="flex-none">Apps<Count n={failedApps} red /></TabsTrigger>
@@ -140,6 +148,7 @@ export function DeviceDetail() {
         <TabsContent value="actions">
           <ActionsTab d={d} events={events} run={run} onRetry={retry} onCancel={cancel} />
         </TabsContent>
+        {unified && <TabsContent value="security"><SecurityTab d={d} /></TabsContent>}
         <TabsContent value="system">
           <SystemDetailsTab d={d} cats={cats} toast={toast} onRefresh={() => send('sync', 'Refresh system details')} />
         </TabsContent>
