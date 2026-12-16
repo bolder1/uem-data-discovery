@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -34,6 +34,8 @@ import {
 import { cn } from '@/lib/utils'
 import { useNavDesign, useTenantData } from '@/lib/designVariant'
 import { ProposedNav } from './ProposedNav'
+import { progress, stepsFor } from '@/lib/gettingStarted'
+import { useGettingStarted } from '@/lib/useGettingStarted'
 
 interface NavLeaf {
   label: string
@@ -41,6 +43,21 @@ interface NavLeaf {
   to?: string
   /** Not part of the prototype — shown but inert ("Soon"). */
   inert?: boolean
+  /** Small trailing count, e.g. steps left. */
+  Badge?: () => ReactNode
+}
+
+/** Steps left in Getting Started; hidden before platforms are chosen or when all are done. */
+function GettingStartedLeft() {
+  const { state } = useGettingStarted()
+  const { done, total } = progress(stepsFor(state.platforms), state)
+  const left = total - done
+  if (left <= 0) return null
+  return (
+    <span className="ml-auto rounded-full bg-secondary px-1.5 text-[11px] font-medium tabular-nums text-muted-foreground" aria-label={`${left} steps left`}>
+      {left}
+    </span>
+  )
 }
 
 const DD_BASE = '/data-discovery'
@@ -89,7 +106,7 @@ const sections: Section[] = [
     title: 'Overview',
     items: [
       { label: 'Dashboard', icon: LayoutDashboard, inert: true },
-      { label: 'Getting Started', icon: Rocket, inert: true },
+      { label: 'Getting Started', icon: Rocket, to: '/getting-started', Badge: GettingStartedLeft },
     ],
   },
   {
@@ -161,6 +178,7 @@ function NavRow({
     >
       <Icon className={cn('size-4 shrink-0', !active && 'text-sidebar-muted')} />
       <span className="truncate">{item.label}</span>
+      {item.Badge && <item.Badge />}
     </Link>
   )
 }
