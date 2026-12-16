@@ -145,3 +145,11 @@ export const recentActivity: HomeEvent[] = [
   { id: 'e4', text: 'Enrolled MacBook Pro · ENG-MBP-0031', who: 'Apple Business Manager', when: '1d ago', source: 'Enrollment' },
   { id: 'e5', text: 'Discovered 9 new cloud apps from device traffic', who: 'Cloud discovery', when: '1d ago', source: 'Cloud apps' },
 ]
+
+/** Policy delivery (research: Jamf delivery donuts). Where each change actually landed. */
+export const policyDelivery = [
+  { name: 'Baseline security', applied: 118, pending: 9, failed: 5, failReason: 'BitLocker needs a TPM on 5 older PCs' },
+  { name: 'Finance USB storage', applied: 96, pending: 4, failed: 2, failReason: 'Agent out of date on 2 Macs' },
+  { name: 'Default-iOS', applied: 141, pending: 12, failed: 0 },
+  { name: 'Update rings – Pilot', applied: 31, pending: 9, failed: 0 },
+]

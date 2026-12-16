@@ -27,23 +27,23 @@ const proposedNav: NavGroup[] = [
   {
     label: 'Incidents',
     icon: ShieldAlert,
-    children: [{ label: 'All incidents', to: '/incidents' }, { label: 'Quarantine' }, { label: 'Event explorer' }],
+    children: [{ label: 'All incidents', to: '/incidents' }, { label: 'Quarantine', to: '/incidents/quarantine' }, { label: 'Event explorer', to: '/incidents/events' }],
   },
   {
     label: 'Devices',
     icon: MonitorSmartphone,
     children: [
       { label: 'All devices', to: '/devices' },
-      { label: 'Groups' },
-      { label: 'Enrollment' },
-      { label: 'Patches' },
+      { label: 'Groups', to: '/devices/groups' },
+      { label: 'Enrollment', to: '/devices/enroll' },
+      { label: 'Patches', to: '/devices/patches' },
       { label: 'Device activity', to: '/devices/activity' },
     ],
   },
   {
     label: 'People',
     icon: Users,
-    children: [{ label: 'Users' }, { label: 'User groups' }, { label: 'Directory sources' }],
+    children: [{ label: 'Users', to: '/people/users' }, { label: 'User groups', to: '/people/groups' }, { label: 'Directory sources', to: '/people/directory' }],
   },
   {
     label: 'Apps',
@@ -74,6 +74,7 @@ const proposedNav: NavGroup[] = [
     icon: ShieldCheck,
     children: [
       { label: 'All policies', to: '/policies' },
+      { label: 'Automations', to: '/policies/automations' },
       { label: 'Windows policies', to: '/mdm/windows/policies' },
       { label: 'Apple profiles', to: '/mdm/apple/profiles' },
       { label: 'Scan policies', to: '/data-discovery/policies' },
@@ -81,13 +82,13 @@ const proposedNav: NavGroup[] = [
       { label: 'Rule dictionary', to: '/content-filtering/rule-dictionary' },
     ],
   },
-  { label: 'Reports', icon: BarChart3, children: [{ label: 'Built-in reports' }, { label: 'Scheduled' }, { label: 'Audit log' }] },
+  { label: 'Reports', icon: BarChart3, children: [{ label: 'Report library', to: '/reports' }, { label: 'Scheduled', to: '/reports/scheduled' }, { label: 'Audit log', to: '/reports/audit' }] },
 ]
 
 const settingsGroup: NavGroup = {
   label: 'Settings',
   icon: Settings,
-  children: [{ label: 'Getting started', to: '/getting-started' }, { label: 'Organization' }, { label: 'Admins and roles' }, { label: 'Integrations' }, { label: 'Agent deployment' }],
+  children: [{ label: 'Getting started', to: '/getting-started' }, { label: 'Organization', to: '/settings/organization' }, { label: 'Admins and roles', to: '/settings/admins' }, { label: 'Integrations', to: '/settings/integrations' }, { label: 'Agent deployment', to: '/settings/agent' }],
 }
 
 /** Every built link, longest first, so `/devices/activity` wins over `/devices`. */

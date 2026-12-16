@@ -38,6 +38,26 @@ import { DeviceActivityPage } from '@/pages/devices/DeviceActivityPage'
 import { Home } from '@/pages/home/Home'
 import { AllPolicies } from '@/pages/policies/AllPolicies'
 import { CreatePolicy } from '@/pages/policies/CreatePolicy'
+import { Automations } from '@/pages/policies/Automations'
+import { Enrollment } from '@/pages/devices/Enrollment'
+import { ReportLibrary } from '@/pages/reports/ReportLibrary'
+import { ReportView } from '@/pages/reports/ReportView'
+import { ScheduledReports } from '@/pages/reports/ScheduledReports'
+import { ScheduleReport } from '@/pages/reports/ScheduleReport'
+import { AuditLog } from '@/pages/reports/AuditLog'
+import { Quarantine } from '@/pages/incidents/Quarantine'
+import { EventExplorer } from '@/pages/incidents/EventExplorer'
+import { DeviceGroups } from '@/pages/devices/DeviceGroups'
+import { CreateDeviceGroup } from '@/pages/devices/CreateDeviceGroup'
+import { Patches } from '@/pages/devices/Patches'
+import { Users } from '@/pages/people/Users'
+import { UserGroups } from '@/pages/people/UserGroups'
+import { DirectorySources } from '@/pages/people/DirectorySources'
+import { Organization } from '@/pages/settings/Organization'
+import { AdminsRoles } from '@/pages/settings/AdminsRoles'
+import { Integrations } from '@/pages/settings/Integrations'
+import { AgentDeployment } from '@/pages/settings/AgentDeployment'
+import { CreateAutomation } from '@/pages/policies/CreateAutomation'
 import { CloudAppsOverview } from '@/pages/cloudApps/CloudAppsOverview'
 import { IncidentsInbox } from '@/pages/incidents/IncidentsInbox'
 
@@ -49,8 +69,17 @@ const router = createBrowserRouter([
       { path: 'home', element: <Home /> },
       { path: 'policies', element: <AllPolicies />, handle: { wide: true } },
       { path: 'policies/new', element: <CreatePolicy /> },
+      { path: 'policies/automations', element: <Automations />, handle: { wide: true } },
+      { path: 'policies/automations/new', element: <CreateAutomation /> },
       { path: 'cloud-apps', element: <CloudAppsOverview />, handle: { wide: true } },
       { path: 'incidents', element: <IncidentsInbox />, handle: { wide: true } },
+      { path: 'incidents/quarantine', element: <Quarantine />, handle: { wide: true } },
+      { path: 'incidents/events', element: <EventExplorer />, handle: { wide: true } },
+      { path: 'reports', element: <ReportLibrary /> },
+      { path: 'reports/scheduled', element: <ScheduledReports />, handle: { wide: true } },
+      { path: 'reports/scheduled/new', element: <ScheduleReport /> },
+      { path: 'reports/audit', element: <AuditLog />, handle: { wide: true } },
+      { path: 'reports/:reportId', element: <ReportView /> },
       {
         path: 'data-discovery',
         children: [
@@ -94,6 +123,17 @@ const router = createBrowserRouter([
       { path: 'getting-started', element: <GettingStarted /> },
       { path: 'devices', element: <DevicesList />, handle: { wide: true } },
       { path: 'devices/activity', element: <DeviceActivityPage />, handle: { wide: true } },
+      { path: 'devices/enroll', element: <Enrollment />, handle: { wide: true } },
+      { path: 'devices/groups', element: <DeviceGroups />, handle: { wide: true } },
+      { path: 'devices/groups/new', element: <CreateDeviceGroup /> },
+      { path: 'devices/patches', element: <Patches />, handle: { wide: true } },
+      { path: 'people/users', element: <Users />, handle: { wide: true } },
+      { path: 'people/groups', element: <UserGroups /> },
+      { path: 'people/directory', element: <DirectorySources /> },
+      { path: 'settings/organization', element: <Organization /> },
+      { path: 'settings/admins', element: <AdminsRoles /> },
+      { path: 'settings/integrations', element: <Integrations />, handle: { wide: true } },
+      { path: 'settings/agent', element: <AgentDeployment /> },
       { path: 'devices/:deviceId', element: <DeviceDetail />, handle: { wide: true } },
       { path: 'module/:slug', element: <Placeholder /> },
       { path: '*', element: <Navigate to="/data-discovery" replace /> },

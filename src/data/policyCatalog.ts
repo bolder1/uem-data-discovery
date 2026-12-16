@@ -2,6 +2,9 @@
 // grouped by what the rule does, never by which old product owned it.
 // "Built here" kinds run the shared flow; the others open their existing editor.
 import type { Platform, PolicyType } from '@/lib/allPolicies'
+import { people, peopleGroups } from './people'
+import { inventory } from './deviceInventory'
+import { evaluateGroup, seededDeviceGroups } from './deviceGroups'
 
 export type RuleMode = 'Block' | 'Warn' | 'Monitor'
 
@@ -49,12 +52,32 @@ export const modeOptions: { value: RuleMode; label: string; note: string }[] = [
 export const contentTypes = ['Customer PII', 'Financial records', 'National ID', 'Source code', 'Health records']
 
 /** Device groups (with sizes) and user groups to assign to. */
-export const deviceTargets = [
-  { name: 'Finance laptops', size: 38 }, { name: 'Engineering Macs', size: 64 }, { name: 'Remote workers', size: 120 },
-  { name: 'Leadership devices', size: 12 }, { name: 'Shared kiosks', size: 9 }, { name: 'Pilot devices', size: 40 },
+// Device groups and their live sizes come from Devices → Groups, so reach matches that page.
+export const deviceTargets = seededDeviceGroups.map((g) => ({ name: g.name, size: evaluateGroup(g).length }))
+// User groups and their sizes come from People, so a policy's reach matches the Users page.
+export const peopleTargets = peopleGroups.filter((g) => g.id !== 'g-all').map((g) => ({ name: g.name, size: g.members.length }))
+export const ALL_USERS = people.length
+export const ALL_DEVICES = inventory.length
+
+/** Ready-made starting points (research: Hexnode templates, Jamf Blueprints quick start).
+ *  Picking one fills in every step; the admin reviews and adjusts before creating. */
+export interface PolicyTemplate {
+  id: string
+  label: string
+  summary: string
+  kind: string // PolicyKind id
+  mode: RuleMode
+  matches?: string[]
+  targets: string[] // group names; [] = everyone
+  /** Where the recommendation comes from, shown as a small source line. */
+  source: string
+}
+
+export const policyTemplates: PolicyTemplate[] = [
+  { id: 't-finance-usb', label: 'Block USB storage for Finance', summary: 'Stop copying to USB drives on Finance laptops, except company drives.', kind: 'usb', mode: 'Block', targets: ['Finance laptops'], source: 'Common first rule' },
+  { id: 't-pii-uploads', label: 'Watch PII going to cloud apps', summary: 'Log uploads of customer PII to any cloud app before deciding to block.', kind: 'cloud-upload', mode: 'Monitor', matches: ['Customer PII'], targets: [], source: 'Start in monitor mode' },
+  { id: 't-mail-pii', label: 'Quarantine external mail with PII', summary: 'Hold outbound mail carrying customer PII or national IDs for review.', kind: 'mail', mode: 'Block', matches: ['Customer PII', 'National ID'], targets: [], source: 'DPDP / GDPR' },
+  { id: 't-clipboard-code', label: 'Warn on pasting source code', summary: 'Warn engineers who paste source code into websites, including AI chat tools.', kind: 'clipboard', mode: 'Warn', matches: ['Source code'], targets: ['Engineering Macs'], source: 'Generative AI use' },
+  { id: 't-print-fin', label: 'Log printing of financial records', summary: 'Keep a record of every printed document with financial data.', kind: 'print', mode: 'Monitor', matches: ['Financial records'], targets: [], source: 'Audit readiness' },
+  { id: 't-web-risky', label: 'Block risky website categories', summary: 'Block malware, phishing and gambling sites on every managed computer.', kind: 'web', mode: 'Block', targets: [], source: 'CIS Control 9' },
 ]
-export const peopleTargets = [
-  { name: 'Finance', size: 42 }, { name: 'Engineering', size: 88 }, { name: 'Sales', size: 61 }, { name: 'Contractors', size: 23 },
-]
-export const ALL_DEVICES = 431
-export const ALL_USERS = 205

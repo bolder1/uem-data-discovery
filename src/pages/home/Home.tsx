@@ -10,7 +10,7 @@ import { Progress } from '@/components/ui/progress'
 import { EmptyState, PageHeader, StatusDot, SummaryCard } from '@/components/common'
 import { useEmptyTenant } from '@/lib/designVariant'
 import { cn } from '@/lib/utils'
-import { attentionItems, posture, rankAttention, recentActivity, type Severity } from '@/data/home'
+import { attentionItems, policyDelivery, posture, rankAttention, recentActivity, type Severity } from '@/data/home'
 import { progress, statusOf, stepsFor } from '@/lib/gettingStarted'
 import { useGettingStarted } from '@/lib/useGettingStarted'
 
@@ -151,6 +151,36 @@ function SetupChecklist() {
   )
 }
 
+function PolicyDelivery() {
+  return (
+    <Card className="gap-0 py-0">
+      <SectionTitle title="Policy delivery" meta="Last 24 hours" />
+      <ul className="divide-y">
+        {policyDelivery.map((p) => {
+          const total = p.applied + p.pending + p.failed
+          const pct = (n: number) => `${(n / total) * 100}%`
+          return (
+            <li key={p.name} className="space-y-2 px-5 py-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <Link to={`/policies?q=${encodeURIComponent(p.name)}`} className="text-sm font-medium hover:text-brand hover:underline">{p.name}</Link>
+                <span className="text-xs tabular-nums text-muted-foreground">
+                  {p.applied} applied · {p.pending} pending · <span className={p.failed ? 'font-medium text-red-700' : undefined}>{p.failed} failed</span>
+                </span>
+              </div>
+              <div className="flex h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
+                <span className="bg-emerald-500" style={{ width: pct(p.applied) }} />
+                <span className="bg-amber-400" style={{ width: pct(p.pending) }} />
+                <span className="bg-red-500" style={{ width: pct(p.failed) }} />
+              </div>
+              {p.failReason && <p className="text-xs text-muted-foreground">Why it failed: {p.failReason}</p>}
+            </li>
+          )
+        })}
+      </ul>
+    </Card>
+  )
+}
+
 function RecentActivity({ newTenant }: { newTenant: boolean }) {
   const events = newTenant ? [] : recentActivity
   return (
@@ -190,40 +220,29 @@ export function Home() {
     <div className="space-y-6">
       <PageHeader title="Home" description="Posture across your devices, data and cloud apps, and what needs you now." />
 
+      {/* Each tile opens the list behind its number (research: Hexnode tiles open filtered reports). */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <SummaryCard
-          label="Devices compliant"
-          value={compliantPct}
-          hint={newTenant ? 'No devices enrolled yet' : `${p.devicesCompliant} of ${p.devicesTotal} · ${p.devicesNotCompliant} not compliant`}
-          icon={MonitorSmartphone}
-          iconClass={brandIcon}
-        />
-        <SummaryCard
-          label="Open incidents"
-          value={newTenant ? '—' : p.openIncidents}
-          hint={newTenant ? 'Needs a policy and an enrolled device' : `${p.criticalIncidents} critical · last 7 days`}
-          icon={ShieldAlert}
-          iconClass={brandIcon}
-        />
-        <SummaryCard
-          label="Files with sensitive data"
-          value={newTenant ? '—' : p.sensitiveFiles}
-          hint={newTenant ? 'No data source connected yet' : `${p.publicSensitiveFiles} publicly accessible`}
-          icon={FileWarning}
-          iconClass={brandIcon}
-        />
-        <SummaryCard
-          label="Cloud apps in use"
-          value={newTenant ? '—' : p.cloudAppsDiscovered}
-          hint={newTenant ? 'Seen once devices send traffic' : `${p.cloudAppsUnreviewed} not reviewed yet`}
-          icon={Cloud}
-          iconClass={brandIcon}
-        />
+        {[
+          { to: '/devices', label: 'Devices compliant', value: compliantPct, icon: MonitorSmartphone,
+            hint: newTenant ? 'No devices enrolled yet' : `${p.devicesCompliant} of ${p.devicesTotal} · ${p.devicesNotCompliant} not compliant` },
+          { to: '/incidents', label: 'Open incidents', value: newTenant ? '—' : p.openIncidents, icon: ShieldAlert,
+            hint: newTenant ? 'Needs a policy and an enrolled device' : `${p.criticalIncidents} critical · last 7 days` },
+          { to: '/data-discovery/results', label: 'Files with sensitive data', value: newTenant ? '—' : p.sensitiveFiles, icon: FileWarning,
+            hint: newTenant ? 'No data source connected yet' : `${p.publicSensitiveFiles} publicly accessible` },
+          { to: '/cloud-apps', label: 'Cloud apps in use', value: newTenant ? '—' : p.cloudAppsDiscovered, icon: Cloud,
+            hint: newTenant ? 'Seen once devices send traffic' : `${p.cloudAppsUnreviewed} not reviewed yet` },
+        ].map((t) => (
+          <Link key={t.to} to={t.to} className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-brand">
+            <SummaryCard label={t.label} value={t.value} hint={t.hint} icon={t.icon} iconClass={brandIcon}
+              className="h-full transition-colors group-hover:border-foreground/20" />
+          </Link>
+        ))}
       </div>
 
       <div className="grid items-start gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
           <NeedsAttention newTenant={newTenant} />
+          {!newTenant && <PolicyDelivery />}
           <RecentActivity newTenant={newTenant} />
         </div>
         <SetupChecklist />

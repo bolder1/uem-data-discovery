@@ -17,8 +17,8 @@ import { PageFooter } from '@/components/layout/PageFooter'
 import { cn } from '@/lib/utils'
 import { addPolicy, policyTypes, useAllPolicies } from '@/lib/allPolicies'
 import {
-  ALL_DEVICES, ALL_USERS, contentTypes, deviceTargets, modeOptions, peopleTargets, policyKinds,
-  type PolicyKind, type RuleMode,
+  ALL_DEVICES, ALL_USERS, contentTypes, deviceTargets, modeOptions, peopleTargets, policyKinds, policyTemplates,
+  type PolicyKind, type PolicyTemplate, type RuleMode,
 } from '@/data/policyCatalog'
 
 const steps = [
@@ -79,6 +79,26 @@ function KindPicker({ value, onPick }: { value?: PolicyKind; onPick: (k: PolicyK
   )
 }
 
+/* ── step 1, other way in: templates ─────────────────────── */
+
+function TemplatePicker({ onPick }: { onPick: (t: PolicyTemplate) => void }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {policyTemplates.map((t) => {
+        const k = policyKinds.find((x) => x.id === t.kind)!
+        return (
+          <button key={t.id} type="button" onClick={() => onPick(t)}
+            className="flex flex-col rounded-xl border bg-card p-4 text-left transition-colors hover:border-foreground/20">
+            <p className="font-medium text-foreground">{t.label}</p>
+            <p className="mt-1 flex-1 text-sm text-muted-foreground">{t.summary}</p>
+            <p className="mt-3 text-xs text-muted-foreground">{k.type} · {t.mode} · {t.source}</p>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 /* ── steps 2–4 ───────────────────────────────────────────── */
 
 function TargetList({ title, options, picked, taken = [], onToggle, disabled }: {
@@ -133,6 +153,15 @@ export function CreatePolicy() {
   const toggle = (list: string[], set: (v: string[]) => void) => (n: string) =>
     set(list.includes(n) ? list.filter((x) => x !== n) : [...list, n])
 
+  // Two ways in on step 1: a template (everything filled in) or choosing what it does.
+  const [startWith, setStartWith] = useState<'template' | 'kind'>('template')
+  const fromTemplate = (t: PolicyTemplate) => {
+    const k = policyKinds.find((x) => x.id === t.kind)!
+    setKind(k); setName(t.label); setDescription(t.summary); setMode(t.mode); setMatches(t.matches ?? [])
+    setAll(t.targets.length === 0); setInclude(t.targets); setExclude([])
+    setStep(1) // straight to settings, to check what the template chose
+  }
+
   const pick = (k: PolicyKind) => {
     setKind(k)
     if (!name || policyKinds.some((p) => p.label === name)) setName(k.label)
@@ -168,7 +197,19 @@ export function CreatePolicy() {
       />
       <Card className="px-6 py-4"><Stepper steps={steps} current={step} onStepClick={setStep} /></Card>
 
-      {step === 0 && <KindPicker value={kind} onPick={pick} />}
+      {step === 0 && (
+        <div className="space-y-5">
+          <div role="tablist" aria-label="Start from" className="inline-flex rounded-lg border bg-card p-0.5">
+            {([['template', 'From a template'], ['kind', 'Choose what it does']] as const).map(([v, l]) => (
+              <button key={v} role="tab" aria-selected={startWith === v} onClick={() => setStartWith(v)}
+                className={cn('rounded-md px-3 py-1.5 text-sm transition-colors', startWith === v ? 'bg-brand/10 font-medium text-brand' : 'text-muted-foreground hover:text-foreground')}>
+                {l}
+              </button>
+            ))}
+          </div>
+          {startWith === 'template' ? <TemplatePicker onPick={fromTemplate} /> : <KindPicker value={kind} onPick={pick} />}
+        </div>
+      )}
 
       {step === 1 && kind && (
         <Card className="max-w-3xl space-y-6 p-6">
