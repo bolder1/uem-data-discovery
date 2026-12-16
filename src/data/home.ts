@@ -130,28 +130,6 @@ export function rankAttention(items: AttentionItem[]): AttentionItem[] {
   )
 }
 
-export interface SetupStep {
-  id: string
-  label: string
-  /** What it shows once done (e.g. "Azure AD synced · 205 users"). */
-  detail: string
-  /** What to do, shown while it isn't done. */
-  todo: string
-  done: boolean
-  to?: string
-}
-
-export const setupSteps: SetupStep[] = [
-  { id: 'directory', label: 'Connect your directory', detail: 'Azure AD synced · 205 users', done: true , todo: 'Sync users and groups from Azure AD, Google or Okta' },
-  { id: 'enroll-apple', label: 'Enroll Apple devices', detail: 'Apple Business Manager connected', done: true, to: '/devices' , todo: 'Connect Apple Business Manager to enroll iPhones, iPads and Macs' },
-  { id: 'enroll-android', label: 'Enroll Android devices', detail: 'Zero-touch connected', done: true, to: '/devices' , todo: 'Set up zero-touch or a QR code for Android devices' },
-  { id: 'enroll-windows', label: 'Enroll Windows devices', detail: 'Agent deployed to 50 devices', done: true, to: '/devices' , todo: 'Deploy the miniOrange agent to Windows laptops' },
-  { id: 'policy', label: 'Apply your first policy', detail: 'Windows and Apple policies are live', done: true, to: '/policies/new' , todo: 'Start with a passcode rule or USB control' },
-  { id: 'data-source', label: 'Connect a data source', detail: 'AWS S3 and SharePoint connected', done: true, to: '/data-discovery/sources' , todo: 'Scan storage like AWS S3 or SharePoint for sensitive files' },
-  { id: 'cloud', label: 'Connect a cloud app', detail: 'See and control SaaS use, like Microsoft 365 or Google Workspace', done: false, to: '/cloud-apps' , todo: 'See and control SaaS use, like Microsoft 365 or Google Workspace' },
-  { id: 'admins', label: 'Invite admins and set roles', detail: 'Give your security team their own access', done: false , todo: 'Give your security team their own access' },
-]
-
 export interface HomeEvent {
   id: string
   text: string

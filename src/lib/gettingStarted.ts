@@ -12,7 +12,7 @@ export const PLATFORMS: { id: Platform; label: string }[] = [
 ]
 
 export type GroupId = 'apple' | 'windows' | 'android' | 'linux' | 'next'
-export type StepId = 'apns' | 'abm' | 'winEnroll' | 'entra' | 'androidEnterprise' | 'linuxAgent' | 'enroll' | 'policy' | 'app'
+export type StepId = 'apns' | 'abm' | 'winEnroll' | 'entra' | 'androidEnterprise' | 'linuxAgent' | 'enroll' | 'policy' | 'app' | 'dataSource' | 'cloudApp'
 
 export interface StepDef {
   id: StepId
@@ -47,8 +47,11 @@ const STEPS: StepDef[] = [
   { id: 'androidEnterprise', group: 'android', title: 'Bind Android Enterprise', why: 'Required to manage Android devices and their work apps.' },
   { id: 'linuxAgent', group: 'linux', title: 'Download the Linux agent', why: 'The agent reports inventory and applies policies.' },
   { id: 'enroll', group: 'next', title: 'Enroll your first device', why: 'Bring one device under management to see it in Devices.', to: '/devices' },
-  { id: 'policy', group: 'next', title: 'Create your first policy', why: 'Set the rules your devices follow.', to: '/mdm/windows/policies' },
+  { id: 'policy', group: 'next', title: 'Create your first policy', why: 'Set the rules your devices follow, from passcodes to USB control.', to: '/policies/new' },
   { id: 'app', group: 'next', title: 'Add an app', why: 'Make an app available to install on managed devices.', to: '/mdm/apple/app-library' },
+  // UEM revamp: data and cloud-app protection are part of setup, not a separate product.
+  { id: 'dataSource', group: 'next', title: 'Connect a data source', why: 'Scan storage like AWS S3 or SharePoint for sensitive files.', optional: true, to: '/data-discovery/sources' },
+  { id: 'cloudApp', group: 'next', title: 'Review cloud apps', why: 'See which SaaS apps people use and decide which to allow.', optional: true, to: '/cloud-apps' },
 ]
 
 const PLATFORM_GROUP: Record<Platform, GroupId> = {

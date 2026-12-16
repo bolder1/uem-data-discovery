@@ -3,14 +3,16 @@
 // posture across devices, data and cloud apps, what needs the admin now,
 // and how far setup has come.
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, CircleCheck, Cloud, FileWarning, History, MonitorSmartphone, ShieldAlert } from 'lucide-react'
+import { ArrowRight, CircleCheck, Cloud, FileWarning, History, MonitorSmartphone, ShieldAlert } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { EmptyState, PageHeader, StatusDot, SummaryCard } from '@/components/common'
 import { useEmptyTenant } from '@/lib/designVariant'
 import { cn } from '@/lib/utils'
-import { attentionItems, posture, rankAttention, recentActivity, setupSteps, type Severity } from '@/data/home'
+import { attentionItems, posture, rankAttention, recentActivity, type Severity } from '@/data/home'
+import { progress, statusOf, stepsFor } from '@/lib/gettingStarted'
+import { useGettingStarted } from '@/lib/useGettingStarted'
 
 const SEVERITY: Record<Severity, { label: string; dot: string }> = {
   critical: { label: 'Critical', dot: 'bg-red-500' },
@@ -87,50 +89,64 @@ function NeedsAttention({ newTenant }: { newTenant: boolean }) {
   )
 }
 
-function SetupChecklist({ newTenant }: { newTenant: boolean }) {
-  const steps = newTenant ? setupSteps.map((s) => ({ ...s, done: false })) : setupSteps
-  const done = steps.filter((s) => s.done).length
-  if (done === steps.length) return null // setup finished: the checklist steps aside
-  const next = steps.find((s) => !s.done)
+/** Home's view of Getting Started: one checklist, stored once, so Home, the page and the
+ *  sidebar count never disagree. Shows how far along it is and the next few steps. */
+const SHOWN_STEPS = 3
+
+function SetupChecklist() {
+  const { state } = useGettingStarted()
+  const steps = stepsFor(state.platforms)
+  const { done, total } = progress(steps, state)
+
+  if (!steps.length) {
+    // Nothing chosen yet: one question gets the admin a checklist for their devices.
+    return (
+      <Card className="gap-0 py-0">
+        <SectionTitle title="Setup" />
+        <div className="space-y-3 px-5 py-4">
+          <p className="text-sm text-muted-foreground">Tell us which devices you manage and get a short checklist to your first enrolled device.</p>
+          <Button asChild size="sm"><Link to="/getting-started">Get started</Link></Button>
+        </div>
+      </Card>
+    )
+  }
+  if (done === total) return null // setup finished: the card steps aside
+
+  // Required steps first, then the rest, in checklist order; locked ones wait.
+  const rank = { attention: 0, todo: 1, locked: 2, done: 3 } as const
+  const next = steps
+    .map((s, i) => ({ s, i, status: statusOf(s, state) }))
+    .filter((x) => x.status !== 'done')
+    .sort((a, b) => rank[a.status] - rank[b.status] || a.i - b.i)
+    .slice(0, SHOWN_STEPS)
+
   return (
     <Card className="gap-0 py-0">
-      <SectionTitle title="Setup" meta={`${done} of ${steps.length} done`} />
+      <SectionTitle title="Setup" meta={`${done} of ${total} done`} />
       <div className="px-5 pt-4">
-        <Progress value={(done / steps.length) * 100} aria-label="Setup progress" />
+        <Progress value={(done / total) * 100} aria-label="Setup progress" />
       </div>
       <ol className="space-y-1 px-3 py-3">
-        {steps.map((s, i) => {
-          const isNext = s === next
-          return (
-            <li
-              key={s.id}
-              className={cn('flex items-start gap-3 rounded-lg px-2 py-2', isNext && 'border border-brand/40 bg-brand/5')}
-            >
-              <span
-                className={cn(
-                  'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold',
-                  s.done ? 'border-transparent bg-brand text-brand-foreground' : 'bg-card text-muted-foreground',
-                )}
-                aria-hidden
-              >
-                {s.done ? <Check className="size-3" /> : i + 1}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className={cn('text-sm', s.done ? 'text-muted-foreground' : 'font-medium text-foreground')}>
-                  {s.label}
-                  <span className="sr-only">{s.done ? ' (done)' : ''}</span>
-                </p>
-                <p className="text-xs text-muted-foreground">{s.done ? s.detail : s.todo}</p>
-                {isNext && (s.to ? (
-                  <Button asChild size="sm" className="mt-2"><Link to={s.to}>Start</Link></Button>
-                ) : (
-                  <Button size="sm" className="mt-2" disabled>Start</Button>
-                ))}
-              </div>
-            </li>
-          )
-        })}
+        {next.map(({ s, status }, n) => (
+          <li key={s.id} className={cn('flex items-start gap-3 rounded-lg px-2 py-2', n === 0 && 'border border-brand/40 bg-brand/5')}>
+            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border bg-card text-[11px] font-semibold text-muted-foreground" aria-hidden>
+              {n + 1}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-foreground">{s.title}</p>
+              <p className="text-xs text-muted-foreground">{status === 'locked' ? 'Finish one platform first' : s.why}</p>
+              {n === 0 && status !== 'locked' && (
+                <Button asChild size="sm" className="mt-2"><Link to={s.to ?? '/getting-started'}>Start</Link></Button>
+              )}
+            </div>
+          </li>
+        ))}
       </ol>
+      <div className="border-t px-5 py-3">
+        <Link to="/getting-started" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+          See all steps <ArrowRight className="size-3.5" />
+        </Link>
+      </div>
     </Card>
   )
 }
@@ -210,7 +226,7 @@ export function Home() {
           <NeedsAttention newTenant={newTenant} />
           <RecentActivity newTenant={newTenant} />
         </div>
-        <SetupChecklist newTenant={newTenant} />
+        <SetupChecklist />
       </div>
     </div>
   )

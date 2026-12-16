@@ -87,7 +87,7 @@ const proposedNav: NavGroup[] = [
 const settingsGroup: NavGroup = {
   label: 'Settings',
   icon: Settings,
-  children: [{ label: 'Organization' }, { label: 'Admins and roles' }, { label: 'Integrations' }, { label: 'Agent deployment' }],
+  children: [{ label: 'Getting started', to: '/getting-started' }, { label: 'Organization' }, { label: 'Admins and roles' }, { label: 'Integrations' }, { label: 'Agent deployment' }],
 }
 
 /** Every built link, longest first, so `/devices/activity` wins over `/devices`. */
