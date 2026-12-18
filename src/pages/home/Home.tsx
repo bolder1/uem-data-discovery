@@ -8,7 +8,9 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { EmptyState, PageHeader, StatusDot, SummaryCard } from '@/components/common'
-import { useEmptyTenant } from '@/lib/designVariant'
+import { useEmptyTenant, useOnboardingVariant } from '@/lib/designVariant'
+import { useOnboarding } from '@/lib/useOnboarding'
+import { approvedDevices, hasFirstDevice, nextTask, pendingRequests, stage } from '@/lib/onboarding'
 import { cn } from '@/lib/utils'
 import { attentionItems, policyDelivery, posture, rankAttention, recentActivity, type Severity } from '@/data/home'
 import { progress, statusOf, stepsFor } from '@/lib/gettingStarted'
@@ -40,7 +42,7 @@ const quiet = {
     description: 'Items appear here once devices are enrolled and policies are on. Setup shows what to do first.',
   },
   // A working tenant with everything handled.
-  // TODO(human): write the all-clear message (title + one-line description).
+  // Wording still open for review (Surajit).
   allClear: {
     title: 'Nothing needs you right now',
     description: 'Open incidents, silent devices and unreviewed apps show up here.',
@@ -48,7 +50,15 @@ const quiet = {
 }
 
 function NeedsAttention({ newTenant }: { newTenant: boolean }) {
-  const items = newTenant ? [] : rankAttention(attentionItems)
+  // On a new tenant the only thing that can need the admin is a PC waiting for approval.
+  const waiting = pendingRequests(useOnboarding()).length
+  const requestItem: (typeof attentionItems)[number] = {
+    id: 'onboarding-requests', severity: 'medium', source: 'Enrollment', blocking: true, ageHours: 0, count: waiting,
+    title: `${waiting} PC${waiting === 1 ? ' is' : 's are'} waiting for approval`,
+    detail: 'Asked to enroll with your token key. It reaches Devices once you approve it.',
+    cta: 'Review requests', to: '/devices',
+  }
+  const items = newTenant ? (waiting ? [requestItem] : []) : rankAttention(attentionItems)
   const msg = newTenant ? quiet.newTenant : quiet.allClear
   return (
     <Card className="gap-0 py-0">
@@ -211,20 +221,48 @@ function RecentActivity({ newTenant }: { newTenant: boolean }) {
   )
 }
 
+/** The new tenant's one next step: resume the guided setup (option A) or the next task (both). */
+function OnboardingNext() {
+  const s = useOnboarding()
+  const [variant] = useOnboardingVariant()
+  const resumeA = variant === 'a' && s.welcome === 'answered' && !s.finished && !hasFirstDevice(s)
+  const task = resumeA
+    ? {
+        title: 'Finish setting up your first PC',
+        detail: { agent: 'Next: get the agent.', token: 'Next: connect the PC with your token key.', approve: 'A PC is waiting for your approval.', done: '' }[stage(s)],
+        cta: 'Resume setup', to: '/welcome/setup',
+      }
+    : nextTask(s)
+  if (!task) return null
+  return (
+    <Card className="flex-row flex-wrap items-center gap-4 border-brand/30 bg-brand/5 px-5 py-4">
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-medium text-brand">Next step</p>
+        <p className="text-sm font-medium text-foreground">{task.title}</p>
+        {task.detail && <p className="text-sm text-muted-foreground">{task.detail}</p>}
+      </div>
+      <Button asChild><Link to={task.to}>{task.cta}<ArrowRight className="size-4" /></Link></Button>
+    </Card>
+  )
+}
+
 export function Home() {
   const newTenant = useEmptyTenant()
   const p = posture
   // No devices means no percentage: show a dash, never "NaN%" or a misleading 0%.
+  const enrolled = approvedDevices(useOnboarding()).length
   const compliantPct = !newTenant && p.devicesTotal ? `${Math.round((p.devicesCompliant / p.devicesTotal) * 100)}%` : '—'
   return (
     <div className="space-y-6">
       <PageHeader title="Home" description="Posture across your devices, data and cloud apps, and what needs you now." />
 
+      {newTenant && <OnboardingNext />}
+
       {/* Each tile opens the list behind its number (research: Hexnode tiles open filtered reports). */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
           { to: '/devices', label: 'Devices compliant', value: compliantPct, icon: MonitorSmartphone,
-            hint: newTenant ? 'No devices enrolled yet' : `${p.devicesCompliant} of ${p.devicesTotal} · ${p.devicesNotCompliant} not compliant` },
+            hint: newTenant ? (enrolled ? `${enrolled} enrolled · first check still running` : 'No devices enrolled yet') : `${p.devicesCompliant} of ${p.devicesTotal} · ${p.devicesNotCompliant} not compliant` },
           { to: '/incidents', label: 'Open incidents', value: newTenant ? '—' : p.openIncidents, icon: ShieldAlert,
             hint: newTenant ? 'Needs a policy and an enrolled device' : `${p.criticalIncidents} critical · last 7 days` },
           { to: '/data-discovery/results', label: 'Files with sensitive data', value: newTenant ? '—' : p.sensitiveFiles, icon: FileWarning,

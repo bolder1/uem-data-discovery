@@ -25,7 +25,6 @@ import { deployCopy, reach } from '@/data/apps'
 import { useAppLibrary } from '@/store/AppLibraryContext'
 import { DraftSetup } from '@/components/apps/DraftSetup'
 import { AppDetailsView, AppIdentity, AppSummary, AppSummaryAlt, AppSummaryPlain } from '@/components/apps/AppDetailsView'
-import { DesignCompare } from '@/components/apps/DesignCompare'
 import { useHeaderDesign } from '@/lib/designVariant'
 
 const BASE = '/mdm/apple/app-library'
@@ -79,7 +78,6 @@ export function AppSetupPage() {
         <Button variant="ghost" size="sm" asChild className="-ml-2 text-muted-foreground hover:text-foreground">
           <Link to={BASE}><ArrowLeft className="size-4" />App Library</Link>
         </Button>
-        {!isDraft && <DesignCompare />}
       </div>
 
       {isDraft || header === 'classic' ? (

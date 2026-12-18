@@ -2,8 +2,8 @@
 // Finance laptops"). One flow for any rule, whatever old product it came from:
 // pick what it does → settings → who it reaches → review. Kinds with a mature
 // editor already (Windows, Apple, scans) open that editor instead.
-import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Check, ExternalLink, Search } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -161,6 +161,16 @@ export function CreatePolicy() {
     setAll(t.targets.length === 0); setInclude(t.targets); setExclude([])
     setStep(1) // straight to settings, to check what the template chose
   }
+
+  // Arriving with ?template= (from onboarding's starter policy) opens that template once.
+  const [params] = useSearchParams()
+  const opened = useRef(false)
+  useEffect(() => {
+    if (opened.current) return
+    opened.current = true
+    const t = policyTemplates.find((x) => x.id === params.get('template'))
+    if (t) fromTemplate(t)
+  })
 
   const pick = (k: PolicyKind) => {
     setKind(k)

@@ -32,7 +32,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useNavDesign, useTenantData } from '@/lib/designVariant'
+import { useNavDesign } from '@/lib/designVariant'
 import { ProposedNav } from './ProposedNav'
 import { progress, stepsFor } from '@/lib/gettingStarted'
 import { useGettingStarted } from '@/lib/useGettingStarted'
@@ -183,48 +183,6 @@ function NavRow({
   )
 }
 
-/** Prototype control: compare the proposed nav with today's. Remove once the revamp is agreed. */
-function PrototypeSwitch<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly { value: T; label: string }[]; onChange: (v: T) => void }) {
-  return (
-    <div>
-      <p className="pb-1.5 text-xs text-sidebar-muted">{label}</p>
-      <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-1 rounded-lg bg-secondary p-1">
-        {options.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={value === o.value}
-            onClick={() => onChange(o.value)}
-            className={cn(
-              'rounded-md px-2 py-1 text-xs font-medium transition-colors',
-              value === o.value ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/** Prototype controls: which nav to show and, with the proposed nav, sample or empty tenant data. */
-function NavDesignSwitch() {
-  const [design, setDesign] = useNavDesign()
-  const [data, setData] = useTenantData()
-  return (
-    <div className="shrink-0 space-y-2.5 border-t border-sidebar-border px-4 py-3">
-      <PrototypeSwitch label="Navigation" value={design} onChange={setDesign}
-        options={[{ value: 'proposed', label: 'Proposed' }, { value: 'current', label: 'Current' }]} />
-      {design === 'proposed' && (
-        <PrototypeSwitch label="Tenant data" value={data} onChange={setData}
-          options={[{ value: 'sample', label: 'Sample' }, { value: 'empty', label: 'New tenant' }]} />
-      )}
-    </div>
-  )
-}
-
 function Brand() {
   return (
     <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-sidebar-border px-5">
@@ -246,7 +204,6 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     <>
       <Brand />
       {design === 'proposed' ? <ProposedNav onNavigate={onNavigate} /> : <CurrentNav onNavigate={onNavigate} />}
-      <NavDesignSwitch />
     </>
   )
 }

@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Outlet, useMatches } from 'react-router-dom'
+import { Navigate, Outlet, useMatches } from 'react-router-dom'
+import { useEmptyTenant, useNavDesign } from '@/lib/designVariant'
+import { useOnboarding } from '@/lib/useOnboarding'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 import { Sidebar, SidebarNav } from './Sidebar'
@@ -10,6 +12,12 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false)
   // A route can ask for the whole window (`handle: { wide: true }` in App.tsx).
   const wide = useMatches().some((m) => (m.handle as { wide?: boolean } | undefined)?.wide)
+  // A brand-new tenant whose admin hasn't seen the welcome starts there, whatever page they open.
+  const [nav] = useNavDesign()
+  const emptyTenant = useEmptyTenant()
+  const onboarding = useOnboarding()
+  const firstRun = emptyTenant && nav === 'proposed' && onboarding.welcome === 'todo'
+  if (firstRun) return <Navigate to="/welcome" replace />
 
   return (
     <div className="flex h-svh overflow-hidden bg-background">

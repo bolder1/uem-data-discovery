@@ -36,5 +36,15 @@ export const useTenantData = () => useStored<TenantData>('uem-tenant-data', tena
 /** True when the prototype is showing a brand-new, empty tenant. */
 export const useEmptyTenant = () => useTenantData()[0] === 'empty'
 
+/** Prototype only: which first-time onboarding to show. A = guided until the first PC is approved; B = questions, then explore. */
+export const onboardingVariants = ['a', 'b'] as const
+export type OnboardingVariant = (typeof onboardingVariants)[number]
+export const useOnboardingVariant = () => useStored<OnboardingVariant>('uem-onboarding-variant', onboardingVariants, 'a')
+
+/** Prototype only: the picture beside the welcome questions. map = live fleet map; steps = one calm illustration per question. */
+export const welcomeVisuals = ['ink', 'enterprise', 'flat', 'tiles', 'map'] as const
+export type WelcomeVisual = (typeof welcomeVisuals)[number]
+export const useWelcomeVisual = () => useStored<WelcomeVisual>('uem-welcome-visual', welcomeVisuals, 'ink')
+
 /** Header design on the app page. Revamped is the default. */
 export const useHeaderDesign = () => useStored<HeaderDesign>('dd-design-header-v2', headerDesigns, 'revamped')

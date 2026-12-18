@@ -8,6 +8,7 @@ import { DataDiscoveryProvider } from '@/store/DataDiscoveryContext'
 import { ContentFilteringProvider } from '@/store/ContentFilteringContext'
 import { ApplicationManagementProvider } from '@/store/ApplicationManagementContext'
 import { AppShell } from '@/components/layout/AppShell'
+import { PrototypeLayer } from '@/components/prototype/PrototypePanel'
 import { Placeholder } from '@/pages/Placeholder'
 import { ApplicationManagement } from '@/pages/applicationManagement/ApplicationManagement'
 import { WindowsPoliciesList } from '@/pages/windowsPolicy/WindowsPoliciesList'
@@ -40,6 +41,9 @@ import { AllPolicies } from '@/pages/policies/AllPolicies'
 import { CreatePolicy } from '@/pages/policies/CreatePolicy'
 import { Automations } from '@/pages/policies/Automations'
 import { Enrollment } from '@/pages/devices/Enrollment'
+import { Welcome } from '@/pages/onboarding/Welcome'
+import { GuidedSetup } from '@/pages/onboarding/GuidedSetup'
+import { SignedOut } from '@/pages/onboarding/SignedOut'
 import { ReportLibrary } from '@/pages/reports/ReportLibrary'
 import { ReportView } from '@/pages/reports/ReportView'
 import { ScheduledReports } from '@/pages/reports/ScheduledReports'
@@ -61,7 +65,14 @@ import { CreateAutomation } from '@/pages/policies/CreateAutomation'
 import { CloudAppsOverview } from '@/pages/cloudApps/CloudAppsOverview'
 import { IncidentsInbox } from '@/pages/incidents/IncidentsInbox'
 
-const router = createBrowserRouter([
+const router = createBrowserRouter([{
+  // Prototype settings float above every screen (see PrototypePanel).
+  element: <PrototypeLayer />,
+  children: [
+  // First-time onboarding runs full screen, outside the app shell.
+  { path: 'welcome', element: <Welcome /> },
+  { path: 'welcome/setup', element: <GuidedSetup /> },
+  { path: 'signed-out', element: <SignedOut /> },
   {
     element: <AppShell />,
     children: [
@@ -139,7 +150,7 @@ const router = createBrowserRouter([
       { path: '*', element: <Navigate to="/data-discovery" replace /> },
     ],
   },
-])
+]}])
 
 export default function App() {
   return (

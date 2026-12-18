@@ -20,6 +20,8 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { PageHeader, StatusDot } from '@/components/common'
+import { NewTenantDevices } from '@/components/onboarding/NewTenantDevices'
+import { useEmptyTenant } from '@/lib/designVariant'
 import { Pager } from '@/components/apps/Pager'
 import { cn } from '@/lib/utils'
 import {
@@ -127,7 +129,12 @@ function CustomizeSheet({ tab, visible, onSave, onClose }: { tab: PlatformTab; v
 interface Filters { ownership: Ownership | 'all'; group: string; lost: boolean }
 const noFilters: Filters = { ownership: 'all', group: 'all', lost: false }
 
+/** A brand-new tenant shows the PCs going through onboarding instead of the sample inventory. */
 export function DevicesList() {
+  return useEmptyTenant() ? <NewTenantDevices /> : <InventoryDevicesList />
+}
+
+function InventoryDevicesList() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const tab: PlatformTab = params.get('os') === 'macos' ? 'macos' : 'ios'

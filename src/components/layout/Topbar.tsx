@@ -1,5 +1,6 @@
 import { Search, Bell, FileText, Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { AccountMenu } from './AccountMenu'
 import { useDataDiscovery } from '@/store/DataDiscoveryContext'
 
 export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
@@ -50,9 +51,7 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
         >
           <Bell className="size-4" />
         </button>
-        <div className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-          GB
-        </div>
+        <AccountMenu />
       </div>
     </header>
   )

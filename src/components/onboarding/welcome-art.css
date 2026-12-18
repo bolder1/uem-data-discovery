@@ -1,0 +1,50 @@
+/* Looping motion for the welcome illustrations. The SVGs come from Figma with
+   their layer names as ids, so each part moves on its own. Everything sits
+   behind prefers-reduced-motion: with reduced motion the drawings stay still. */
+
+.wa svg { width: 100%; height: auto; display: block; overflow: visible; }
+.wa g { transform-box: fill-box; transform-origin: center; }
+
+@keyframes wa-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes wa-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+@keyframes wa-sway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-2.5deg); } }
+@keyframes wa-rise { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-6px); } }
+@keyframes wa-flow { to { stroke-dashoffset: -24; } }
+@keyframes wa-drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* step 1 — shield breathes, badges float out of phase */
+  .wa-protect #security-shield { animation: wa-breathe 4s ease-in-out infinite; }
+  .wa-protect #padlock-badge { animation: wa-bob 3.2s ease-in-out infinite; }
+  .wa-protect #check-badge { animation: wa-bob 3.6s ease-in-out -1.2s infinite; }
+  .wa-protect #alert-badge { animation: wa-bob 3.4s ease-in-out -2.1s infinite; }
+
+  /* step 2 — devices float, the dotted links flow toward the monitor */
+  .wa-devices #laptop-card { animation: wa-bob 3.4s ease-in-out infinite; }
+  .wa-devices #smartphone-card { animation: wa-bob 3.8s ease-in-out -0.9s infinite; }
+  .wa-devices #tablet-card { animation: wa-bob 3.2s ease-in-out -1.8s infinite; }
+  .wa-devices #desktop-tower-card { animation: wa-bob 3.6s ease-in-out -2.6s infinite; }
+  .wa-devices #device-connections * { stroke-dasharray: 4 6; animation: wa-flow 1.2s linear infinite; }
+
+  /* step 3 — laptops come online one by one, front row first */
+  .wa-fleet [id$="-laptop-left"], .wa-fleet [id$="-laptop-center"], .wa-fleet [id$="-laptop-right"] { animation: wa-rise 3.6s ease-in-out infinite; }
+  .wa-fleet #front-laptop-left { animation-delay: 0s; }
+  .wa-fleet #front-laptop-center { animation-delay: 0.3s; }
+  .wa-fleet #front-laptop-right { animation-delay: 0.6s; }
+  .wa-fleet #middle-laptop-left { animation-delay: 0.9s; }
+  .wa-fleet #middle-laptop-center { animation-delay: 1.2s; }
+  .wa-fleet #middle-laptop-right { animation-delay: 1.5s; }
+  .wa-fleet #rear-laptop-left { animation-delay: 1.8s; }
+  .wa-fleet #rear-laptop-center { animation-delay: 2.1s; }
+  .wa-fleet #rear-laptop-right { animation-delay: 2.4s; }
+
+  /* step 4 — policy cards orbit gently, the clipboard tilts */
+  .wa-priorities #usb-card { animation: wa-bob 3.2s ease-in-out infinite; }
+  .wa-priorities #cloud-upload-card { animation: wa-bob 3.6s ease-in-out -1s infinite; }
+  .wa-priorities #envelope-card { animation: wa-bob 3.4s ease-in-out -2s infinite; }
+  .wa-priorities #padlock-card { animation: wa-bob 3.8s ease-in-out -2.8s infinite; }
+  .wa-priorities #policy-clipboard { animation: wa-sway 5s ease-in-out infinite; transform-origin: bottom center; }
+
+  /* earlier sets have no named motion parts: the whole drawing drifts */
+  .wa-still { animation: wa-drift 5s ease-in-out infinite; }
+}

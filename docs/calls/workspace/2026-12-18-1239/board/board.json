@@ -1,0 +1,12 @@
+[
+ {
+  "id": "data-discovery-onboarding-flow",
+  "kind": "screen",
+  "title": "Data Discovery onboarding flow",
+  "body": "title Connect a data source\ntext 1. Pick AWS S3, Azure, or Google Drive\nbutton Connect\ndivider\ntitle Configure credentials\ntext 2. Enter access key and secret\nbutton Test connection\ndivider\ntitle Choose scope\ntext 3. Pick which buckets to scan\nbutton Next\ndivider\ntitle Create a policy\ntext 4. Define what to find—patterns, file types, risk levels\nbutton Save policy\ndivider\ntitle Run scan\ntext 5. Start the job\nbutton Scan now\ndivider\ntitle View results\ntext 6. See what was found, by risk\nbutton Export or remediate",
+  "by": "product-manager",
+  "at": "2026-12-18 12:41",
+  "version": 1,
+  "path": "docs/calls/workspace/2026-12-18-1239/board/data-discovery-onboarding-flow.md"
+ }
+]
