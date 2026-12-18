@@ -5,6 +5,14 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>miniOrange Endpoint Defence — Data Discovery</title>
+    <!-- Look switch, before first paint so a refresh never flashes the Current look.
+         Mirrors effectiveLook() in src/lib/look.ts and the keys in src/lib/designVariant.ts. -->
+    <script id="look-boot">
+      try {
+        if (localStorage.getItem('uem-look') === 'idp' && (localStorage.getItem('uem-nav-design') || 'proposed') === 'proposed')
+          document.documentElement.setAttribute('data-look', 'idp')
+      } catch (e) { /* storage blocked: stay on the Current look */ }
+    </script>
   </head>
   <body>
     <div id="root"></div>
