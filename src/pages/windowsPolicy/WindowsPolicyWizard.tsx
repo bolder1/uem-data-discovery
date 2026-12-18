@@ -338,10 +338,10 @@ function ConfigureStep({
                   </span>
                   <span className={cn('min-w-0 flex-1 truncate text-sm', sel && 'font-medium text-brand')}>{c.label}</span>
                   {bad ? (
-                    <span className="shrink-0 rounded-full bg-destructive/10 px-1.5 text-[11px] font-medium text-destructive">Fix</span>
+                    <span className="shrink-0 rounded-full bg-destructive/10 px-1.5 text-2xs font-medium text-destructive">Fix</span>
                   ) : (
                     n > 0 && (
-                      <span className="shrink-0 rounded-full bg-brand/10 px-1.5 text-[11px] font-medium text-brand tabular-nums">{n}</span>
+                      <span className="shrink-0 rounded-full bg-brand/10 px-1.5 text-2xs font-medium text-brand tabular-nums">{n}</span>
                     )
                   )}
                 </button>

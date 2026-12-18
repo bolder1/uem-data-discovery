@@ -636,7 +636,7 @@ function AttributesTab({ app, attrs, onChange }: { app: LibraryApp; attrs: Attrs
 }
 
 const EditedTag = ({ children = 'Edited' }: { children?: string }) => (
-  <span className="rounded bg-warning-100 px-1.5 text-[10px] font-semibold uppercase tracking-wide text-warning-800">{children}</span>
+  <span className="rounded bg-warning-100 px-1.5 text-3xs font-semibold uppercase tracking-wide text-warning-800">{children}</span>
 )
 
 const DOMAIN = /^(applinks|webcredentials|activitycontinuation|appclips):[a-z0-9-]+(\.[a-z0-9-]+)+(\?mode=developer)?$/i

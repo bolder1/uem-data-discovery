@@ -93,7 +93,7 @@ export function PolicySelect({
                   />
                   <span className="font-medium text-foreground">{p.name}</span>
                   {p.id === topId && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-success-200 bg-success-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-success-700">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-success-200 bg-success-50 px-1.5 py-0.5 text-3xs font-semibold uppercase tracking-wide text-success-700">
                       <span className="size-1.5 rounded-full bg-success-500" />
                       Active
                     </span>

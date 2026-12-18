@@ -634,7 +634,7 @@ export function PolicyDrawer({
                     renderMeta={(o) => {
                       const abbr = classificationById(o.id)?.abbr
                       return abbr ? (
-                        <span className="shrink-0 rounded bg-secondary px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                        <span className="shrink-0 rounded bg-secondary px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">
                           {abbr}
                         </span>
                       ) : null

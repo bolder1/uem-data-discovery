@@ -53,7 +53,7 @@ function TimerSelect({ value, onChange, label, className, size = 'default', disa
 }
 
 /** Small "iPadOS 17+" marker. */
-const Os = ({ v }: { v: string }) => <span className="rounded border px-1 text-[10px] leading-4 text-muted-foreground">{v}</span>
+const Os = ({ v }: { v: string }) => <span className="rounded border px-1 text-3xs leading-4 text-muted-foreground">{v}</span>
 
 /** The on/off header every version shares, kept to one line. */
 function MasterRow({ s, set, children }: { s: SharedIpadSettings; set: Props['onChange']; children?: React.ReactNode }) {
@@ -146,7 +146,7 @@ function PeopleAndStorage({ s, set }: { s: SharedIpadSettings; set: Props['onCha
 function List({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-1.5">
-      <h4 className="px-4 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{title}</h4>
+      <h4 className="px-4 text-2xs font-semibold tracking-wider text-muted-foreground uppercase">{title}</h4>
       <div className="divide-y overflow-hidden rounded-xl border bg-card">{children}</div>
     </section>
   )

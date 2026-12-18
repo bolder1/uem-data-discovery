@@ -71,7 +71,7 @@ export function HistorySheet({ open, onOpenChange, mode, events, deviceId, offli
       <li className={cn('rounded-lg transition-colors', canExpand && 'hover:bg-muted/60', isExp && 'bg-muted/60')}>
         <button type="button" disabled={!canExpand} aria-expanded={canExpand ? isExp : undefined} onClick={() => setExpanded(isExp ? null : e.id)}
           className="grid w-full grid-cols-[2rem_1fr_auto] items-center gap-3 px-2.5 py-2.5 text-left disabled:cursor-default">
-          <span className={cn('flex size-8 items-center justify-center rounded-full border text-[11px] font-semibold',
+          <span className={cn('flex size-8 items-center justify-center rounded-full border text-2xs font-semibold',
             e.by === 'You' ? 'border-brand/30 bg-brand/10 text-brand' : 'bg-card text-muted-foreground')}>
             {e.kind === 'command' ? initials(e.by) : <Icon className="size-3.5" />}
           </span>
@@ -79,7 +79,7 @@ export function HistorySheet({ open, onOpenChange, mode, events, deviceId, offli
             <span className="block truncate text-sm font-medium">{e.title}</span>
             <span className="block truncate text-xs text-muted-foreground" title={formatDateTime(e.at)}>{e.by} · {relTime(e.at)}{e.detail && ` · ${e.detail}`}</span>
           </span>
-          {st && <span className={cn('rounded-full border px-2 py-0.5 text-[11px] font-medium', st.cls)}>{st.text}</span>}
+          {st && <span className={cn('rounded-full border px-2 py-0.5 text-2xs font-medium', st.cls)}>{st.text}</span>}
         </button>
         {isExp && (
           <div className="space-y-2 pb-3 pl-[3.6rem] pr-3">
@@ -135,18 +135,18 @@ export function HistorySheet({ open, onOpenChange, mode, events, deviceId, offli
                 {waiting.map((e) => (
                   <li key={e.id} className="flex items-center gap-2 rounded-lg bg-card px-3 py-2 text-sm">
                     <span className="min-w-0 flex-1 truncate">{e.title}</span>
-                    <span className={cn('rounded border px-1.5 py-0.5 text-[11px] font-medium', stateLabel(e).cls)}>{stateLabel(e).text}</span>
+                    <span className={cn('rounded border px-1.5 py-0.5 text-2xs font-medium', stateLabel(e).cls)}>{stateLabel(e).text}</span>
                     <button type="button" className="text-xs text-muted-foreground hover:text-foreground" onClick={() => onCancel(e)}>Cancel</button>
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 px-1 text-[11px] text-muted-foreground">{offline ? 'Device is offline — these run when it checks in.' : `Over ${STUCK_DAYS} days usually means stuck. A blank push wakes the device to collect them.`}</p>
+              <p className="mt-2 px-1 text-2xs text-muted-foreground">{offline ? 'Device is offline — these run when it checks in.' : `Over ${STUCK_DAYS} days usually means stuck. A blank push wakes the device to collect them.`}</p>
             </section>
           )}
 
           {days.map((dy) => (
             <section key={dy} className="mb-4">
-              <h3 className="mb-1 px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{dy}</h3>
+              <h3 className="mb-1 px-1 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">{dy}</h3>
               <ol className="space-y-0.5">
                 {rows.filter((e) => day(e.at) === dy).map((e) => <Entry key={e.id} e={e} />)}
               </ol>

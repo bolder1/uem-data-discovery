@@ -139,7 +139,7 @@ function SetupChecklist() {
       <ol className="space-y-1 px-3 py-3">
         {next.map(({ s, status }, n) => (
           <li key={s.id} className={cn('flex items-start gap-3 rounded-lg px-2 py-2', n === 0 && 'border border-brand/40 bg-brand/5')}>
-            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border bg-card text-[11px] font-semibold text-muted-foreground" aria-hidden>
+            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border bg-card text-2xs font-semibold text-muted-foreground" aria-hidden>
               {n + 1}
             </span>
             <div className="min-w-0 flex-1">

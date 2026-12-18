@@ -204,7 +204,7 @@ function Tiles({ a, step }: { a: Answers; step: number }) {
               return (
                 <Lit key={p.id} on={a.priorities.includes(p.id)} className="aspect-square p-2 text-center">
                   <Icon className="size-6 text-brand" />
-                  <span className="text-[11px] leading-tight text-muted-foreground">{p.label}</span>
+                  <span className="text-2xs leading-tight text-muted-foreground">{p.label}</span>
                 </Lit>
               )
             })}

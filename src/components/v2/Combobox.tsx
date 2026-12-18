@@ -141,7 +141,7 @@ export function Combobox<T extends ComboOption>({
             </div>
             {filters.map((f) => (
               <div key={f.key} className="mt-2 flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                <span className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                   {f.label}
                 </span>
                 {f.chips.map((c) => {

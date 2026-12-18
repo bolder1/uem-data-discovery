@@ -457,7 +457,7 @@ function CatalogView({
               style={delay}
               className={cn(CARD_SURFACE, 'border-dashed bg-muted/40 shadow-none')}
             >
-              <span className="absolute right-2 top-2 rounded-full bg-warning-100 px-2 py-0.5 text-[11px] font-medium text-warning-700">
+              <span className="absolute right-2 top-2 rounded-full bg-warning-100 px-2 py-0.5 text-2xs font-medium text-warning-700">
                 Soon
               </span>
               {body}

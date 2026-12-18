@@ -20,7 +20,7 @@ export function Label2({ label, required, since, hint, dim }: { label: string; r
     <div className={cn('flex flex-wrap items-center gap-1.5 text-sm', dim && 'text-muted-foreground')}>
       <span className="font-medium">{label}</span>
       {required && <span className="text-destructive">*</span>}
-      {since && <span className="rounded border px-1.5 text-[11px] font-normal text-muted-foreground">{since}</span>}
+      {since && <span className="rounded border px-1.5 text-2xs font-normal text-muted-foreground">{since}</span>}
       {hint && (
         <Tooltip>
           <TooltipTrigger asChild>

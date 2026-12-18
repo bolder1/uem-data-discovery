@@ -135,7 +135,7 @@ export function NotListedArt({ app }: { app: LibraryApp }) {
         <div className="p-3">
           <div className="mb-3 flex items-center gap-1.5">
             <Store className="size-3.5 text-primary" />
-            <span className="text-[10px] font-semibold text-foreground/80">Self Service</span>
+            <span className="text-3xs font-semibold text-foreground/80">Self Service</span>
             <span className="ml-auto flex h-4 w-16 items-center gap-1 rounded-full bg-primary/10 px-1.5 text-primary/60"><Search className="size-2.5" /><span className="h-1 flex-1 rounded-full bg-primary/20" /></span>
           </div>
           <div className="grid grid-cols-4 gap-2">

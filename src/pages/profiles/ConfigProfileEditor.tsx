@@ -167,7 +167,7 @@ function FieldRow({ field, stacked }: { field: PayloadField; stacked?: boolean }
   const label = (
     <div className="flex flex-wrap items-center gap-2">
       <Label className="text-sm">{field.label}{field.required && <span className="text-destructive">*</span>}</Label>
-      {field.since && <span className="rounded border px-1.5 text-[11px] text-muted-foreground">{field.since}</span>}
+      {field.since && <span className="rounded border px-1.5 text-2xs text-muted-foreground">{field.since}</span>}
     </div>
   )
   const control = (() => {

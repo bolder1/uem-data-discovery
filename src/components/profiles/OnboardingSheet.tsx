@@ -154,7 +154,7 @@ function Check2({ label, checked, onChange, badge }: { label: string; checked: b
     <label className="flex cursor-pointer items-center gap-2.5 text-sm">
       <Checkbox checked={checked} onCheckedChange={(v) => onChange(v === true)} />
       <span>{label}</span>
-      {badge && <span className="rounded border px-1.5 text-[11px] text-muted-foreground">{badge}</span>}
+      {badge && <span className="rounded border px-1.5 text-2xs text-muted-foreground">{badge}</span>}
     </label>
   )
 }

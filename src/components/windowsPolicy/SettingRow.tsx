@@ -62,10 +62,10 @@ export function SettingRow({
             {setting.required && <span className="ml-0.5 text-destructive">*</span>}
           </label>
           {setting.minOs === 11 && (
-            <span className="rounded border px-1.5 py-px text-[11px] text-muted-foreground">Windows 11</span>
+            <span className="rounded border px-1.5 py-px text-2xs text-muted-foreground">Windows 11</span>
           )}
           {configured && (
-            <span className="rounded-full bg-secondary px-2 py-px text-[11px] font-medium text-secondary-foreground">
+            <span className="rounded-full bg-secondary px-2 py-px text-2xs font-medium text-secondary-foreground">
               Configured
             </span>
           )}
@@ -474,7 +474,7 @@ function RemoveApp({ app, onRemove, className }: { app: WindowsApp; onRemove: (i
 
 function SourceTag({ source, className }: { source: WindowsApp['source']; className?: string }) {
   return (
-    <span className={cn('inline-block shrink-0 rounded border px-1.5 py-px text-[11px] font-medium text-muted-foreground', className)}>
+    <span className={cn('inline-block shrink-0 rounded border px-1.5 py-px text-2xs font-medium text-muted-foreground', className)}>
       {source === 'Store' ? 'Microsoft Store' : 'MSI package'}
     </span>
   )

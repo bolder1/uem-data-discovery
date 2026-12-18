@@ -266,7 +266,7 @@ export function SelfServicePreview({ draft, categories }: { draft: LibraryApp; c
   return (
     <div className="w-full max-w-[240px]">
       <div className="rounded-2xl border bg-card p-4 shadow-xs">
-        {ss.featured && <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-primary">Featured</p>}
+        {ss.featured && <p className="mb-2 text-3xs font-semibold uppercase tracking-wider text-primary">Featured</p>}
         <div className="flex items-center gap-3">
           <AppIcon app={{ icon: ss.icon ?? draft.icon }} className="size-12 rounded-xl text-2xl" />
           <div className="min-w-0 flex-1">

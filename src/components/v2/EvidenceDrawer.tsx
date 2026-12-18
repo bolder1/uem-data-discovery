@@ -104,7 +104,7 @@ export function EvidenceDrawer({
                     </div>
                   ))}
                 </div>
-                <p className="mt-2 text-[11px] text-muted-foreground">
+                <p className="mt-2 text-2xs text-muted-foreground">
                   Matched values are redacted. Full evidence is available in the
                   audit log to authorised reviewers.
                 </p>

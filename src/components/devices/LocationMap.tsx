@@ -74,7 +74,7 @@ export function LocationMap({ look, last, path, fence, focus, warn, labels = tru
       ordered.forEach((p, i) => {
         if (p.id === last.id) return
         L.marker([p.lat, p.lng], {
-          icon: L.divIcon({ className: '', iconSize: [20, 20], html: `<span class="flex size-5 items-center justify-center rounded-full border-2 border-white bg-gray-700 text-[10px] font-semibold text-white shadow">${i + 1}</span>` }),
+          icon: L.divIcon({ className: '', iconSize: [20, 20], html: `<span class="flex size-5 items-center justify-center rounded-full border-2 border-white bg-gray-700 text-3xs font-semibold text-white shadow">${i + 1}</span>` }),
         }).bindTooltip(`${p.place} · ${time(p.at)}`, { direction: 'top', offset: [0, -8] }).addTo(g)
       })
     } else {

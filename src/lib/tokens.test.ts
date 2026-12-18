@@ -33,6 +33,13 @@ describe('index.css look tokens', () => {
     expect(block('@theme inline')).toMatch(/--font-sans:\s*var\(--look-font\)/)
   })
 
+  it('gives the rail its own hover and strong-text tokens in both looks', () => {
+    for (const v of ['--sidebar-hover', '--sidebar-strong']) {
+      expect(declared(block(':root')).has(v)).toBe(true)
+      expect(declared(block("[data-look='idp']")).has(v)).toBe(true)
+    }
+  })
+
   it('gives the IDP look its 4/6/8/12 radii through --radius: 8px', () => {
     expect(block("[data-look='idp']")).toMatch(/--radius:\s*8px/)
   })

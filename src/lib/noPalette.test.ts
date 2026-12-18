@@ -34,4 +34,8 @@ describe('no raw palette classes', () => {
   it('uses severity-high instead of orange-500', () => {
     expect(offenders(/\b[a-z]+-orange-500\b/g)).toEqual([])
   })
+
+  it('uses text-2xs / text-3xs instead of fixed 11px / 10px text', () => {
+    expect(offenders(/\btext-\[1[01]px\]/g)).toEqual([])
+  })
 })

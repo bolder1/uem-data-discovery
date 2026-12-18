@@ -80,7 +80,7 @@ export function AppDetailsDrawer({
 
         {/* version history */}
         <div className="flex-1 overflow-y-auto">
-          <p className="px-6 pt-5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="px-6 pt-5 pb-1 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
             Version history · {app.versions.length}
           </p>
           {app.versions.map((v) => {
@@ -98,7 +98,7 @@ export function AppDetailsDrawer({
                     App Version {v.version}
                   </span>
                   {isHead && (
-                    <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">
+                    <span className="rounded-full bg-brand/10 px-2 py-0.5 text-2xs font-medium text-brand">
                       Current
                     </span>
                   )}

@@ -514,9 +514,9 @@ export function AppLibrary() {
                               <Link to={`/mdm/apple/app-library/${a.id}`} onClick={(e) => e.stopPropagation()}
                                 className="flex items-center gap-1.5 font-medium hover:underline focus-visible:underline focus-visible:outline-none">
                                 <Truncated text={a.name} />
-                                {n > 1 && <span className="shrink-0 rounded bg-muted px-1 text-[10px] font-semibold text-muted-foreground">#{n}</span>}
+                                {n > 1 && <span className="shrink-0 rounded bg-muted px-1 text-3xs font-semibold text-muted-foreground">#{n}</span>}
                               </Link>
-                              <Truncated text={a.bundleId} className="font-mono text-[11px] text-muted-foreground" />
+                              <Truncated text={a.bundleId} className="font-mono text-2xs text-muted-foreground" />
                             </div>
                           </div>
                         </TableCell>

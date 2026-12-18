@@ -67,7 +67,7 @@ const columns: Column[] = [
   { id: 'status', label: 'Status', platforms: ['ios', 'macos'], cell: ({ d, health }) => (
     <div className="flex flex-col items-start gap-1">
       <span className="inline-flex items-center gap-1.5 text-xs font-medium"><StatusDot className={HEALTH_META[health].dot} />{health}</span>
-      {d.lostMode && <span className="inline-flex items-center gap-1 rounded border border-danger-200 bg-danger-50 px-1.5 py-0.5 text-[11px] font-medium text-danger-700"><MapPin className="size-3" />Lost Mode</span>}
+      {d.lostMode && <span className="inline-flex items-center gap-1 rounded border border-danger-200 bg-danger-50 px-1.5 py-0.5 text-2xs font-medium text-danger-700"><MapPin className="size-3" />Lost Mode</span>}
     </div>
   ) },
   { id: 'checkin', label: 'Last check-in', platforms: ['ios', 'macos'], cell: ({ d }) => <span className={cn('tabular-nums', isOffline(d) ? 'text-danger-600' : 'text-muted-foreground')}>{checkInLabel(d)}</span> },

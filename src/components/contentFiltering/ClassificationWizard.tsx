@@ -500,7 +500,7 @@ function RuleRow({
           <Check className="size-3" strokeWidth={3} />
         </span>
         <span className="min-w-0 flex-1 truncate text-sm text-foreground">{rule.name}</span>
-        <Badge variant={badge === 'Default' ? 'outline' : 'secondary'} className="shrink-0 text-[10px]">
+        <Badge variant={badge === 'Default' ? 'outline' : 'secondary'} className="shrink-0 text-3xs">
           {badge}
         </Badge>
       </button>

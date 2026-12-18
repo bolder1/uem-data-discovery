@@ -53,7 +53,7 @@ function KindPicker({ value, onPick }: { value?: PolicyKind; onPick: (k: PolicyK
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-medium text-foreground">{k.label}</p>
                     {k.editorTo && <ExternalLink className="size-4 shrink-0 text-muted-foreground" aria-label="Opens its own editor" />}
-                    {k.soon && <span className="rounded border px-1 text-[10px] font-medium uppercase text-muted-foreground">Soon</span>}
+                    {k.soon && <span className="rounded border px-1 text-3xs font-medium uppercase text-muted-foreground">Soon</span>}
                     {selected && <Check className="size-4 shrink-0 text-brand" />}
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">{k.summary}</p>

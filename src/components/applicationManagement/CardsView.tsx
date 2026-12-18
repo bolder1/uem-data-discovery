@@ -66,7 +66,7 @@ export function CardsView(props: AppMgmtViewProps) {
                   <div className="flex items-center gap-1">
                     <span
                       className={cn(
-                        'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium',
+                        'inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-medium',
                         devices > 0
                           ? 'bg-success-500/10 text-success-600 dark:text-success-400'
                           : policies > 0
@@ -149,7 +149,7 @@ function Tag({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium',
+        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-medium',
         amber
           ? 'border border-warning-500/30 bg-warning-500/10 text-warning-600 dark:text-warning-400'
           : 'bg-secondary text-muted-foreground',
