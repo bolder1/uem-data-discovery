@@ -24,7 +24,7 @@ const ownerList = (cur: string) => (cur && !users.some((u) => u.email === cur) ?
 function OwnerSelect({ value, onChange, className }: { value: string; onChange: (v: string) => void; className?: string }) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className={cn('w-full', !value && 'border-amber-400', className)} aria-label="Device owner"><SelectValue placeholder="Choose owner" /></SelectTrigger>
+      <SelectTrigger className={cn('w-full', !value && 'border-warning-400', className)} aria-label="Device owner"><SelectValue placeholder="Choose owner" /></SelectTrigger>
       <SelectContent className="max-h-72">{ownerList(value).map((e) => <SelectItem key={e} value={e}>{e}</SelectItem>)}</SelectContent>
     </Select>
   )

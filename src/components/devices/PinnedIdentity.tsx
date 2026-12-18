@@ -24,8 +24,8 @@ export function PinnedIdentity({ d, shown }: { d: InventoryDevice; shown: boolea
       <Icon className="size-4 shrink-0 text-muted-foreground" />
       <span className="truncate font-semibold">{d.name}</span>
       <span className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium',
-        fresh === 'bad' ? 'border-red-200 bg-red-50 text-red-700' : fresh === 'stale' ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700')}>
-        <StatusDot className={fresh === 'bad' ? 'bg-red-500' : fresh === 'stale' ? 'bg-amber-500' : 'bg-emerald-500'} />
+        fresh === 'bad' ? 'border-danger-200 bg-danger-50 text-danger-700' : fresh === 'stale' ? 'border-warning-200 bg-warning-50 text-warning-700' : 'border-success-200 bg-success-50 text-success-700')}>
+        <StatusDot className={fresh === 'bad' ? 'bg-danger-500' : fresh === 'stale' ? 'bg-warning-500' : 'bg-success-500'} />
         {fresh === 'bad' ? 'Inactive' : 'Active'}
       </span>
       {pinnedFacts(d).map((fact) => (

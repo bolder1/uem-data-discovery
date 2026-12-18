@@ -341,7 +341,7 @@ function ConfigCard({
             {isAzure ? 'containers' : 'buckets'}
           </span>
           {test === 'ok' && (
-            <span className="hidden items-center gap-1 text-xs font-medium text-emerald-700 sm:inline-flex">
+            <span className="hidden items-center gap-1 text-xs font-medium text-success-700 sm:inline-flex">
               <CheckCircle2 className="size-3.5" />
               Healthy
             </span>

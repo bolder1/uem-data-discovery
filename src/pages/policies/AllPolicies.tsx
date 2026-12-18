@@ -15,7 +15,7 @@ import { formatDateTime } from '@/lib/format'
 import { useEmptyTenant } from '@/lib/designVariant'
 import { platforms, policyTypes, statusOf, useAllPolicies, type UnifiedStatus } from '@/lib/allPolicies'
 
-const STATUS_DOT: Record<UnifiedStatus, string> = { On: 'bg-emerald-500', Off: 'bg-slate-400', 'Not assigned': 'bg-amber-500' }
+const STATUS_DOT: Record<UnifiedStatus, string> = { On: 'bg-success-500', Off: 'bg-gray-400', 'Not assigned': 'bg-warning-500' }
 const SHOWN_TARGETS = 2
 const ANY = 'any'
 

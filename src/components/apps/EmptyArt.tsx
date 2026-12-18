@@ -203,7 +203,7 @@ export function NoDomainsArt({ app }: { app: LibraryApp }) {
       <div className={cn('absolute left-0 top-1/2 flex w-36 -translate-y-1/2 items-center gap-2.5 rounded-xl px-2.5 py-2.5', glass)}>
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm shadow-primary/40"><Globe className="size-5" strokeWidth={1.75} /></span>
         <span className="min-w-0">
-          <span className="flex items-center gap-1 text-sm font-semibold text-foreground"><Lock className="size-3 text-emerald-600" />acme.com</span>
+          <span className="flex items-center gap-1 text-sm font-semibold text-foreground"><Lock className="size-3 text-success-600" />acme.com</span>
           <span className="mt-0.5 block truncate font-mono text-[9px] text-muted-foreground">/.well-known</span>
         </span>
       </div>

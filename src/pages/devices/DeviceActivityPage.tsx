@@ -46,7 +46,7 @@ export function DeviceActivityPage() {
   const reset = () => setPage(1)
 
   const tiles: { id: StateFilter; label: string; n: number; tone?: string }[] = [
-    { id: 'attention', label: 'Need follow-up', n: stat((e) => e.state === 'Failed' || isStuck(e)), tone: 'text-red-600' },
+    { id: 'attention', label: 'Need follow-up', n: stat((e) => e.state === 'Failed' || isStuck(e)), tone: 'text-danger-600' },
     { id: 'open', label: 'In flight', n: stat(isOpen) },
     { id: 'done', label: 'Done', n: stat((e) => e.state === 'Done') },
     { id: 'all', label: 'All commands', n: scoped.length },
@@ -118,7 +118,7 @@ export function DeviceActivityPage() {
                   <TableRow key={`${key}-x`} className="bg-muted/30 hover:bg-muted/30">
                     <TableCell colSpan={5} className="space-y-2 py-3">
                       <DeliverySteps e={e} />
-                      {e.explain && <p className="text-xs text-red-800"><span className="font-mono">{e.error}</span> — {e.explain}</p>}
+                      {e.explain && <p className="text-xs text-danger-800"><span className="font-mono">{e.error}</span> — {e.explain}</p>}
                     </TableCell>
                   </TableRow>
                 ),

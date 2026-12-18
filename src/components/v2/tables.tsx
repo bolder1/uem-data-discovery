@@ -79,7 +79,7 @@ function IconChip({ id, kind }: { id: string; kind: 'file' | 'class' }) {
 function StatusPill({ status }: { status: FindingStatus }) {
   if (status === 'acknowledged') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
+      <span className="inline-flex items-center gap-1 rounded-full bg-success-50 px-2 py-0.5 text-xs font-medium text-success-700">
         <Check className="size-3" />
         Acknowledged
       </span>

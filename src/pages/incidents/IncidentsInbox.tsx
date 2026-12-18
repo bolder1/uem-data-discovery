@@ -20,11 +20,11 @@ import {
   type Incident, type IncidentStatus, type Severity,
 } from '@/data/incidents'
 
-const SEVERITY_DOT: Record<Severity, string> = { Critical: 'bg-red-500', High: 'bg-orange-500', Medium: 'bg-amber-500', Low: 'bg-slate-400' }
+const SEVERITY_DOT: Record<Severity, string> = { Critical: 'bg-danger-500', High: 'bg-severity-high', Medium: 'bg-warning-500', Low: 'bg-gray-400' }
 const STATUS_PILL: Record<IncidentStatus, string> = {
-  New: 'bg-blue-50 text-blue-700 border-blue-200',
-  Investigating: 'bg-amber-50 text-amber-700 border-amber-200',
-  Resolved: 'bg-slate-50 text-slate-600 border-slate-200',
+  New: 'bg-brand-50 text-brand-700 border-brand-200',
+  Investigating: 'bg-warning-50 text-warning-700 border-warning-200',
+  Resolved: 'bg-gray-50 text-gray-600 border-gray-200',
 }
 const SEV_ORDER: Severity[] = ['Critical', 'High', 'Medium', 'Low']
 const ANY = 'any'

@@ -18,7 +18,7 @@ import {
   type RunStatus, type ScheduledReport,
 } from '@/data/reports'
 
-const STATUS_DOT: Record<RunStatus, string> = { Delivered: 'bg-emerald-500', Failed: 'bg-red-500', 'Not run yet': 'bg-slate-400' }
+const STATUS_DOT: Record<RunStatus, string> = { Delivered: 'bg-success-500', Failed: 'bg-danger-500', 'Not run yet': 'bg-gray-400' }
 const ME = 'gautam'
 
 function Recipients({ list }: { list: string[] }) {
@@ -110,7 +110,7 @@ export function ScheduledReports() {
                   <TableCell><Recipients list={s.recipients} /></TableCell>
                   <TableCell className="tabular-nums">
                     {s.paused
-                      ? <span className="inline-flex items-center gap-1.5 text-xs font-medium"><StatusDot className="bg-slate-400" />Paused</span>
+                      ? <span className="inline-flex items-center gap-1.5 text-xs font-medium"><StatusDot className="bg-gray-400" />Paused</span>
                       : <span className="text-muted-foreground">{formatDateTime(s.nextRun)}</span>}
                   </TableCell>
                   <TableCell>

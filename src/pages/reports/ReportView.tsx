@@ -26,8 +26,8 @@ import { benchmarkControls, reportById, type ReportDef } from '@/data/reports'
 const brandIcon = 'bg-brand/10 text-brand'
 const MAX_ROWS = 25
 
-const RISK_DOT: Record<AppRisk, string> = { Critical: 'bg-red-600', High: 'bg-orange-500', Medium: 'bg-amber-400', Low: 'bg-emerald-500' }
-const SEVERITY_DOT: Record<Severity, string> = { Critical: 'bg-red-500', High: 'bg-orange-500', Medium: 'bg-amber-500', Low: 'bg-slate-400' }
+const RISK_DOT: Record<AppRisk, string> = { Critical: 'bg-danger-600', High: 'bg-severity-high', Medium: 'bg-warning-400', Low: 'bg-success-500' }
+const SEVERITY_DOT: Record<Severity, string> = { Critical: 'bg-danger-500', High: 'bg-severity-high', Medium: 'bg-warning-500', Low: 'bg-gray-400' }
 const SEV_ORDER: Severity[] = ['Critical', 'High', 'Medium', 'Low']
 const RISK_ORDER: AppRisk[] = ['Critical', 'High', 'Medium', 'Low']
 
@@ -112,7 +112,7 @@ function build(id: string): ReportData | undefined {
     }
     case 'encryption': {
       const off = inventory.filter((d) => !d.encrypted)
-      const bars = ['macOS', 'iOS', 'iPadOS'].map((p) => ({ label: p, value: off.filter((d) => d.platform === p).length, dot: 'bg-red-500' }))
+      const bars = ['macOS', 'iOS', 'iPadOS'].map((p) => ({ label: p, value: off.filter((d) => d.platform === p).length, dot: 'bg-danger-500' }))
       return {
         summary: [
           { label: 'Encrypted', value: pct(inventory.length - off.length, inventory.length), hint: `${inventory.length - off.length} of ${inventory.length} devices`, icon: Lock },
@@ -123,7 +123,7 @@ function build(id: string): ReportData | undefined {
         chart: { title: 'Encryption off, by platform', bars },
         table: {
           title: 'Devices with encryption off', columns: ['Device', 'Platform', 'Owner', 'Encryption', 'Last check-in'], total: off.length,
-          rows: off.map((d) => ({ key: d.id, cells: [...deviceCells(d), dot('bg-red-500', 'Off'), muted(checkInLabel(d))] })),
+          rows: off.map((d) => ({ key: d.id, cells: [...deviceCells(d), dot('bg-danger-500', 'Off'), muted(checkInLabel(d))] })),
         },
       }
     }
@@ -175,7 +175,7 @@ function build(id: string): ReportData | undefined {
               <span key="p" className="block max-w-72 truncate text-muted-foreground">{f.filePath}</span>,
               muted(f.classificationIds.map(label).join(', ')),
               num(formatBytes(f.sizeBytes)),
-              f.publicAccess ? dot('bg-red-500', 'Public') : dot('bg-slate-400', 'Private'),
+              f.publicAccess ? dot('bg-danger-500', 'Public') : dot('bg-gray-400', 'Private'),
             ],
           })),
         },
@@ -257,7 +257,7 @@ function build(id: string): ReportData | undefined {
             cells: [
               <Link key="a" to={`/cloud-apps?q=${encodeURIComponent(a.name)}`} className="font-medium text-foreground hover:underline">{a.name}</Link>,
               muted(a.category), dot(RISK_DOT[a.risk], a.risk), num(a.users), num(mb(a.uploadedMb)),
-              dot(a.decision === 'Blocked' ? 'bg-red-600' : 'bg-slate-400', a.decision),
+              dot(a.decision === 'Blocked' ? 'bg-danger-600' : 'bg-gray-400', a.decision),
             ],
           })),
         },
@@ -281,7 +281,7 @@ function build(id: string): ReportData | undefined {
             key: a.id,
             cells: [
               <span key="a" className="font-medium">{a.name}</span>, num(mb(a.uploadedMb)), num(pct(a.uploadedMb, total)), num(a.users),
-              dot(a.decision === 'Sanctioned' ? 'bg-emerald-500' : a.decision === 'Blocked' ? 'bg-red-600' : 'bg-slate-400', a.decision),
+              dot(a.decision === 'Sanctioned' ? 'bg-success-500' : a.decision === 'Blocked' ? 'bg-danger-600' : 'bg-gray-400', a.decision),
             ],
           })),
         },
@@ -301,14 +301,14 @@ function build(id: string): ReportData | undefined {
           { label: 'Devices checked', value: devices, icon: id === 'cis-macos' ? Laptop : HardDrive },
           { label: 'Fully passing', value: controls.length - failing.length, hint: 'Controls every device meets', icon: CircleCheck },
         ],
-        chart: { title: 'Failing devices per control', bars: [...controls].sort((a, b) => b.failing - a.failing).map((c) => ({ label: c.id, value: c.failing, dot: c.failing ? 'bg-red-500' : undefined })) },
+        chart: { title: 'Failing devices per control', bars: [...controls].sort((a, b) => b.failing - a.failing).map((c) => ({ label: c.id, value: c.failing, dot: c.failing ? 'bg-danger-500' : undefined })) },
         table: {
           title: 'Controls', columns: ['Control', 'Description', 'Passing', 'Failing', 'Result'], total: controls.length,
           rows: controls.map((c) => ({
             key: c.id,
             cells: [
               <span key="i" className="font-mono text-xs">{c.id}</span>, c.title, num(c.passing), num(c.failing),
-              c.failing === 0 ? dot('bg-emerald-500', 'Pass') : c.failing / (c.passing + c.failing) > 0.2 ? dot('bg-red-500', 'Fail') : dot('bg-amber-500', 'Partial'),
+              c.failing === 0 ? dot('bg-success-500', 'Pass') : c.failing / (c.passing + c.failing) > 0.2 ? dot('bg-danger-500', 'Fail') : dot('bg-warning-500', 'Partial'),
             ],
           })),
         },

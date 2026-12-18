@@ -50,63 +50,63 @@ type Meta = { label: string; dot: string; badge: string }
 export const STATUS_META: Record<ConnectionStatus, Meta> = {
   connected: {
     label: 'Connected',
-    dot: 'bg-emerald-500',
-    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    dot: 'bg-success-500',
+    badge: 'bg-success-50 text-success-700 border-success-200',
   },
   error: {
     label: 'Error',
-    dot: 'bg-red-500',
-    badge: 'bg-red-50 text-red-700 border-red-200',
+    dot: 'bg-danger-500',
+    badge: 'bg-danger-50 text-danger-700 border-danger-200',
   },
   'not-configured': {
     label: 'Not configured',
-    dot: 'bg-slate-300',
-    badge: 'bg-slate-100 text-slate-600 border-slate-200',
+    dot: 'bg-gray-300',
+    badge: 'bg-gray-100 text-gray-600 border-gray-200',
   },
   scanning: {
     label: 'Scanning',
-    dot: 'bg-amber-500 animate-pulse',
-    badge: 'bg-amber-50 text-amber-700 border-amber-200',
+    dot: 'bg-warning-500 animate-pulse',
+    badge: 'bg-warning-50 text-warning-700 border-warning-200',
   },
 }
 
 export const SCAN_STATUS_META: Record<ScanStatus, Meta> = {
   completed: {
     label: 'Completed',
-    dot: 'bg-emerald-500',
-    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    dot: 'bg-success-500',
+    badge: 'bg-success-50 text-success-700 border-success-200',
   },
   running: {
     label: 'Running',
-    dot: 'bg-amber-500 animate-pulse',
-    badge: 'bg-amber-50 text-amber-700 border-amber-200',
+    dot: 'bg-warning-500 animate-pulse',
+    badge: 'bg-warning-50 text-warning-700 border-warning-200',
   },
   failed: {
     label: 'Failed',
-    dot: 'bg-red-500',
-    badge: 'bg-red-50 text-red-700 border-red-200',
+    dot: 'bg-danger-500',
+    badge: 'bg-danger-50 text-danger-700 border-danger-200',
   },
   queued: {
     label: 'Queued',
-    dot: 'bg-slate-300',
-    badge: 'bg-slate-100 text-slate-600 border-slate-200',
+    dot: 'bg-gray-300',
+    badge: 'bg-gray-100 text-gray-600 border-gray-200',
   },
 }
 
 export const APP_STATUS_META: Record<AppStatus, Meta> = {
   published: {
     label: 'Published',
-    dot: 'bg-emerald-500',
-    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    dot: 'bg-success-500',
+    badge: 'bg-success-50 text-success-700 border-success-200',
   },
   draft: {
     label: 'Draft',
-    dot: 'bg-slate-300',
-    badge: 'bg-slate-100 text-slate-600 border-slate-200',
+    dot: 'bg-gray-300',
+    badge: 'bg-gray-100 text-gray-600 border-gray-200',
   },
   publishing: {
     label: 'Publishing',
-    dot: 'bg-amber-500 animate-pulse',
-    badge: 'bg-amber-50 text-amber-700 border-amber-200',
+    dot: 'bg-warning-500 animate-pulse',
+    badge: 'bg-warning-50 text-warning-700 border-warning-200',
   },
 }

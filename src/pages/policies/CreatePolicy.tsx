@@ -304,7 +304,7 @@ export function CreatePolicy() {
             </div>
           )}
           {mode !== 'Monitor' && (
-            <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <p className="mt-4 rounded-lg bg-warning-50 px-4 py-3 text-sm text-warning-900">
               {mode === 'Block' ? 'Blocking' : 'Warning'} starts on the next check-in. To see the impact first, go back and choose Monitor.
             </p>
           )}

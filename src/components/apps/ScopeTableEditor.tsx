@@ -137,7 +137,7 @@ function DirectoryTable({ tab, draft, set, rows, pinned }: {
           {list.slice(0, 6).map((t) => {
             const Icon = kindIcon[t.kind]
             return (
-              <span key={keyOf(t)} className={cn('inline-flex items-center gap-1 rounded-full border bg-card py-0.5 pl-2 pr-1 text-xs', tab === 'exclude' && 'border-red-200 bg-red-50 text-red-900')}>
+              <span key={keyOf(t)} className={cn('inline-flex items-center gap-1 rounded-full border bg-card py-0.5 pl-2 pr-1 text-xs', tab === 'exclude' && 'border-danger-200 bg-danger-50 text-danger-900')}>
                 <Icon className="size-3 opacity-60" />{t.name}
                 <button type="button" aria-label={`Remove ${t.name}`} onClick={() => write(list.filter((x) => keyOf(x) !== keyOf(t)))} className="rounded-full p-0.5 hover:bg-black/5"><X className="size-3" /></button>
               </span>
@@ -259,7 +259,7 @@ export function ScopeChips({ items, platform, tone }: { items: ScopeItem[]; plat
         return (
           <span key={`${t.kind}:${t.id}`}
             className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm',
-              tone === 'exclude' ? 'border-red-200 bg-red-50 text-red-900' : 'bg-card')}>
+              tone === 'exclude' ? 'border-danger-200 bg-danger-50 text-danger-900' : 'bg-card')}>
             <Icon className="size-3.5 opacity-60" />
             {t.name}
             {t.kind !== 'Device' && <span className="text-xs tabular-nums opacity-60">{coverage(t, platform)}</span>}
@@ -319,12 +319,12 @@ export function ScopeEditorSheet({ app, onClose }: { app: LibraryApp; onClose: (
             <span className="text-lg font-semibold tabular-nums">{included.length}</span>
             <span className="text-muted-foreground"> of {total} {p} devices get this app</span>
             {before !== null && before !== included.length && (
-              <span className={cn('ml-2 text-xs font-medium tabular-nums', included.length > before ? 'text-emerald-700' : 'text-red-600')}>
+              <span className={cn('ml-2 text-xs font-medium tabular-nums', included.length > before ? 'text-success-700' : 'text-danger-600')}>
                 {included.length > before ? '+' : '−'}{Math.abs(included.length - before)}
               </span>
             )}
             {short > 0 && (
-              <span className="ml-3 inline-flex items-center gap-1 text-xs text-amber-800"><AlertTriangle className="size-3.5" />{short} without a license</span>
+              <span className="ml-3 inline-flex items-center gap-1 text-xs text-warning-800"><AlertTriangle className="size-3.5" />{short} without a license</span>
             )}
           </div>
           <div className="flex gap-2">

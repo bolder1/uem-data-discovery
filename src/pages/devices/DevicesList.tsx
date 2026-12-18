@@ -67,12 +67,12 @@ const columns: Column[] = [
   { id: 'status', label: 'Status', platforms: ['ios', 'macos'], cell: ({ d, health }) => (
     <div className="flex flex-col items-start gap-1">
       <span className="inline-flex items-center gap-1.5 text-xs font-medium"><StatusDot className={HEALTH_META[health].dot} />{health}</span>
-      {d.lostMode && <span className="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-1.5 py-0.5 text-[11px] font-medium text-red-700"><MapPin className="size-3" />Lost Mode</span>}
+      {d.lostMode && <span className="inline-flex items-center gap-1 rounded border border-danger-200 bg-danger-50 px-1.5 py-0.5 text-[11px] font-medium text-danger-700"><MapPin className="size-3" />Lost Mode</span>}
     </div>
   ) },
-  { id: 'checkin', label: 'Last check-in', platforms: ['ios', 'macos'], cell: ({ d }) => <span className={cn('tabular-nums', isOffline(d) ? 'text-red-600' : 'text-muted-foreground')}>{checkInLabel(d)}</span> },
+  { id: 'checkin', label: 'Last check-in', platforms: ['ios', 'macos'], cell: ({ d }) => <span className={cn('tabular-nums', isOffline(d) ? 'text-danger-600' : 'text-muted-foreground')}>{checkInLabel(d)}</span> },
   { id: 'version', label: 'Version', platforms: ['ios', 'macos'], cell: ({ d }) => (
-    <div><span className="tabular-nums">{d.osVersion}</span>{!d.osCurrent && <p className="text-xs text-amber-700">Update available</p>}</div>
+    <div><span className="tabular-nums">{d.osVersion}</span>{!d.osCurrent && <p className="text-xs text-warning-700">Update available</p>}</div>
   ) },
   { id: 'model', label: 'Model', platforms: ['ios', 'macos'], cell: ({ d }) => <div><p>{d.model}</p><p className="font-mono text-xs text-muted-foreground">{d.modelId}</p></div> },
   { id: 'ownership', label: 'Ownership', platforms: ['ios', 'macos'], cell: ({ d }) => <span>{d.ownership}</span> },
@@ -315,7 +315,7 @@ function InventoryDevicesList() {
       </Card>
 
       {customizing && <CustomizeSheet tab={tab} visible={cols[tab]} onClose={() => setCustomizing(false)} onSave={(ids) => setCols({ ...cols, [tab]: ids })} />}
-      {notice && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-slate-900 px-4 py-2.5 text-sm text-white shadow-lg">{notice}</div>}
+      {notice && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-gray-900 px-4 py-2.5 text-sm text-white shadow-lg">{notice}</div>}
     </div>
   )
 }

@@ -9,9 +9,9 @@ export const userSources = ['Azure AD', 'Google', 'Local'] as const
 export type UserSource = (typeof userSources)[number]
 
 export const SOURCE_DOT: Record<UserSource, string> = {
-  'Azure AD': 'bg-blue-500',
-  Google: 'bg-emerald-500',
-  Local: 'bg-slate-400',
+  'Azure AD': 'bg-brand-500',
+  Google: 'bg-success-500',
+  Local: 'bg-gray-400',
 }
 
 export interface Person {
@@ -74,7 +74,7 @@ export const openIncidentCount = (name: string) => incidentsFor(name).filter((i)
 /* Directory sources */
 
 export type SyncStatus = 'Healthy' | 'Warnings' | 'Failed'
-export const SYNC_DOT: Record<SyncStatus, string> = { Healthy: 'bg-emerald-500', Warnings: 'bg-amber-500', Failed: 'bg-red-500' }
+export const SYNC_DOT: Record<SyncStatus, string> = { Healthy: 'bg-success-500', Warnings: 'bg-warning-500', Failed: 'bg-danger-500' }
 
 export interface DirectorySource {
   id: string

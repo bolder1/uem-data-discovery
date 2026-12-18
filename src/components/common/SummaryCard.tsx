@@ -7,7 +7,7 @@ export function SummaryCard({
   value,
   icon: Icon,
   hint,
-  iconClass = 'bg-blue-50 text-blue-600',
+  iconClass = 'bg-brand-50 text-brand-600',
   className,
 }: {
   label: string

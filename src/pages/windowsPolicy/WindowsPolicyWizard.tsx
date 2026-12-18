@@ -435,12 +435,12 @@ function ReviewStep({
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-52">
-        <Card className={cn('gap-3 p-5', open ? 'border-amber-200' : 'border-emerald-200')}>
+        <Card className={cn('gap-3 p-5', open ? 'border-warning-200' : 'border-success-200')}>
           <div className="flex items-center gap-2.5">
             <span
               className={cn(
                 'flex size-8 items-center justify-center rounded-full',
-                open ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700',
+                open ? 'bg-warning-50 text-warning-700' : 'bg-success-50 text-success-700',
               )}
             >
               {open ? <AlertTriangle className="size-4" /> : <ShieldCheck className="size-4" />}
@@ -454,11 +454,11 @@ function ReviewStep({
             {checks.map((c) => (
               <li key={c.label} className="flex items-start gap-2">
                 {c.ok ? (
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success-600" />
                 ) : (
-                  <CircleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                  <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning-600" />
                 )}
-                <span className={c.ok ? 'text-foreground' : 'text-amber-800'}>{c.label}</span>
+                <span className={c.ok ? 'text-foreground' : 'text-warning-800'}>{c.label}</span>
               </li>
             ))}
           </ul>

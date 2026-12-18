@@ -139,13 +139,13 @@ export function AgentWindow({ state }: { state: 'token' | 'waiting' | 'connected
         )}
         {state === 'waiting' && (
           <>
-            <p className="flex items-center gap-2 text-sm font-medium text-foreground"><StatusDot className="bg-amber-500" />Waiting for your admin</p>
+            <p className="flex items-center gap-2 text-sm font-medium text-foreground"><StatusDot className="bg-warning-500" />Waiting for your admin</p>
             <p className="text-xs text-muted-foreground">Your request was sent. This PC is protected once an admin approves it.</p>
           </>
         )}
         {state === 'connected' && (
           <>
-            <p className="flex items-center gap-2 text-sm font-medium text-foreground"><StatusDot className="bg-emerald-500" />Connected</p>
+            <p className="flex items-center gap-2 text-sm font-medium text-foreground"><StatusDot className="bg-success-500" />Connected</p>
             <p className="text-xs text-muted-foreground">This PC is managed by Acme. You can close this window.</p>
           </>
         )}

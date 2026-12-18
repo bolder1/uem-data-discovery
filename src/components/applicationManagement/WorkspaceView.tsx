@@ -289,7 +289,7 @@ function AppCard({
             {policies}
           </span>
         ) : (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-warning-500/30 bg-warning-500/10 px-2 py-0.5 text-[11px] font-medium text-warning-600 dark:text-warning-400">
             <ShieldAlert className="size-3" />
             None
           </span>

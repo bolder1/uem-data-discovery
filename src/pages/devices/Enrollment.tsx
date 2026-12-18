@@ -195,14 +195,14 @@ export function Enrollment() {
         )
       case 'approve':
         return waiting
-          ? <span className="inline-flex items-center gap-1.5 text-sm text-foreground"><StatusDot className="bg-amber-500" />{waiting} waiting below</span>
+          ? <span className="inline-flex items-center gap-1.5 text-sm text-foreground"><StatusDot className="bg-warning-500" />{waiting} waiting below</span>
           : hasFirstDevice(onboarding)
             ? <Link to="/devices" className="text-sm font-medium text-brand hover:underline">View in Devices</Link>
             : <span className="text-sm text-muted-foreground">Requests appear below.</span>
       case 'qr':
         return (
           <div className="flex items-end gap-3">
-            <div className="rounded-lg border bg-white p-1.5"><FakeQr value={link} className="size-24 text-slate-900" /></div>
+            <div className="rounded-lg border bg-white p-1.5"><FakeQr value={link} className="size-24 text-gray-900" /></div>
             <CopyButton value={link} label="Copy enrollment link">Copy link</CopyButton>
           </div>
         )
@@ -263,7 +263,7 @@ export function Enrollment() {
                   selected ? 'border-brand font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
                 <OsLogo platform={p.id} muted={!selected} className="size-[18px]" />
                 {p.label}
-                {!ready(p.id) && <span className="size-1.5 rounded-full bg-amber-500" aria-label="Setup needed" />}
+                {!ready(p.id) && <span className="size-1.5 rounded-full bg-warning-500" aria-label="Setup needed" />}
               </button>
             )
           })}
@@ -272,7 +272,7 @@ export function Enrollment() {
 
         {blocked && req ? (
           <div className="flex flex-wrap items-center gap-4 px-5 py-6">
-            <StatusDot className="bg-amber-500" />
+            <StatusDot className="bg-warning-500" />
             <p className="flex-1 text-sm"><span className="font-medium">Finish “{stepTitle(req)}” first.</span> <span className="text-muted-foreground">{label} can’t enroll until then.</span></p>
             <Button asChild size="sm"><Link to="/getting-started">Set it up</Link></Button>
           </div>
@@ -331,7 +331,7 @@ export function Enrollment() {
           <form onSubmit={(e) => { e.preventDefault(); if (invitee.trim()) sendInvite() }} className="space-y-2">
             <Label htmlFor="invitee">Email or phone number</Label>
             <Input id="invitee" autoFocus value={invitee} onChange={(e) => setInvitee(e.target.value)} placeholder="name@acme.com or +91 98765 43210" />
-            {blocked && req && <p className="text-xs text-amber-800">Finish “{stepTitle(req)}” first. The link won’t work until then.</p>}
+            {blocked && req && <p className="text-xs text-warning-800">Finish “{stepTitle(req)}” first. The link won’t work until then.</p>}
             <DialogFooter className="pt-4">
               <Button type="button" variant="ghost" onClick={() => setInviteOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={!invitee.trim() || blocked}>Send invite</Button>

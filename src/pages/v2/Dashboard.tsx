@@ -123,7 +123,7 @@ export function Dashboard() {
           label="Publicly exposed"
           value={exposed}
           icon={Globe}
-          iconClass="bg-amber-50 text-amber-600"
+          iconClass="bg-warning-50 text-warning-600"
           hint="open to the internet"
         />
         <SummaryCard
@@ -254,14 +254,14 @@ function ExposureCard({ exposed, total }: { exposed: number; total: number }) {
         </div>
         <div className="flex h-2.5 overflow-hidden rounded-full bg-secondary">
           <div
-            className="h-full bg-amber-500"
+            className="h-full bg-warning-500"
             style={{ width: `${total ? (exposed / total) * 100 : 0}%` }}
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-lg border bg-card p-3">
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Globe className="size-3.5 text-amber-500" />
+              <Globe className="size-3.5 text-warning-500" />
               Public
             </p>
             <p className="mt-0.5 text-lg font-semibold tabular-nums text-foreground">
@@ -270,7 +270,7 @@ function ExposureCard({ exposed, total }: { exposed: number; total: number }) {
           </div>
           <div className="rounded-lg border bg-card p-3">
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Lock className="size-3.5 text-slate-400" />
+              <Lock className="size-3.5 text-gray-400" />
               Private
             </p>
             <p className="mt-0.5 text-lg font-semibold tabular-nums text-foreground">
@@ -310,7 +310,7 @@ function ScanTrendCard() {
                     className={cn(
                       'w-full rounded-t-sm transition-colors',
                       s.status === 'failed'
-                        ? 'bg-red-200'
+                        ? 'bg-danger-200'
                         : 'bg-brand/70 group-hover:bg-brand',
                     )}
                     style={{
@@ -434,7 +434,7 @@ function DatabaseActivity() {
               <span
                 className={cn(
                   'shrink-0 text-xs',
-                  lastScan ? 'text-muted-foreground' : 'text-amber-600',
+                  lastScan ? 'text-muted-foreground' : 'text-warning-600',
                 )}
               >
                 {lastScan ? formatDateTime(lastScan) : 'Never scanned'}

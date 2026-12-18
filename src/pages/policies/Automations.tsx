@@ -25,7 +25,7 @@ function RolloutRings() {
       <ol className="divide-y">
         {rings.map((r, i) => {
           const state = i < rollingOut.ring ? 'Done' : i === rollingOut.ring ? 'In progress' : 'Waiting'
-          const dot = state === 'Done' ? 'bg-emerald-500' : state === 'In progress' ? 'bg-brand' : 'bg-slate-400'
+          const dot = state === 'Done' ? 'bg-success-500' : state === 'In progress' ? 'bg-brand' : 'bg-gray-400'
           return (
             <li key={r.name} className="flex items-center gap-4 px-5 py-3">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold text-muted-foreground">{i + 1}</span>

@@ -13,7 +13,7 @@ import { deviceApps, groupsAndPolicies } from '@/data/deviceDetail'
 
 /* ── Apps ─────────────────────────────────────────────────── */
 
-const appDot = { Installed: 'bg-emerald-500', Pending: 'bg-blue-500', Failed: 'bg-red-500' }
+const appDot = { Installed: 'bg-success-500', Pending: 'bg-brand-500', Failed: 'bg-danger-500' }
 
 export function AppsTab({ d, onRetry }: { d: InventoryDevice; onRetry: (name: string) => void }) {
   const apps = deviceApps(d)
@@ -36,7 +36,7 @@ export function AppsTab({ d, onRetry }: { d: InventoryDevice; onRetry: (name: st
             <SelectItem value="all">All apps ({apps.length})</SelectItem>
           </SelectContent>
         </Select>
-        {failed > 0 && <span className="text-sm text-red-600">{failed} failed to install</span>}
+        {failed > 0 && <span className="text-sm text-danger-600">{failed} failed to install</span>}
         <span className="ml-auto text-xs text-muted-foreground">From the last inventory · {formatDateTime(d.lastCheckIn)}</span>
       </div>
       <div className="overflow-hidden rounded-xl border bg-card shadow-sm">

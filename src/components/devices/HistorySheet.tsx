@@ -15,11 +15,11 @@ import { isOpen, isStuck, relTime, STUCK_DAYS, type ActivityEvent, type EventKin
 const kindIcon: Record<EventKind, typeof Send> = { command: Send, change: Wrench, checkin: RefreshCw, location: MapPin }
 
 export function stateLabel(e: ActivityEvent) {
-  if (e.state === 'Failed') return { text: 'Failed', cls: 'border-red-200 bg-red-50 text-red-700' }
-  if (isStuck(e)) return { text: 'Stuck', cls: 'border-amber-200 bg-amber-50 text-amber-800' }
-  if (e.state === 'Queued') return { text: 'Queued', cls: 'border-slate-200 bg-slate-50 text-slate-700' }
-  if (e.state === 'Sent') return { text: 'Waiting', cls: 'border-blue-200 bg-blue-50 text-blue-700' }
-  return { text: 'Done', cls: 'border-emerald-200 bg-emerald-50 text-emerald-700' }
+  if (e.state === 'Failed') return { text: 'Failed', cls: 'border-danger-200 bg-danger-50 text-danger-700' }
+  if (isStuck(e)) return { text: 'Stuck', cls: 'border-warning-200 bg-warning-50 text-warning-800' }
+  if (e.state === 'Queued') return { text: 'Queued', cls: 'border-gray-200 bg-gray-50 text-gray-700' }
+  if (e.state === 'Sent') return { text: 'Waiting', cls: 'border-brand-200 bg-brand-50 text-brand-700' }
+  return { text: 'Done', cls: 'border-success-200 bg-success-50 text-success-700' }
 }
 
 /** Queued → Sent → Done, with times. */
@@ -29,7 +29,7 @@ export function DeliverySteps({ e }: { e: ActivityEvent }) {
       {e.steps?.map((s, i) => (
         <li key={s.label} className="flex items-center gap-2">
           {i > 0 && <span className={cn('h-px w-4', s.at ? 'bg-foreground/30' : 'bg-border')} aria-hidden />}
-          <span className={cn('size-2 rounded-full', !s.at ? 'border border-muted-foreground/40' : s.label.startsWith('Rejected') ? 'bg-red-500' : 'bg-foreground/70')} aria-hidden />
+          <span className={cn('size-2 rounded-full', !s.at ? 'border border-muted-foreground/40' : s.label.startsWith('Rejected') ? 'bg-danger-500' : 'bg-foreground/70')} aria-hidden />
           <span className={cn(!s.at && 'text-muted-foreground')}>{s.label}{s.at && <span className="text-muted-foreground"> {new Date(s.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span>}</span>
         </li>
       ))}
@@ -84,7 +84,7 @@ export function HistorySheet({ open, onOpenChange, mode, events, deviceId, offli
         {isExp && (
           <div className="space-y-2 pb-3 pl-[3.6rem] pr-3">
             <DeliverySteps e={e} />
-            {e.error && <p className="rounded-md bg-red-50 px-2.5 py-2 text-xs text-red-900"><span className="font-mono">{e.error}</span> — {e.explain}</p>}
+            {e.error && <p className="rounded-md bg-danger-50 px-2.5 py-2 text-xs text-danger-900"><span className="font-mono">{e.error}</span> — {e.explain}</p>}
             {e.state === 'Failed' && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onRetry(e)}>Retry</Button>}
           </div>
         )}
@@ -126,7 +126,7 @@ export function HistorySheet({ open, onOpenChange, mode, events, deviceId, offli
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
           {waiting.length > 0 && (
-            <section className="mb-5 rounded-xl border border-blue-200 bg-blue-50/40 p-3">
+            <section className="mb-5 rounded-xl border border-brand-200 bg-brand-50/40 p-3">
               <div className="mb-2 flex items-center justify-between gap-2 px-1">
                 <p className="text-xs font-semibold">Waiting on the device · {waiting.length}</p>
                 <Button size="sm" variant="outline" className="h-7 bg-card text-xs" disabled={offline} onClick={onPush}><Send className="size-3" />Blank push</Button>

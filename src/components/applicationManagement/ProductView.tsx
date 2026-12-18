@@ -79,10 +79,10 @@ export function ProductView(props: AppMgmtViewProps) {
       {/* header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900">
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight text-gray-900">
             Application Management
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-gray-500">
             Manage and deploy your organization&rsquo;s Windows and macOS applications
           </p>
         </div>
@@ -90,7 +90,7 @@ export function ProductView(props: AppMgmtViewProps) {
       </div>
 
       {/* underline tabs */}
-      <div className="border-b border-slate-200">
+      <div className="border-b border-gray-200">
         <div className="flex gap-8">
           <TabButton active={os === 'windows'} onClick={() => onSwitchOs('windows')}>
             Windows
@@ -104,13 +104,13 @@ export function ProductView(props: AppMgmtViewProps) {
       {/* toolbar */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative w-full max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-400" />
           <input
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Search by app name or publisher"
-            className="h-11 w-full rounded-[6px] border border-slate-300 bg-white pl-10 pr-3 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-[#1a56db] focus:ring-2 focus:ring-[#1a56db]/20"
+            className="h-11 w-full rounded-[6px] border border-gray-300 bg-white pl-10 pr-3 text-sm text-gray-800 outline-none transition-colors placeholder:text-gray-400 focus:border-[#1a56db] focus:ring-2 focus:ring-[#1a56db]/20"
           />
         </div>
         <button
@@ -130,11 +130,11 @@ export function ProductView(props: AppMgmtViewProps) {
       />
 
       {/* table */}
-      <div className="overflow-hidden rounded-[6px] border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-[6px] border border-gray-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
+              <tr className="border-b border-gray-200 bg-gray-50 text-left text-gray-600">
                 <th className="w-12 px-4 py-3">
                   <Checkbox
                     checked={
@@ -162,15 +162,15 @@ export function ProductView(props: AppMgmtViewProps) {
                 <tr>
                   <td colSpan={8} className="px-4 py-16 text-center">
                     <div className="mx-auto flex max-w-sm flex-col items-center">
-                      <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                      <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-gray-100 text-gray-400">
                         <AppWindow className="size-5" />
                       </div>
-                      <p className="text-sm font-semibold text-slate-800">
+                      <p className="text-sm font-semibold text-gray-800">
                         {query.trim()
                           ? 'No applications match this search'
                           : `No ${platformLabel(os)} applications yet`}
                       </p>
-                      <p className="mt-1 text-sm text-slate-500">
+                      <p className="mt-1 text-sm text-gray-500">
                         {query.trim()
                           ? 'Adjust your search to widen the results.'
                           : `Upload a ${platformLabel(os)} package to deploy it across your devices.`}
@@ -187,9 +187,9 @@ export function ProductView(props: AppMgmtViewProps) {
                       key={app.id}
                       onClick={() => onOpenDetails(app.id)}
                       className={cn(
-                        'cursor-pointer border-b border-slate-100 last:border-b-0 transition-colors hover:bg-slate-50',
-                        isSel && 'bg-blue-50/50',
-                        app.id === recentId && 'bg-blue-50',
+                        'cursor-pointer border-b border-gray-100 last:border-b-0 transition-colors hover:bg-gray-50',
+                        isSel && 'bg-brand-50/50',
+                        app.id === recentId && 'bg-brand-50',
                       )}
                     >
                       <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
@@ -206,16 +206,16 @@ export function ProductView(props: AppMgmtViewProps) {
                             <p className="font-semibold text-[#1a56db] hover:underline">
                               {app.name}
                             </p>
-                            <p className="truncate text-xs text-slate-500">
+                            <p className="truncate text-xs text-gray-500">
                               {app.publisher}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 tabular-nums text-slate-600">
+                      <td className="px-4 py-3.5 tabular-nums text-gray-600">
                         {head?.version ?? '—'}
                       </td>
-                      <td className="px-4 py-3.5 tabular-nums text-slate-600">
+                      <td className="px-4 py-3.5 tabular-nums text-gray-600">
                         {head ? formatBytes(head.sizeBytes) : '—'}
                       </td>
                       <td className="px-4 py-3.5 tabular-nums">
@@ -225,7 +225,7 @@ export function ProductView(props: AppMgmtViewProps) {
                           product
                         />
                       </td>
-                      <td className="px-4 py-3.5 text-slate-600">
+                      <td className="px-4 py-3.5 text-gray-600">
                         {head ? formatDate(head.uploadedAt) : '—'}
                       </td>
                       <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
@@ -245,7 +245,7 @@ export function ProductView(props: AppMgmtViewProps) {
                             <button
                               type="button"
                               aria-label={`Actions for ${app.name}`}
-                              className="inline-flex size-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
+                              className="inline-flex size-8 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800"
                             >
                               <MoreVertical className="size-4" />
                             </button>
@@ -316,7 +316,7 @@ function TabButton({
         '-mb-px border-b-2 px-1 pb-3 pt-1 text-sm font-semibold transition-colors',
         active
           ? 'border-[#1a56db] text-[#1a56db]'
-          : 'border-transparent text-slate-500 hover:text-slate-800',
+          : 'border-transparent text-gray-500 hover:text-gray-800',
       )}
     >
       {children}
@@ -341,8 +341,8 @@ function BulkActionMenu({
           className={cn(
             'inline-flex h-10 items-center gap-2 rounded-[6px] border px-4 text-sm font-medium transition-colors',
             disabled
-              ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400'
-              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
+              ? 'cursor-not-allowed border-gray-200 bg-gray-50 text-gray-400'
+              : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50',
           )}
         >
           Bulk Action{count > 0 ? ` (${count})` : ''}
@@ -397,7 +397,7 @@ function Pagination({
         </PagerButton>
         {tokens.map((t, i) =>
           t === 'gap' ? (
-            <span key={`gap-${i}`} className="px-1 text-slate-400">
+            <span key={`gap-${i}`} className="px-1 text-gray-400">
               …
             </span>
           ) : (
@@ -418,7 +418,7 @@ function Pagination({
           <ChevronRight className="size-4" />
         </PagerButton>
       </div>
-      <span className="text-sm text-slate-500">Total apps: {total}</span>
+      <span className="text-sm text-gray-500">Total apps: {total}</span>
     </div>
   )
 }
@@ -445,8 +445,8 @@ function PagerButton({
       className={cn(
         'inline-flex size-9 items-center justify-center rounded-[4px] text-sm font-medium transition-colors',
         active
-          ? 'bg-slate-800 text-white'
-          : 'text-slate-600 hover:bg-slate-100 disabled:pointer-events-none disabled:opacity-40',
+          ? 'bg-gray-800 text-white'
+          : 'text-gray-600 hover:bg-gray-100 disabled:pointer-events-none disabled:opacity-40',
       )}
     >
       {children}

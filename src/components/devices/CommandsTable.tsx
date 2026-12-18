@@ -16,7 +16,7 @@ type Filter = 'all' | 'pending' | 'failed'
 /** Rows shown before "Show all". */
 const FIRST_ROWS = 6
 
-const dot: Record<string, string> = { Failed: 'bg-red-500', Stuck: 'bg-amber-500', Queued: 'bg-slate-400', Waiting: 'bg-blue-500', Done: 'bg-emerald-500' }
+const dot: Record<string, string> = { Failed: 'bg-danger-500', Stuck: 'bg-warning-500', Queued: 'bg-gray-400', Waiting: 'bg-brand-500', Done: 'bg-success-500' }
 
 /** The line under a status: what it is waiting for. Failures show their own error. */
 const waitingFor = (e: ActivityEvent, status: string) =>
@@ -49,7 +49,7 @@ export function CommandsTable({ events, onRetry, onCancel }: {
                 filter === c.id ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
               {c.label}
               {/* A count that needs follow-up is tinted, so it is noticed even when its rows are further down. */}
-              <span className={cn('tabular-nums', !c.n || c.id === 'all' ? 'text-muted-foreground' : c.id === 'failed' ? 'text-red-600' : 'text-amber-700')}>{c.n}</span>
+              <span className={cn('tabular-nums', !c.n || c.id === 'all' ? 'text-muted-foreground' : c.id === 'failed' ? 'text-danger-600' : 'text-warning-700')}>{c.n}</span>
             </button>
           ))}
         </div>

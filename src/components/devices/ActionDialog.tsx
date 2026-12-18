@@ -56,7 +56,7 @@ export function ActionDialog({ a, d, onClose, onRun }: { a: DeviceAction; d: Inv
           </div>
         )}
 
-        {isOffline(d) && <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">The device is offline. This is queued and runs if it checks in again.</p>}
+        {isOffline(d) && <p className="rounded-md bg-warning-50 px-3 py-2 text-xs text-warning-900">The device is offline. This is queued and runs if it checks in again.</p>}
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>

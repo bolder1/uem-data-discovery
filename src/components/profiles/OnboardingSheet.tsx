@@ -122,7 +122,7 @@ export function OnboardingSheet({ profile, onClose }: { profile: OnboardingProfi
 
         <SheetFooter className="flex-row items-center justify-end gap-2 border-t px-6 py-3">
           {last && problem && (
-            <span className="mr-auto flex items-center gap-1.5 text-sm text-amber-700"><AlertCircle className="size-4" />{problem}</span>
+            <span className="mr-auto flex items-center gap-1.5 text-sm text-warning-700"><AlertCircle className="size-4" />{problem}</span>
           )}
           <Button variant="outline" onClick={requestClose}><X className="size-4" />Cancel</Button>
           {last ? (

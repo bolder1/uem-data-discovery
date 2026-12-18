@@ -54,16 +54,16 @@ export function ScopeDevicesSheet({ app, onClose }: { app: LibraryApp; onClose: 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-lg border px-4 py-3">
-              <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 text-emerald-600" />Gets the app</p>
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 text-success-600" />Gets the app</p>
               <p className="mt-1 text-xl font-semibold tabular-nums">{included.length}<span className="ml-1 text-xs font-normal text-muted-foreground">of {platformTotal(app.platform)}</span></p>
             </div>
             <div className="rounded-lg border px-4 py-3">
-              <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Ban className="size-3.5 text-red-600" />Excluded</p>
-              <p className={cn('mt-1 text-xl font-semibold tabular-nums', removed.length > 0 && 'text-red-600')}>{removed.length}</p>
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Ban className="size-3.5 text-danger-600" />Excluded</p>
+              <p className={cn('mt-1 text-xl font-semibold tabular-nums', removed.length > 0 && 'text-danger-600')}>{removed.length}</p>
             </div>
             <div className="rounded-lg border px-4 py-3">
-              <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><AlertTriangle className="size-3.5 text-amber-600" />Without a license</p>
-              <p className={cn('mt-1 text-xl font-semibold tabular-nums', short > 0 && 'text-amber-700')}>{lic ? short : '—'}</p>
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><AlertTriangle className="size-3.5 text-warning-600" />Without a license</p>
+              <p className={cn('mt-1 text-xl font-semibold tabular-nums', short > 0 && 'text-warning-700')}>{lic ? short : '—'}</p>
             </div>
           </div>
 
@@ -95,18 +95,18 @@ export function ScopeDevicesSheet({ app, onClose }: { app: LibraryApp; onClose: 
               </TableHeader>
               <TableBody>
                 {pageRows.map(({ d, out }) => (
-                  <TableRow key={d.id} className={cn(out && 'bg-red-50/40')}>
+                  <TableRow key={d.id} className={cn(out && 'bg-danger-50/40')}>
                     <TableCell>
                       <span className="flex items-center gap-2">
                         <Icon className="size-4 shrink-0 text-muted-foreground" />
-                        <span className={cn('font-medium', out && 'text-muted-foreground line-through decoration-red-300')}>{d.name}</span>
+                        <span className={cn('font-medium', out && 'text-muted-foreground line-through decoration-danger-300')}>{d.name}</span>
                       </span>
                     </TableCell>
                     <TableCell className="text-muted-foreground">{d.owner?.name ?? 'Shared device'}</TableCell>
                     <TableCell className="text-muted-foreground">{d.model}</TableCell>
                     <TableCell>
                       {out
-                        ? <span className="text-sm text-red-600">Excluded · {d.excludedBy}</span>
+                        ? <span className="text-sm text-danger-600">Excluded · {d.excludedBy}</span>
                         : <span className="text-sm text-muted-foreground">{d.via}</span>}
                     </TableCell>
                   </TableRow>

@@ -95,7 +95,7 @@ export function GuidedSetup() {
               <Button variant={s.agentDownloaded ? 'outline' : 'default'} onClick={onboardingActions.download}>
                 <Download className="size-4" />{s.agentDownloaded ? 'Download again' : 'Download for Windows (.msi)'}
               </Button>
-              {s.agentDownloaded && <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"><StatusDot className="bg-emerald-500" />Downloaded</span>}
+              {s.agentDownloaded && <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"><StatusDot className="bg-success-500" />Downloaded</span>}
             </div>
             {bulk && (
               <p className="text-sm text-muted-foreground">Rolling out to many PCs? After this first one, use the install package in Settings › Agent deployment.</p>
@@ -131,7 +131,7 @@ export function GuidedSetup() {
               </div>
               <TokenKey />
               <div className="rounded-lg border border-dashed p-4">
-                <p className="flex items-center gap-2 text-sm font-medium"><StatusDot className="animate-pulse bg-amber-500" />Waiting for the PC to connect…</p>
+                <p className="flex items-center gap-2 text-sm font-medium"><StatusDot className="animate-pulse bg-warning-500" />Waiting for the PC to connect…</p>
                 <p className="mt-1 text-sm text-muted-foreground">Its request appears here within a minute of selecting Connect.</p>
                 <div className="mt-3"><SimulateButton onClick={onboardingActions.simulateRequest}>the PC enters the key</SimulateButton></div>
               </div>
@@ -192,7 +192,7 @@ export function GuidedSetup() {
         {step === 4 && first && (
           <Card className="gap-6 p-6">
             <div className="flex items-start gap-4">
-              <CheckCircle2 className="size-10 shrink-0 text-emerald-600" aria-hidden />
+              <CheckCircle2 className="size-10 shrink-0 text-success-600" aria-hidden />
               <div className="space-y-1">
                 <h1 className="text-xl font-semibold tracking-tight">{first.device} is protected</h1>
                 <p className="text-sm text-muted-foreground">Your first PC is in. It shows in Devices and reports in every few minutes.</p>

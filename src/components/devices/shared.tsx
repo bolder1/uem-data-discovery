@@ -4,9 +4,9 @@ import { cn } from '@/lib/utils'
 import type { Tone } from '@/data/deviceDetail'
 
 export const toneClass: Record<Tone, string> = {
-  good: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  off: 'border-slate-200 bg-slate-50 text-slate-600',
-  warn: 'border-amber-200 bg-amber-50 text-amber-700',
+  good: 'border-success-200 bg-success-50 text-success-700',
+  off: 'border-gray-200 bg-gray-50 text-gray-600',
+  warn: 'border-warning-200 bg-warning-50 text-warning-700',
 }
 
 export function TonePill({ tone, children }: { tone: Tone; children: ReactNode }) {
@@ -18,7 +18,7 @@ export const NeedsPill = ({ n }: { n: number }) => <TonePill tone="warn">{n} to 
 export function Meter({ pct, warn, className }: { pct: number; warn?: boolean; className?: string }) {
   return (
     <div className={cn('h-1.5 overflow-hidden rounded-full bg-secondary', className)} role="meter" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-      <div className={cn('h-full rounded-full', warn ? 'bg-amber-500' : 'bg-brand')} style={{ width: `${Math.min(pct, 100)}%` }} />
+      <div className={cn('h-full rounded-full', warn ? 'bg-warning-500' : 'bg-brand')} style={{ width: `${Math.min(pct, 100)}%` }} />
     </div>
   )
 }
@@ -47,7 +47,7 @@ export function useToast() {
     return () => clearTimeout(t)
   }, [msg])
   const node = msg && (
-    <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-slate-900 px-4 py-2.5 text-sm text-white shadow-lg">{msg}</div>
+    <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-gray-900 px-4 py-2.5 text-sm text-white shadow-lg">{msg}</div>
   )
   return { toast: setMsg, node }
 }

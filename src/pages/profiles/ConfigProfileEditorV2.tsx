@@ -132,7 +132,7 @@ export function BuilderHeader({ st, nav, saveLabel }: { st: ProfileDraft; nav?: 
             placeholder="Name this profile"
             aria-label="Profile name"
             className={cn('-ml-1.5 w-full max-w-xl truncate rounded-md bg-transparent px-1.5 text-2xl font-semibold tracking-tight outline-none hover:bg-secondary/70 focus:bg-secondary focus:ring-2 focus:ring-ring/40',
-              st.nameMissing && 'placeholder:text-amber-700/60')}
+              st.nameMissing && 'placeholder:text-warning-700/60')}
           />
           <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
             <span>{osLabel[st.draft.os]} configuration profile</span>
@@ -140,7 +140,7 @@ export function BuilderHeader({ st, nav, saveLabel }: { st: ProfileDraft; nav?: 
             <span>{st.live.length} {st.live.length === 1 ? 'setting' : 'settings'}</span>
             <span aria-hidden>·</span>
             <span>{st.reach.label}</span>
-            {st.nameMissing && <span className="text-amber-700">· Add a name to save</span>}
+            {st.nameMissing && <span className="text-warning-700">· Add a name to save</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">

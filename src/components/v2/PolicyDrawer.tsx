@@ -288,7 +288,7 @@ export function PolicyDrawer({
 
         {saved ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-10 text-center">
-            <div className="flex size-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+            <div className="flex size-14 items-center justify-center rounded-full bg-success-50 text-success-600">
               <CheckCircle2 className="size-7" />
             </div>
             <div>
@@ -314,7 +314,7 @@ export function PolicyDrawer({
                 <div className="space-y-5">
                   <div className="space-y-1.5">
                     <Label>
-                      Policy name<span className="text-red-500"> *</span>
+                      Policy name<span className="text-danger-500"> *</span>
                     </Label>
                     <Input
                       placeholder="e.g. Azure Sensitive Data Sweep"
@@ -367,7 +367,7 @@ export function PolicyDrawer({
 
                       <div className="space-y-1.5">
                         <Label>
-                          Data type<span className="text-red-500"> *</span>
+                          Data type<span className="text-danger-500"> *</span>
                         </Label>
                         <Combobox
                           options={dataTypeOptions}
@@ -400,7 +400,7 @@ export function PolicyDrawer({
                         <div className="flex items-center justify-between">
                           <Label>
                             Sources & {browseNoun}
-                            <span className="text-red-500"> *</span>
+                            <span className="text-danger-500"> *</span>
                           </Label>
                           {browseType && typeScopeIds.length > 0 && (
                             <button

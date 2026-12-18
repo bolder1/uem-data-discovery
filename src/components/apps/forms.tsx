@@ -92,11 +92,11 @@ export function AppIcon({ app, className }: { app: { icon: string; name?: string
 }
 
 const pillTone = {
-  green: { dot: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  amber: { dot: 'bg-amber-500', badge: 'bg-amber-50 text-amber-700 border-amber-200' },
-  red: { dot: 'bg-red-500', badge: 'bg-red-50 text-red-700 border-red-200' },
-  blue: { dot: 'bg-blue-500 animate-pulse', badge: 'bg-blue-50 text-blue-700 border-blue-200' },
-  slate: { dot: 'bg-slate-400', badge: 'bg-slate-50 text-slate-600 border-slate-200' },
+  green: { dot: 'bg-success-500', badge: 'bg-success-50 text-success-700 border-success-200' },
+  amber: { dot: 'bg-warning-500', badge: 'bg-warning-50 text-warning-700 border-warning-200' },
+  red: { dot: 'bg-danger-500', badge: 'bg-danger-50 text-danger-700 border-danger-200' },
+  blue: { dot: 'bg-brand-500 animate-pulse', badge: 'bg-brand-50 text-brand-700 border-brand-200' },
+  slate: { dot: 'bg-gray-400', badge: 'bg-gray-50 text-gray-600 border-gray-200' },
 }
 
 /** Status = dot + label, in the same pill shape as ConnectionStatusBadge. */
@@ -133,8 +133,8 @@ export function Banner({ tone = 'info', children }: { tone?: 'info' | 'warn' | '
     <div
       className={cn(
         'flex items-start gap-2.5 rounded-lg px-3 py-2.5 text-sm',
-        tone === 'warn' && 'bg-amber-50 text-amber-900',
-        tone === 'success' && 'bg-emerald-50 text-emerald-900',
+        tone === 'warn' && 'bg-warning-50 text-warning-900',
+        tone === 'success' && 'bg-success-50 text-success-900',
         tone === 'info' && 'bg-primary/5 text-foreground',
       )}
     >
@@ -289,7 +289,7 @@ function CopyLink({ label, url }: { label: string; url: string }) {
       <code className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{url}</code>
       <Button variant="ghost" size="icon-sm" aria-label={`Copy ${label.toLowerCase()}`}
         onClick={() => { void navigator.clipboard?.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>
-        {copied ? <Check className="size-4 text-emerald-600" /> : <Copy className="size-4" />}
+        {copied ? <Check className="size-4 text-success-600" /> : <Copy className="size-4" />}
       </Button>
     </div>
   )
@@ -704,7 +704,7 @@ export function AppPicker({ source, onSource, value, onPick, builds, existing }:
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className={cn('tabular-nums', typeof l.available === 'number' && l.available < 5 && 'font-medium text-amber-700')}>{l.available}</TableCell>
+                    <TableCell className={cn('tabular-nums', typeof l.available === 'number' && l.available < 5 && 'font-medium text-warning-700')}>{l.available}</TableCell>
                     <TableCell className="tabular-nums">{l.total}</TableCell>
                   </TableRow>
                 )

@@ -25,7 +25,7 @@ import { deviceIncidents } from '@/data/deviceSecurity'
 import { useNavDesign } from '@/lib/designVariant'
 
 const Count = ({ n, red }: { n: number; red?: boolean }) =>
-  n > 0 ? <span className={red ? 'rounded bg-red-100 px-1.5 text-xs text-red-700 tabular-nums' : 'rounded bg-amber-100 px-1.5 text-xs text-amber-800 tabular-nums'}>{n}</span> : null
+  n > 0 ? <span className={red ? 'rounded bg-danger-100 px-1.5 text-xs text-danger-700 tabular-nums' : 'rounded bg-warning-100 px-1.5 text-xs text-warning-800 tabular-nums'}>{n}</span> : null
 
 /** Height of the pinned row (`h-14`). The tab bar pins directly under it (`top-14`). */
 const PINNED_ROW = 56

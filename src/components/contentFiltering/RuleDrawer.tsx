@@ -94,7 +94,7 @@ export function RuleDrawer({
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
           <div className="space-y-1.5">
             <FieldLabel>
-              Rule name<span className="text-red-500"> *</span>
+              Rule name<span className="text-danger-500"> *</span>
             </FieldLabel>
             <Input
               placeholder="e.g. Employee ID number"
@@ -124,7 +124,7 @@ export function RuleDrawer({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <FieldLabel>
-                Criteria<span className="text-red-500"> *</span>
+                Criteria<span className="text-danger-500"> *</span>
               </FieldLabel>
               <button
                 type="button"

@@ -105,7 +105,7 @@ function CopyValue({ value }: { value: string }) {
       <Truncated text={value} className="font-mono text-xs" />
       <Button variant="ghost" size="icon-sm" className="-my-1 size-6 shrink-0" aria-label="Copy bundle ID"
         onClick={() => { void navigator.clipboard?.writeText(value); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>
-        {copied ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
+        {copied ? <Check className="size-3.5 text-success-600" /> : <Copy className="size-3.5" />}
       </Button>
     </span>
   )
@@ -187,12 +187,12 @@ export function AppSummary({ app, actions, headingRef }: SummaryProps) {
                 <p className="tabular-nums">
                   <span className="text-base font-semibold">{installed}</span>
                   <span className="text-muted-foreground"> / {n}</span>
-                  {failed > 0 && <span className="text-xs font-medium text-red-600"> · {failed} failed</span>}
+                  {failed > 0 && <span className="text-xs font-medium text-danger-600"> · {failed} failed</span>}
                 </p>
                 <div className="flex h-1.5 max-w-40 overflow-hidden rounded-full bg-muted" aria-hidden>
-                  <div className="bg-emerald-500" style={{ width: pct(installed) }} />
-                  <div className="bg-amber-400" style={{ width: pct(pending) }} />
-                  <div className="bg-red-500" style={{ width: pct(failed) }} />
+                  <div className="bg-success-500" style={{ width: pct(installed) }} />
+                  <div className="bg-warning-400" style={{ width: pct(pending) }} />
+                  <div className="bg-danger-500" style={{ width: pct(failed) }} />
                 </div>
               </div>
             ) : (
@@ -222,7 +222,7 @@ export function AppSummaryPlain({ app, actions, headingRef }: SummaryProps) {
   const lic = licensesFor(app)
   const { installed, failed } = app.stats
   const key: Row[] = [
-    ['Installed', n ? <span key="i">{installed} of {n}{failed > 0 && <span className="text-red-600"> · {failed} failed</span>}</span> : <Muted key="i">No devices in scope</Muted>],
+    ['Installed', n ? <span key="i">{installed} of {n}{failed > 0 && <span className="text-danger-600"> · {failed} failed</span>}</span> : <Muted key="i">No devices in scope</Muted>],
     ['Install type', app.installType],
     ['Category', <CategoryName key="c" category={categories.find((c) => c.id === app.categoryId)} />],
   ]
@@ -330,15 +330,15 @@ export function AppSummaryAlt({ app, actions, headingRef }: SummaryProps) {
         {numbers.map((k) => (
           <div key={k.label} className="space-y-1 bg-card px-5 py-3.5 sm:flex-1">
             <dt className="text-xs text-muted-foreground">{k.label}</dt>
-            <dd className={cn('text-xl font-semibold tabular-nums', k.tone === 'amber' && 'text-amber-600', k.tone === 'red' && 'text-red-600')}>
+            <dd className={cn('text-xl font-semibold tabular-nums', k.tone === 'amber' && 'text-warning-600', k.tone === 'red' && 'text-danger-600')}>
               {k.value}
               {k.sub && <span className="ml-1.5 text-xs font-normal text-muted-foreground">{k.sub}</span>}
             </dd>
             {k.bar && n > 0 && (
               <div className="flex h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
-                <div className="bg-emerald-500" style={{ width: `${(installed / n) * 100}%` }} />
-                <div className="bg-amber-400" style={{ width: `${(pending / n) * 100}%` }} />
-                <div className="bg-red-500" style={{ width: `${(failed / n) * 100}%` }} />
+                <div className="bg-success-500" style={{ width: `${(installed / n) * 100}%` }} />
+                <div className="bg-warning-400" style={{ width: `${(pending / n) * 100}%` }} />
+                <div className="bg-danger-500" style={{ width: `${(failed / n) * 100}%` }} />
               </div>
             )}
           </div>
@@ -365,10 +365,10 @@ function useDeviceStatuses(app: LibraryApp) {
 }
 
 const statusDot: Record<DeviceStatus, string> = {
-  Installed: 'bg-emerald-500',
-  Pending: 'bg-amber-400',
-  Failed: 'bg-red-500',
-  'Not installed': 'bg-slate-300',
+  Installed: 'bg-success-500',
+  Pending: 'bg-warning-400',
+  Failed: 'bg-danger-500',
+  'Not installed': 'bg-gray-300',
 }
 
 function Overview({ app, onScope }: { app: LibraryApp; onScope: () => void }) {
@@ -412,7 +412,7 @@ function Overview({ app, onScope }: { app: LibraryApp; onScope: () => void }) {
                 filter === s ? 'border-primary bg-primary/5 text-foreground' : 'text-muted-foreground hover:bg-muted')}>
               {s !== 'All' && <StatusDot className={statusDot[s]} />}
               {s}
-              <span className={cn('tabular-nums', s === 'Failed' ? 'text-red-600' : 'text-foreground', 'font-medium')}>{s === 'All' ? n : count(s)}</span>
+              <span className={cn('tabular-nums', s === 'Failed' ? 'text-danger-600' : 'text-foreground', 'font-medium')}>{s === 'All' ? n : count(s)}</span>
             </button>
           ))}
         </div>
@@ -476,7 +476,7 @@ function RuleList({ title, rules, exclude }: { title: string; rules: Rule[]; exc
       <ul className="divide-y">
         {shown.map((r) => (
           <li key={r.key} className="flex items-center gap-3 py-2.5">
-            <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg border bg-muted/50', exclude && 'border-red-200 bg-red-50 text-red-700')}>
+            <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg border bg-muted/50', exclude && 'border-danger-200 bg-danger-50 text-danger-700')}>
               <r.icon className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
@@ -518,7 +518,7 @@ function ScopeTab({ app, onEdit }: { app: LibraryApp; onEdit: () => void }) {
           <span className="font-semibold tabular-nums">{included.length}</span>
           <span className="text-muted-foreground"> of {platformTotal(app.platform)} {app.platform} devices get it</span>
           {removed.length > 0 && <span className="text-muted-foreground"> · {removed.length} excluded</span>}
-          {short > 0 && <span className="ml-2 inline-flex items-center gap-1 text-xs text-amber-800"><AlertTriangle className="size-3.5" />{short} without a license</span>}
+          {short > 0 && <span className="ml-2 inline-flex items-center gap-1 text-xs text-warning-800"><AlertTriangle className="size-3.5" />{short} without a license</span>}
         </p>
         {(included.length > 0 || removed.length > 0) && (
           <Button variant="outline" size="sm" onClick={() => setAuditing(true)}><ListChecks className="size-4" />View devices</Button>
@@ -618,7 +618,7 @@ function AttributesTab({ app, attrs, onChange }: { app: LibraryApp; attrs: Attrs
         {attributeInfo.map((a) => {
           const edited = attrs[a.key] !== app.attributes[a.key]
           return (
-            <li key={a.key} className={cn('flex items-center justify-between gap-6 px-5 py-3.5 transition-colors', edited && 'bg-amber-50/60')}>
+            <li key={a.key} className={cn('flex items-center justify-between gap-6 px-5 py-3.5 transition-colors', edited && 'bg-warning-50/60')}>
               <label htmlFor={`attr-${a.key}`} className="min-w-0 cursor-pointer">
                 <span className="flex items-center gap-2 text-sm font-medium">
                   {a.label}
@@ -636,7 +636,7 @@ function AttributesTab({ app, attrs, onChange }: { app: LibraryApp; attrs: Attrs
 }
 
 const EditedTag = ({ children = 'Edited' }: { children?: string }) => (
-  <span className="rounded bg-amber-100 px-1.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">{children}</span>
+  <span className="rounded bg-warning-100 px-1.5 text-[10px] font-semibold uppercase tracking-wide text-warning-800">{children}</span>
 )
 
 const DOMAIN = /^(applinks|webcredentials|activitycontinuation|appclips):[a-z0-9-]+(\.[a-z0-9-]+)+(\?mode=developer)?$/i
@@ -670,7 +670,7 @@ function DomainsTab({ app, domains, onChange }: { app: LibraryApp; domains: stri
           {domains.map((x) => {
             const added = !app.associatedDomains.includes(x)
             return (
-              <li key={x} className={cn('flex items-center gap-3 py-2 pl-5 pr-3', added && 'bg-amber-50/60')}>
+              <li key={x} className={cn('flex items-center gap-3 py-2 pl-5 pr-3', added && 'bg-warning-50/60')}>
                 <Globe className="size-4 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate font-mono text-sm">{x}</span>
                 {added && <EditedTag>New</EditedTag>}
@@ -680,7 +680,7 @@ function DomainsTab({ app, domains, onChange }: { app: LibraryApp; domains: stri
           })}
           {/* Removed but not saved yet: shown struck through so the change is visible, with an undo. */}
           {removed.map((x) => (
-            <li key={x} className="flex items-center gap-3 bg-amber-50/60 py-2 pl-5 pr-3">
+            <li key={x} className="flex items-center gap-3 bg-warning-50/60 py-2 pl-5 pr-3">
               <Globe className="size-4 shrink-0 text-muted-foreground/60" />
               <span className="min-w-0 flex-1 truncate font-mono text-sm text-muted-foreground line-through">{x}</span>
               <EditedTag>Removed</EditedTag>
@@ -702,7 +702,7 @@ function SaveBar({ count, where, onDiscard, onSave }: { count: number; where: st
   return (
     <PageFooter>
       <p className="min-w-0 flex-1 truncate text-sm">
-        <span className="font-medium text-amber-800">{count} unsaved {count === 1 ? 'change' : 'changes'}</span>
+        <span className="font-medium text-warning-800">{count} unsaved {count === 1 ? 'change' : 'changes'}</span>
         <span className="text-muted-foreground"> · {where.join(', ')}</span>
       </p>
       <Button variant="outline" onClick={onDiscard}><Undo2 className="size-4" />Discard</Button>
@@ -760,7 +760,7 @@ export function AppDetailsView({ app }: { app: LibraryApp }) {
           {tabs.map((t) => (
             <TabsTrigger key={t.key} value={t.key} className="flex-none px-3">
               {t.label}
-              {((t.key === 'attributes' && attrsDirty) || (t.key === 'domains' && domainsDirty)) && <span className="size-1.5 rounded-full bg-amber-500" aria-label="Unsaved changes" />}
+              {((t.key === 'attributes' && attrsDirty) || (t.key === 'domains' && domainsDirty)) && <span className="size-1.5 rounded-full bg-warning-500" aria-label="Unsaved changes" />}
             </TabsTrigger>
           ))}
         </TabsList>

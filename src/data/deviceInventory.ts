@@ -121,10 +121,10 @@ export function deviceHealth(d: InventoryDevice): DeviceHealth {
 export const healthOrder: DeviceHealth[] = ['Not compliant', 'At risk', 'Not checked in', 'Compliant']
 
 export const HEALTH_META: Record<DeviceHealth, { dot: string; badge: string }> = {
-  Compliant: { dot: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  'At risk': { dot: 'bg-amber-500', badge: 'bg-amber-50 text-amber-700 border-amber-200' },
-  'Not compliant': { dot: 'bg-red-500', badge: 'bg-red-50 text-red-700 border-red-200' },
-  'Not checked in': { dot: 'bg-slate-400', badge: 'bg-slate-50 text-slate-700 border-slate-200' },
+  Compliant: { dot: 'bg-success-500', badge: 'bg-success-50 text-success-700 border-success-200' },
+  'At risk': { dot: 'bg-warning-500', badge: 'bg-warning-50 text-warning-700 border-warning-200' },
+  'Not compliant': { dot: 'bg-danger-500', badge: 'bg-danger-50 text-danger-700 border-danger-200' },
+  'Not checked in': { dot: 'bg-gray-400', badge: 'bg-gray-50 text-gray-700 border-gray-200' },
 }
 
 /** "3h ago", "2d ago" — relative to the prototype's fixed now. */

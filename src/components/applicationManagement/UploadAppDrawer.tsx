@@ -198,7 +198,7 @@ export function UploadAppDrawer({
     product && 'h-11 rounded-[4px] bg-[#1a56db] px-5 font-semibold hover:bg-[#1e40af]',
   )
   const outlineBtn = cn(
-    product && 'h-11 rounded-[4px] border-[#1a56db] px-5 font-semibold text-[#1a56db] hover:bg-blue-50 hover:text-[#1e40af]',
+    product && 'h-11 rounded-[4px] border-[#1a56db] px-5 font-semibold text-[#1a56db] hover:bg-brand-50 hover:text-[#1e40af]',
   )
 
   // ---- the package upload, per installer type ----
@@ -405,7 +405,7 @@ export function UploadAppDrawer({
                   to="/application-management/policies"
                   className={cn(
                     'font-semibold underline underline-offset-2',
-                    product ? 'text-blue-700' : 'text-brand',
+                    product ? 'text-brand-700' : 'text-brand',
                   )}
                 >
                   Policy tab
@@ -519,11 +519,11 @@ function InfoNote({ product, children }: { product: boolean; children: ReactNode
     <div
       className={cn(
         'flex items-start gap-2.5 rounded-lg border px-3.5 py-3 text-sm',
-        product ? 'border-blue-200 bg-blue-50' : 'border-brand/20 bg-brand/5',
+        product ? 'border-brand-200 bg-brand-50' : 'border-brand/20 bg-brand/5',
       )}
     >
-      <Info className={cn('mt-0.5 size-4 shrink-0', product ? 'text-blue-600' : 'text-brand')} />
-      <p className={product ? 'text-blue-900/80' : 'text-muted-foreground'}>{children}</p>
+      <Info className={cn('mt-0.5 size-4 shrink-0', product ? 'text-brand-600' : 'text-brand')} />
+      <p className={product ? 'text-brand-900/80' : 'text-muted-foreground'}>{children}</p>
     </div>
   )
 }
@@ -651,7 +651,7 @@ function SourcePicker({
             </Button>
             {source.fileName ? (
               <span className="flex min-w-0 items-center gap-1.5 text-sm">
-                <Check className="size-3.5 shrink-0 text-emerald-600" />
+                <Check className="size-3.5 shrink-0 text-success-600" />
                 <span className="truncate font-medium text-foreground">{source.fileName}</span>
                 {source.fileSize > 0 && (
                   <span className="shrink-0 text-muted-foreground">· {formatBytes(source.fileSize)}</span>

@@ -15,8 +15,8 @@ import { useAllPolicies } from '@/lib/allPolicies'
 import { peopleGroups } from '@/data/people'
 
 const SOURCE_META = {
-  Directory: { dot: 'bg-blue-500', label: 'Synced from Entra ID' },
-  Local: { dot: 'bg-slate-400', label: 'Local' },
+  Directory: { dot: 'bg-brand-500', label: 'Synced from Entra ID' },
+  Local: { dot: 'bg-gray-400', label: 'Local' },
 } as const
 
 export function UserGroups() {
