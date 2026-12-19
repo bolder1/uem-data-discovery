@@ -26,8 +26,8 @@ describe('Button — IDP look', () => {
   it('draws danger as a red outline', () => {
     has(cls('destructive'), 'idp:bg-transparent', 'idp:text-danger-700', 'idp:border', 'idp:border-danger-500', 'idp:hover:bg-danger-50')
   })
-  it('gives ghost a muted label that darkens on a grey hover', () => {
-    has(cls('ghost'), 'idp:text-muted-foreground', 'idp:hover:bg-accent', 'idp:hover:text-foreground')
+  it('gives ghost a muted label that darkens on a grey hover (via tokens, so a caller colour wins)', () => {
+    has(cls('ghost'), 'text-(--ghost-fg)', 'hover:bg-accent', 'hover:text-(--ghost-hover-fg)')
   })
   it.each(variants)('%s fades to 45 percent when disabled and shows the halo on focus', (v) => {
     has(cls(v), 'idp:disabled:opacity-45', ...IDP_FOCUS.split(' '))

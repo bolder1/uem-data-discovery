@@ -77,7 +77,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-1.5 p-4 idp:px-5 idp:py-4 idp:border-b idp:border-border-subtle", className)}
+      className={cn("flex flex-col gap-1.5 px-(--sheet-px) py-4 idp:border-b idp:border-border-subtle", className)}
       {...props}
     />
   )
@@ -87,7 +87,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-4 idp:flex-row idp:justify-end idp:px-5 idp:py-4 idp:border-t idp:border-border-subtle", className)}
+      className={cn("mt-auto flex flex-col gap-2 px-(--sheet-px) py-4 idp:border-t idp:border-border-subtle", className)}
       {...props}
     />
   )

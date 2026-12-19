@@ -12,13 +12,13 @@ const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90 idp:hover:bg-brand-hover idp:active:bg-brand-active",
         destructive:
-          "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40 idp:bg-transparent idp:text-danger-700 idp:border idp:border-danger-500 idp:hover:bg-danger-50",
+          "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40 idp:bg-transparent idp:text-danger-700 idp:border idp:border-danger-500 idp:hover:bg-danger-50 idp:data-[variant=destructive]:focus-visible:border-danger-500 idp:data-[variant=destructive]:focus-visible:ring-danger-500/20",
         outline:
           "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 idp:shadow-none idp:hover:bg-muted idp:hover:border-border-strong idp:active:bg-accent",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost:
-          "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 idp:text-muted-foreground idp:hover:bg-accent idp:hover:text-foreground",
+          "text-(--ghost-fg) hover:bg-accent hover:text-(--ghost-hover-fg) dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

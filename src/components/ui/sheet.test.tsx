@@ -34,10 +34,10 @@ describe('Sheet — IDP look', () => {
   })
   it('drops the side rule and lifts the panel with a soft shadow', () =>
     has(split(sheetContentClass('right')), 'idp:border-l-0', 'idp:shadow-[0_16px_48px_rgba(33,37,41,0.18)]'))
-  it('rules off the header', () => has(slot('sheet-header'), 'idp:px-5', 'idp:py-4', 'idp:border-b', 'idp:border-border-subtle'))
+  it('rules off the header', () => has(slot('sheet-header'), 'px-(--sheet-px)', 'py-4', 'idp:border-b', 'idp:border-border-subtle'))
   it('sets the title at 16px', () => has(slot('sheet-title'), 'idp:text-base'))
-  it('puts footer actions on the right above a hairline', () =>
-    has(slot('sheet-footer'), 'idp:flex-row', 'idp:justify-end', 'idp:px-5', 'idp:py-4', 'idp:border-t', 'idp:border-border-subtle'))
+  it('puts a hairline above the footer (callers keep their own alignment)', () =>
+    has(slot('sheet-footer'), 'px-(--sheet-px)', 'py-4', 'idp:border-t', 'idp:border-border-subtle'))
   it('draws close as a 34px square button with a grey hover', () =>
     has(split(SHEET_CLOSE_CLASS), 'idp:size-ctl-sm', 'idp:inline-flex', 'idp:items-center', 'idp:justify-center', 'idp:rounded-md', 'idp:hover:bg-accent'))
 })
