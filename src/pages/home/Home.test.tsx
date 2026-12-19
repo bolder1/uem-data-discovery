@@ -32,3 +32,45 @@ describe('Home — Current look is pinned', () => {
   it('sample tenant', () => expect(currentMarkup(render('sample'))).toMatchSnapshot())
   it('new tenant', () => expect(currentMarkup(render('new'))).toMatchSnapshot())
 })
+
+const tags = (h: string, pred: (t: string) => boolean) => [...h.matchAll(/<[a-z][^>]*>/g)].map((m) => m[0]).filter(pred)
+const solidButtons = (h: string) => tags(h, (t) => /data-slot="button"/.test(t) && /data-variant="default"/.test(t))
+
+describe('Home — IDP look', () => {
+  it('rows are 52px tall, split by subtle hairlines', () => {
+    const h = render('sample', true)
+    const lists = tags(h, (t) => t.startsWith('<ul') && t.includes('divide-y'))
+    expect(lists.length).toBeGreaterThan(0)
+    for (const l of lists) expect(l).toContain('idp:divide-border-subtle')
+    const rows = tags(h, (t) => t.startsWith('<li') && /px-5 py-[34]/.test(t))
+    expect(rows.length).toBeGreaterThan(0)
+    for (const r of rows) {
+      expect(r).toContain('idp:min-h-13')
+      expect(r).toMatch(/ (idp:)?py-3\b/) // 12px top and bottom under IDP
+    }
+  })
+  it('an established tenant has no solid button', () => {
+    const h = render('sample', true)
+    expect(h).toContain('>Start<')
+    expect(solidButtons(h)).toEqual([])
+  })
+  it('a new tenant has exactly one solid button: the next step', () => {
+    const h = render('new', true)
+    expect(h).toContain('Get started')
+    const solid = solidButtons(h)
+    expect(solid).toHaveLength(1)
+    expect(h).toMatch(/data-variant="default"[^>]*><a[^>]*>Resume setup|<a[^>]*data-variant="default"[^>]*>Resume setup/)
+  })
+  it('empty states are compact', () => {
+    const h = render('new', true)
+    const empties = tags(h, (t) => t.includes('m-4'))
+    expect(empties).toHaveLength(2)
+    for (const e of empties) expect(e).toContain('py-8')
+  })
+  it('tile hover still shows under IDP', () => {
+    const h = render('sample', true)
+    const cards = tags(h, (t) => t.includes('group-hover:border-foreground/20'))
+    expect(cards).toHaveLength(4)
+    for (const c of cards) expect(c).toContain('idp:group-hover:border-foreground/20')
+  })
+})
