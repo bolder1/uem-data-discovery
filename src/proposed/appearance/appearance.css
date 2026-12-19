@@ -1,0 +1,123 @@
+/*
+  Proposed console: Appearance. Every rule here needs [data-appearance] on <html>, which only the
+  Proposed shell sets (and removes on leaving), so Today never matches any of it.
+*/
+
+html[data-appearance] {
+  font-size: var(--app-font-size, 100%);
+}
+
+/* --- Dark ---------------------------------------------------------------------------------- */
+html[data-appearance].dark {
+  color-scheme: dark;
+
+  --background: 222 47% 7%;
+  --foreground: 210 40% 96%;
+  --card: 222 40% 11%;
+  --card-foreground: 210 40% 96%;
+  --popover: 222 40% 11%;
+  --popover-foreground: 210 40% 96%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 217 33% 17%;
+  --secondary-foreground: 210 40% 96%;
+  --muted: 217 33% 17%;
+  --muted-foreground: 215 20% 65%;
+  --accent: 217 33% 19%;
+  --accent-foreground: 210 40% 96%;
+  --border: 217 26% 22%;
+  --input: 217 26% 24%;
+  --success: 142 60% 50%;
+  --warning: 38 92% 56%;
+  --danger: 0 80% 62%;
+  --destructive: 0 72% 55%;
+  --sidebar: 222 44% 9%;
+  --sidebar-foreground: 214 32% 86%;
+  --sidebar-muted: 215 20% 60%;
+  --sidebar-accent: 217 33% 17%;
+  --sidebar-accent-foreground: 210 40% 96%;
+  --sidebar-border: 217 26% 18%;
+
+  /* Pages that use Tailwind's slate and white directly follow the dark canvas too. */
+  --color-white: hsl(222 40% 11%);
+  --color-slate-50: oklch(0.21 0.03 265);
+  --color-slate-100: oklch(0.25 0.03 265);
+  --color-slate-200: oklch(0.31 0.03 265);
+  --color-slate-300: oklch(0.4 0.03 265);
+  --color-slate-400: oklch(0.55 0.03 265);
+  --color-slate-500: oklch(0.65 0.03 265);
+  --color-slate-600: oklch(0.75 0.02 265);
+  --color-slate-700: oklch(0.83 0.02 265);
+  --color-slate-800: oklch(0.9 0.01 265);
+  --color-slate-900: oklch(0.95 0.01 265);
+  --color-slate-950: oklch(0.98 0 0);
+}
+
+/* --- Sidebar tint ---------------------------------------------------------------------------- */
+html[data-sidebar='tinted']:not(.dark) {
+  --sidebar: var(--accent);
+  --sidebar-border: 214 32% 88%;
+}
+
+/* --- Density --------------------------------------------------------------------------------- */
+html[data-density='compact'] [data-slot='table-head'] {
+  height: 2rem;
+}
+html[data-density='compact'] [data-slot='table-cell'] {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+html[data-density='compact'] [data-slot='card'] {
+  gap: 1rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+/* --- Corners --------------------------------------------------------------------------------- */
+html[data-corners='square'] {
+  --radius: 0.25rem;
+}
+
+/* --- Accessibility --------------------------------------------------------------------------- */
+html[data-contrast='high']:not(.dark) {
+  --muted-foreground: 215 25% 30%;
+  --border: 214 25% 70%;
+  --input: 214 25% 65%;
+  --sidebar-muted: 215 25% 30%;
+}
+html[data-contrast='high'].dark {
+  --muted-foreground: 214 32% 85%;
+  --border: 217 20% 45%;
+}
+
+html[data-underline='true'] main a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+html[data-reduce-motion='true'] *,
+html[data-reduce-motion='true'] *::before,
+html[data-reduce-motion='true'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Status colours a red-green colour-blind admin can tell apart: blue for good, orange for bad.
+   Every status still carries its label. */
+html[data-safe-status='true'] {
+  --success: 211 90% 45%;
+  --danger: 24 95% 48%;
+  --destructive: 24 95% 48%;
+  --color-emerald-500: oklch(0.6 0.17 250);
+  --color-emerald-600: oklch(0.52 0.17 250);
+  --color-green-500: oklch(0.6 0.17 250);
+  --color-green-600: oklch(0.52 0.17 250);
+  --color-red-500: oklch(0.68 0.19 50);
+  --color-red-600: oklch(0.62 0.19 45);
+}
+
+/* --- Tables ---------------------------------------------------------------------------------- */
+html[data-stripes='true'] [data-slot='table-body'] [data-slot='table-row']:nth-child(even) {
+  background-color: hsl(var(--muted) / 0.6);
+}

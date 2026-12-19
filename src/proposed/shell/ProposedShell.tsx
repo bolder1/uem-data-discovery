@@ -6,11 +6,13 @@ import { PageFooterSlot } from '@/components/layout/PageFooter'
 import { ProposedRail, ProposedRailNav, type HiddenSections } from './ProposedRail'
 import { ProposedTopbar } from './ProposedTopbar'
 import { SearchDialog } from '../search/SearchDialog'
+import { useAppliedAppearance } from '../appearance/appearance'
 
 const NONE: HiddenSections = new Set()
 
 /** The Proposed console's frame: same geometry as Today's AppShell, its own rail and top bar. */
 export function ProposedShell() {
+  useAppliedAppearance()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const wide = useMatches().some((m) => (m.handle as { wide?: boolean } | undefined)?.wide)
