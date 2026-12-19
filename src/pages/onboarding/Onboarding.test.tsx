@@ -14,6 +14,7 @@ vi.mock('@/lib/designVariant', async (orig) => ({ ...(await orig<typeof import('
 const { Welcome } = await import('./Welcome')
 const { GuidedSetup } = await import('./GuidedSetup')
 const { SignedOut } = await import('./SignedOut')
+const { IDP_CHOICE_OFF, IDP_CHOICE_ON } = await import('@/components/ui/look')
 
 /** Current markup, with React's generated ids made stable. */
 const currentMarkup = (h: string) => stripIdp(h).replace(/radix-_R_[A-Za-z0-9]*_/g, 'radix-id')
@@ -51,4 +52,52 @@ describe('Onboarding — Current look is pinned', () => {
   it('Guided setup, approve', () => expect(currentMarkup(setup(STATES.approve))).toMatchSnapshot())
   it('Guided setup, done', () => expect(currentMarkup(setup(STATES.done))).toMatchSnapshot())
   it('Signed out', () => expect(currentMarkup(render(<SignedOut />))).toMatchSnapshot())
+})
+
+/** The opening tags of every solid (default-variant) button. */
+const solid = (h: string) => h.match(/<button[^>]*data-variant="default"[^>]*>/g) ?? []
+/** A button's opening tag, found by its text. */
+const button = (h: string, text: string) => h.match(new RegExp(`<button[^>]*>(?:(?!</button>).)*${text}`))?.[0].match(/^<button[^>]*>/)?.[0] ?? ''
+
+describe('Guided setup — IDP look', () => {
+  it('before the download, Download is the one solid button and Continue is outline and disabled', () => {
+    const h = setup(STATES.agent, { idp: true })
+    expect(button(h, 'Download for Windows')).toContain('data-variant="default"')
+    const next = button(h, 'Continue')
+    expect(next).toContain('data-variant="outline"')
+    expect(next).toMatch(/disabled=""/)
+    expect(solid(h)).toHaveLength(1)
+  })
+  it('after the download, Download again is outline and Continue is the one solid button', () => {
+    const h = setup(STATES.downloaded, { idp: true, step: 0 })
+    expect(button(h, 'Download again')).toContain('data-variant="outline"')
+    expect(button(h, 'Continue')).toContain('data-variant="default"')
+    expect(solid(h)).toHaveLength(1)
+  })
+  it('keeps at most one solid button on every other step', () => {
+    expect(solid(setup(STATES.token, { idp: true }))).toHaveLength(1)
+    expect(solid(setup(STATES.token, { idp: true, step: 2 }))).toHaveLength(0)
+    expect(solid(setup(STATES.approve, { idp: true }))).toHaveLength(0)
+    expect(solid(setup(STATES.done, { idp: true }))).toHaveLength(1)
+  })
+  it('gives every step heading the IDP title weight and a quiet description', () => {
+    const pages = [setup(STATES.agent, { idp: true }), setup(STATES.token, { idp: true }), setup(STATES.token, { idp: true, step: 2 }), setup(STATES.approve, { idp: true }), setup(STATES.done, { idp: true })]
+    for (const h of pages) {
+      expect(h).toMatch(/<h1 class="[^"]*idp:font-bold[^"]*">/)
+      expect(h).toMatch(/<\/h1><p class="[^"]*idp:text-text-tertiary[^"]*">/)
+    }
+  })
+  it('numbers the install steps with Stepper discs', () => {
+    const discs = setup(STATES.token, { idp: true }).match(/<li class="flex gap-3"><span class="[^"]*">\d</g) ?? []
+    expect(discs).toHaveLength(3)
+    for (const d of discs) expect(d).toContain('idp:bg-gray-500 idp:text-white idp:text-[13px]')
+  })
+  it('marks a picked starter policy with the IDP selected look', () => {
+    const h = setup(STATES.token, { idp: true, step: 2 })
+    expect(h).toMatch(new RegExp(`aria-pressed="true" class="[^"]*${IDP_CHOICE_ON}`))
+    expect(h).toMatch(new RegExp(`aria-pressed="false" class="[^"]*${IDP_CHOICE_OFF.replace('/', '\\/')}`))
+  })
+  it('keeps the done check green', () => {
+    expect(setup(STATES.done, { idp: true })).toMatch(/<svg[^>]*class="lucide lucide-circle-check [^"]*text-success-600/)
+  })
 })

@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { StatusDot, Stepper } from '@/components/common'
 import { cn } from '@/lib/utils'
+import { useIsIdp } from '@/lib/look'
+import { IDP_CHOICE_OFF, IDP_CHOICE_ON, IDP_FOCUS } from '@/components/ui/look'
 import { AgentWindow, OnboardingFrame, RequestRow, SimulateButton, TokenKey } from '@/components/onboarding/parts'
 import { PLATFORMS } from '@/lib/gettingStarted'
 import { policyTemplates } from '@/data/policyCatalog'
@@ -28,7 +30,7 @@ function Numbered({ items }: { items: string[] }) {
     <ol className="space-y-3">
       {items.map((s, i) => (
         <li key={i} className="flex gap-3">
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold tabular-nums text-muted-foreground">{i + 1}</span>
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold tabular-nums text-muted-foreground idp:bg-gray-500 idp:text-white idp:text-[13px] idp:font-medium">{i + 1}</span>
           <p className="pt-0.5 text-sm text-foreground">{s}</p>
         </li>
       ))}
@@ -39,6 +41,7 @@ function Numbered({ items }: { items: string[] }) {
 /** `initialStep` opens a given step (tests only; the route passes nothing, so the step follows the state). */
 export function GuidedSetup({ initialStep }: { initialStep?: number } = {}) {
   const navigate = useNavigate()
+  const idp = useIsIdp()
   const s = useOnboarding()
   const st = stage(s)
   const [step, setStep] = useState(initialStep ?? STEP_FOR[st])
@@ -59,12 +62,12 @@ export function GuidedSetup({ initialStep }: { initialStep?: number } = {}) {
   const others = PLATFORMS.filter((p) => p.id !== 'windows' && s.answers.platforms.includes(p.id))
   const bulk = s.answers.fleet && s.answers.fleet !== 'small'
 
-  const footer = (next: { label: string; disabled?: boolean; onClick: () => void } | null) => (
+  const footer = (next: { label: string; disabled?: boolean; variant?: 'default' | 'outline'; onClick: () => void } | null) => (
     <div className="flex items-center gap-2 border-t pt-5">
       {step > 0 && step < 4 && <Button variant="ghost" onClick={() => setStep(step - 1)}><ArrowLeft className="size-4" />Back</Button>}
       <div className="ml-auto flex items-center gap-2">
         {step < 4 && <Button variant="ghost" onClick={later}>I’ll do this later</Button>}
-        {next && <Button disabled={next.disabled} onClick={next.onClick}>{next.label}</Button>}
+        {next && <Button variant={next.variant ?? 'default'} disabled={next.disabled} onClick={next.onClick}>{next.label}</Button>}
       </div>
     </div>
   )
@@ -77,8 +80,8 @@ export function GuidedSetup({ initialStep }: { initialStep?: number } = {}) {
         {step === 0 && (
           <Card className="gap-6 p-6">
             <div className="space-y-1">
-              <h1 className="text-xl font-semibold tracking-tight">Get the miniOrange agent</h1>
-              <p className="text-sm text-muted-foreground">Every Windows PC needs it. Without the agent a PC can’t report in or be protected.</p>
+              <h1 className="text-xl font-semibold tracking-tight idp:font-bold">Get the miniOrange agent</h1>
+              <p className="text-sm text-muted-foreground idp:text-text-tertiary">Every Windows PC needs it. Without the agent a PC can’t report in or be protected.</p>
             </div>
             <ul className="grid gap-3 sm:grid-cols-3">
               {[
@@ -101,15 +104,16 @@ export function GuidedSetup({ initialStep }: { initialStep?: number } = {}) {
             {bulk && (
               <p className="text-sm text-muted-foreground">Rolling out to many PCs? After this first one, use the install package in Settings › Agent deployment.</p>
             )}
-            {footer({ label: 'Continue', disabled: !s.agentDownloaded, onClick: () => setStep(1) })}
+            {/* Under IDP the step keeps one solid button: Download until it's done, then Continue. */}
+            {footer({ label: 'Continue', disabled: !s.agentDownloaded, variant: idp && !s.agentDownloaded ? 'outline' : 'default', onClick: () => setStep(1) })}
           </Card>
         )}
 
         {step === 1 && (
           <Card className="gap-6 p-6">
             <div className="space-y-1">
-              <h1 className="text-xl font-semibold tracking-tight">Install it on one PC</h1>
-              <p className="text-sm text-muted-foreground">Start with your own PC. It’s the quickest way to see everything work.</p>
+              <h1 className="text-xl font-semibold tracking-tight idp:font-bold">Install it on one PC</h1>
+              <p className="text-sm text-muted-foreground idp:text-text-tertiary">Start with your own PC. It’s the quickest way to see everything work.</p>
             </div>
             <div className="grid gap-8 md:grid-cols-[1fr_18rem]">
               <Numbered items={[
@@ -127,8 +131,8 @@ export function GuidedSetup({ initialStep }: { initialStep?: number } = {}) {
           <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
             <Card className="gap-6 p-6">
               <div className="space-y-1">
-                <h1 className="text-xl font-semibold tracking-tight">Connect the PC with your token key</h1>
-                <p className="text-sm text-muted-foreground">Paste this key into the agent and select Connect. The PC then asks you to approve it.</p>
+                <h1 className="text-xl font-semibold tracking-tight idp:font-bold">Connect the PC with your token key</h1>
+                <p className="text-sm text-muted-foreground idp:text-text-tertiary">Paste this key into the agent and select Connect. The PC then asks you to approve it.</p>
               </div>
               <TokenKey />
               <div className="rounded-lg border border-dashed p-4">
@@ -150,7 +154,7 @@ export function GuidedSetup({ initialStep }: { initialStep?: number } = {}) {
                   {templates.map((t) => (
                     <button key={t.id} type="button" aria-pressed={s.template === t.id}
                       onClick={() => onboardingActions.chooseTemplate(s.template === t.id ? null : t.id)}
-                      className={cn('w-full rounded-lg border p-3 text-left transition-colors', s.template === t.id ? 'border-brand/40 bg-brand/5' : 'hover:bg-secondary/60')}>
+                      className={cn('w-full rounded-lg border p-3 text-left transition-colors', s.template === t.id ? 'border-brand/40 bg-brand/5' : 'hover:bg-secondary/60', s.template === t.id ? IDP_CHOICE_ON : IDP_CHOICE_OFF, IDP_FOCUS)}>
                       <span className="block text-sm font-medium">{t.label}</span>
                       <span className="mt-0.5 block text-xs text-muted-foreground">{t.summary}</span>
                     </button>
@@ -175,8 +179,8 @@ export function GuidedSetup({ initialStep }: { initialStep?: number } = {}) {
         {step === 3 && (
           <Card className="gap-6 p-6">
             <div className="space-y-1">
-              <h1 className="text-xl font-semibold tracking-tight">Approve the PC</h1>
-              <p className="text-sm text-muted-foreground">Approve only PCs you recognise. Requests also reach you by email and in notifications.</p>
+              <h1 className="text-xl font-semibold tracking-tight idp:font-bold">Approve the PC</h1>
+              <p className="text-sm text-muted-foreground idp:text-text-tertiary">Approve only PCs you recognise. Requests also reach you by email and in notifications.</p>
             </div>
             <div className="grid gap-8 md:grid-cols-[1fr_18rem]">
               <Card className="gap-0 divide-y self-start py-0">
@@ -195,8 +199,8 @@ export function GuidedSetup({ initialStep }: { initialStep?: number } = {}) {
             <div className="flex items-start gap-4">
               <CheckCircle2 className="size-10 shrink-0 text-success-600" aria-hidden />
               <div className="space-y-1">
-                <h1 className="text-xl font-semibold tracking-tight">{first.device} is protected</h1>
-                <p className="text-sm text-muted-foreground">Your first PC is in. It shows in Devices and reports in every few minutes.</p>
+                <h1 className="text-xl font-semibold tracking-tight idp:font-bold">{first.device} is protected</h1>
+                <p className="text-sm text-muted-foreground idp:text-text-tertiary">Your first PC is in. It shows in Devices and reports in every few minutes.</p>
               </div>
             </div>
             <div className="grid gap-8 md:grid-cols-[1fr_18rem]">
