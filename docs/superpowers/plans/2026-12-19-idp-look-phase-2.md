@@ -51,7 +51,7 @@
 
 - [ ] **Step 1: Write the failing test** in `tokens.test.ts`: `it('defines the idp variant on the look attribute')`, asserting the CSS contains `@custom-variant idp (&:is([data-look='idp'] *));`.
 - [ ] **Step 2: Run** `npx vitest run src/lib/tokens.test.ts`. Expected: 1 failed.
-- [ ] **Step 3: Add the variant** to `index.css`. It uses `:is`, not `:where`, so an `idp:` class outranks the same utility without the variant, including its `hover:` form.
+- [ ] **Step 3: Add the variant** to `index.css`. It uses `:is`, not `:where`, so an `idp:` class outranks the same utility without the variant, including its `hover:` form. In the same step, map `--color-focus-halo: var(--focus-halo)` in `@theme inline`, since Phase 1 defined the token but not its utility. Add a `tokens.test.ts` assertion for that line too.
 - [ ] **Step 4: Write `classes.test-utils.ts`** with the three helpers above (use `react-dom/server` and a regex over `data-slot="…" … class="…"`; the order of attributes React emits is `data-slot` before `class`).
 - [ ] **Step 5: Run** `npx vitest run`. Expected: all pass.
 - [ ] **Step 6: Commit** `IDP look: idp: variant, class-test helpers, owner decisions recorded`.
