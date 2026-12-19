@@ -26,3 +26,28 @@ describe('Enroll devices — Current look is pinned', () => {
   it('arriving from Welcome', () => expect(currentMarkup(html('/?platform=windows&from=welcome'))).toMatchSnapshot())
   it('new tenant', () => expect(currentMarkup(html('/?platform=windows', { empty: true }))).toMatchSnapshot())
 })
+
+describe('Enroll devices — IDP look', () => {
+  it('styles the platform picker as IDP line tabs', () => {
+    const h = html('/?platform=windows', { idp: true })
+    expect(h).toMatch(/role="tablist" aria-label="Platform" class="[^"]*idp:border-border-subtle/)
+    const tabs = h.match(/<button type="button" role="tab" aria-selected="(true|false)" class="[^"]*"/g) ?? []
+    expect(tabs).toHaveLength(5)
+    const [on, ...rest] = [...tabs.filter((t) => t.includes('"true"')), ...tabs.filter((t) => t.includes('"false"'))]
+    expect(on).toContain('idp:text-primary')
+    for (const t of rest) expect(t).toContain('idp:text-text-tertiary')
+  })
+  it('numbers the steps with Stepper discs', () => {
+    const discs = html('/?platform=macos', { idp: true }).match(/<span class="[^"]*rounded-full[^"]*idp:size-6[^"]*">\d</g) ?? []
+    expect(discs).toHaveLength(3)
+    for (const d of discs) expect(d).toContain('idp:bg-gray-500 idp:text-white idp:text-[13px]')
+  })
+  it('puts a notice Callout in place of the steps when a prerequisite is missing', () => {
+    const h = html('/?platform=android', { idp: true })
+    expect(h).toMatch(/class="[^"]*bg-warning-50 text-warning-900[^"]*"/)
+    expect(h).toMatch(/<strong class="[^"]*">Finish “Bind Android Enterprise” first<\/strong>/)
+    expect(h).toContain('Android can’t enroll until then.')
+    expect(h).toMatch(/href="\/getting-started"[^>]*>Set it up/)
+    expect(h).not.toContain('<ol')
+  })
+})

@@ -14,7 +14,8 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem,
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { AuditStamp, OsLogo, PageHeader, StatusDot } from '@/components/common'
+import { AuditStamp, Callout, OsLogo, PageHeader, StatusDot } from '@/components/common'
+import { useIsIdp } from '@/lib/look'
 import { cn } from '@/lib/utils'
 import { formatDate } from '@/lib/format'
 import { useEmptyTenant } from '@/lib/designVariant'
@@ -124,12 +125,14 @@ function StepCard({ n, step, done, children }: { n: number; step: Step; done?: b
     <li className="flex min-w-0 flex-col gap-3 p-5">
       <div className="flex items-center gap-2.5">
         <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums',
-          done ? 'bg-brand text-brand-foreground' : 'bg-secondary text-muted-foreground')}>
-          {done ? <Check className="size-3.5" strokeWidth={3} aria-label="Done" /> : n}
+          done ? 'bg-brand text-brand-foreground' : 'bg-secondary text-muted-foreground',
+          // IDP: the Create policy Stepper's discs.
+          'idp:size-6', done ? 'idp:bg-primary idp:text-primary-foreground' : 'idp:bg-gray-500 idp:text-white', 'idp:text-[13px] idp:font-medium')}>
+          {done ? <Check className="size-3.5 idp:size-3" strokeWidth={3} aria-label="Done" /> : n}
         </span>
         <p className="text-sm font-medium text-foreground">{step.title}</p>
       </div>
-      {step.detail && <p className="-mt-1 pl-[34px] text-sm text-muted-foreground">{step.detail}</p>}
+      {step.detail && <p className="-mt-1 pl-[34px] text-sm text-muted-foreground idp:text-text-tertiary">{step.detail}</p>}
       {children && <div className="pl-[34px]">{children}</div>}
     </li>
   )
@@ -139,6 +142,7 @@ const NO_GROUP = 'none'
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 export function Enrollment() {
+  const idp = useIsIdp()
   const newTenant = useEmptyTenant()
   const { state } = useGettingStarted()
   const groups = useDeviceGroups()
@@ -254,13 +258,13 @@ export function Enrollment() {
       )}
 
       <Card className="gap-0 overflow-hidden py-0">
-        <div role="tablist" aria-label="Platform" className="flex gap-1 overflow-x-auto overflow-y-hidden border-b px-3 pt-2">
+        <div role="tablist" aria-label="Platform" className="flex gap-1 overflow-x-auto overflow-y-hidden border-b px-3 pt-2 idp:border-border-subtle">
           {ordered.map((p) => {
             const selected = p.id === platform
             return (
               <button key={p.id} type="button" role="tab" aria-selected={selected} onClick={() => pickPlatform(p.id)}
                 className={cn('relative -mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 pb-2.5 pt-1.5 text-sm transition-colors',
-                  selected ? 'border-brand font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
+                  selected ? 'border-brand font-medium text-foreground idp:text-primary' : 'border-transparent text-muted-foreground hover:text-foreground idp:text-text-tertiary')}>
                 <OsLogo platform={p.id} muted={!selected} className="size-[18px]" />
                 {p.label}
                 {!ready(p.id) && <span className="size-1.5 rounded-full bg-warning-500" aria-label="Setup needed" />}
@@ -270,7 +274,16 @@ export function Enrollment() {
           {group && <span className="ml-auto self-center pb-2 text-xs text-muted-foreground">Lands in {group.name}</span>}
         </div>
 
-        {blocked && req ? (
+        {blocked && req && idp ? (
+          <div className="p-5">
+            <Callout tone="notice" title={`Finish “${stepTitle(req)}” first`}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span>{label} can’t enroll until then.</span>
+                <Button asChild size="sm"><Link to="/getting-started">Set it up</Link></Button>
+              </div>
+            </Callout>
+          </div>
+        ) : blocked && req ? (
           <div className="flex flex-wrap items-center gap-4 px-5 py-6">
             <StatusDot className="bg-warning-500" />
             <p className="flex-1 text-sm"><span className="font-medium">Finish “{stepTitle(req)}” first.</span> <span className="text-muted-foreground">{label} can’t enroll until then.</span></p>
