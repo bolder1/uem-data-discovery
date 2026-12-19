@@ -1,13 +1,14 @@
 import { useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { setStoredConsole, useConsoleVersion, type ConsoleVersion } from '@/lib/consoleVersion'
+import { proposedStartPage } from '@/proposed/appearance/appearance'
 
-const OPTIONS: { value: ConsoleVersion; label: string; to: string }[] = [
-  { value: 'today', label: 'Today', to: '/' },
-  { value: 'proposed', label: 'Proposed', to: '/p' },
+const OPTIONS: { value: ConsoleVersion; label: string; to: () => string }[] = [
+  { value: 'today', label: 'Today', to: () => '/' },
+  { value: 'proposed', label: 'Proposed', to: proposedStartPage },
 ]
 
-/** Today · Proposed. Each goes to that console's home and is remembered for the next visit to "/". */
+/** Today · Proposed. Each goes to that console's start page and is remembered for the next visit to "/". */
 export function ConsoleSwitch() {
   const current = useConsoleVersion()
   const navigate = useNavigate()
@@ -24,7 +25,7 @@ export function ConsoleSwitch() {
             onClick={() => {
               if (on) return
               setStoredConsole(o.value)
-              navigate(o.to)
+              navigate(o.to())
             }}
             className={cn(
               'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',

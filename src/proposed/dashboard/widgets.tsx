@@ -1,10 +1,10 @@
 // What each widget draws, and the rows its Download CSV gives. Both read the same WidgetData.
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router'
 import { CheckCircle2, Circle } from 'lucide-react'
 import { HEALTH_META, checkInLabel } from '@/data/deviceInventory'
 import { cn } from '@/lib/utils'
-import { BarList, BigNumber, Columns, Ring, Split } from './charts'
+import { BarList, BigNumber, Columns, Ring, Rows, Split } from './charts'
 import type { WidgetType } from './catalog'
 import type { WidgetData } from './widgetData'
 
@@ -16,29 +16,6 @@ interface WidgetImpl {
 }
 
 const slices = (rows: { label: string; count: number }[]): Csv => [['Label', 'Count'], ...rows.map((r) => [r.label, r.count])]
-
-function Rows({ items, empty }: { items: { key: string; main: ReactNode; side?: ReactNode; to?: string }[]; empty: string }) {
-  if (items.length === 0) return <p className="py-6 text-center text-sm text-muted-foreground">{empty}</p>
-  return (
-    <ul className="-mx-1 divide-y">
-      {items.map((i) => (
-        <li key={i.key}>
-          {i.to ? (
-            <Link to={i.to} className="flex items-center gap-3 rounded px-1 py-2 text-sm hover:bg-secondary/60">
-              <span className="min-w-0 flex-1 truncate">{i.main}</span>
-              {i.side && <span className="shrink-0 text-xs text-muted-foreground">{i.side}</span>}
-            </Link>
-          ) : (
-            <div className="flex items-center gap-3 px-1 py-2 text-sm">
-              <span className="min-w-0 flex-1 truncate">{i.main}</span>
-              {i.side && <span className="shrink-0 text-xs text-muted-foreground">{i.side}</span>}
-            </div>
-          )}
-        </li>
-      ))}
-    </ul>
-  )
-}
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 const NOT_YET = <p className="py-6 text-center text-sm text-muted-foreground">Turn on the self-service portal to see this.</p>

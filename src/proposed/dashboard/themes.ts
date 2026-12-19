@@ -7,3 +7,5 @@ export const THEMES: Record<ThemeId, { label: string; description: string; class
   contrast: { label: 'Contrast', description: 'Stronger borders and headings.', className: 'dash-theme-contrast' },
   soft: { label: 'Soft accent', description: 'A light wash of the accent colour.', className: 'dash-theme-soft' },
 }
+
+export const THEME_OPTIONS = Object.entries(THEMES) as [ThemeId, (typeof THEMES)[ThemeId]][]

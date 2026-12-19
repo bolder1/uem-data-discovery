@@ -243,3 +243,12 @@ export function useAppliedAppearance(): void {
     }
   }, [a])
 }
+
+/** Where entering the Proposed console lands: the start page picked in Appearance, Home by default. */
+export function proposedStartPage(): string {
+  try {
+    return loadAppearance(localStorage.getItem(APPEARANCE_KEY)).startPage
+  } catch {
+    return DEFAULT_APPEARANCE.startPage
+  }
+}

@@ -1,0 +1,17 @@
+/* Dashboard themes: overrides on the board container only (see themes.ts). */
+.dash-theme-slate {
+  background-color: color-mix(in oklab, var(--color-slate-500) 12%, transparent);
+}
+.dash-theme-contrast {
+  background-color: color-mix(in oklab, var(--color-slate-500) 6%, transparent);
+}
+.dash-theme-contrast section[aria-label] {
+  border-color: var(--color-slate-400);
+  box-shadow: none;
+}
+.dash-theme-contrast section[aria-label] h3 {
+  font-weight: 700;
+}
+.dash-theme-soft {
+  background-color: color-mix(in oklab, hsl(var(--brand)) 7%, transparent);
+}

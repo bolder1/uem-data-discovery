@@ -36,7 +36,7 @@ export function useDashboards() {
 
   /** Outside Customize: saves at once (range, theme). Inside: becomes an undoable step. */
   const update = (fn: (d: Dashboard) => Dashboard) => {
-    if (edit) setEdit(push(edit, fn(edit.present)))
+    if (edit) setEdit((h) => (h ? push(h, fn(h.present)) : h))
     else save(dashboards.map((d) => (d.id === saved.id ? fn(d) : d)))
   }
 
@@ -56,8 +56,8 @@ export function useDashboards() {
       setEdit(null)
     },
     cancel: () => setEdit(null),
-    undo: () => edit && setEdit(undo(edit)),
-    redo: () => edit && setEdit(redo(edit)),
+    undo: () => setEdit((h) => (h ? undo(h) : h)),
+    redo: () => setEdit((h) => (h ? redo(h) : h)),
     create: (name: string, layoutId: LayoutDef['id']) => {
       const layout = LAYOUTS.find((l) => l.id === layoutId) ?? LAYOUTS[LAYOUTS.length - 1]
       const d: Dashboard = { id: uid('dash'), name: name.trim() || layout.name, rows: layout.build(), theme: 'default', range: '7d' }
