@@ -1,0 +1,29 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`PageFooter — Current look is pinned > compact 1`] = `
+{
+  "inner": "mx-auto flex w-full items-center gap-3 px-4 sm:px-6 h-12 max-w-7xl",
+  "outer": "border-t bg-card",
+}
+`;
+
+exports[`PageFooter — Current look is pinned > default 1`] = `
+{
+  "inner": "mx-auto flex w-full items-center gap-3 px-4 sm:px-6 h-16 max-w-7xl",
+  "outer": "border-t bg-card",
+}
+`;
+
+exports[`PageFooter — Current look is pinned > wide 1`] = `
+{
+  "inner": "mx-auto flex w-full items-center gap-3 px-4 sm:px-6 h-16",
+  "outer": "border-t bg-card",
+}
+`;
+
+exports[`PageFooter — Current look is pinned > wide compact 1`] = `
+{
+  "inner": "mx-auto flex w-full items-center gap-3 px-4 sm:px-6 h-12",
+  "outer": "border-t bg-card",
+}
+`;
