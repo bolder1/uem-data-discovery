@@ -25,3 +25,25 @@ describe('Patches — Current look is pinned', () => {
   it('no matches', () => expect(currentMarkup(html('/?q=zzz'))).toMatchSnapshot())
   it('new tenant', () => expect(currentMarkup(html('/', { empty: true }))).toMatchSnapshot())
 })
+
+describe('Patches — IDP look', () => {
+  it('puts search, Severity and Platform in a PageBar, without the count or Clear filters', () => {
+    const h = html('/?severity=Critical', { idp: true })
+    const bar = h.slice(h.indexOf('data-slot="page-bar"'), h.indexOf('<table'))
+    expect(bar).toMatch(/placeholder="Search updates" aria-label="Search patches"/)
+    for (const l of ['aria-label="Severity"', 'aria-label="Platform"']) expect(bar).toContain(l)
+    expect(bar).not.toMatch(/\d+ updates|Clear filters/)
+  })
+  it('uses the shared row menu, an sr-only action header and the pager', () => {
+    const h = html('/', { idp: true })
+    expect(h).toContain('lucide-ellipsis-vertical')
+    expect(h).not.toContain('lucide-ellipsis"')
+    expect(h).toMatch(/<th[^>]*text-center[^>]*><span class="sr-only">Actions<\/span><\/th>/)
+    expect(h).toContain('data-slot="pager"')
+    expect(h).toMatch(/1–\d+ of \d+/)
+  })
+  it('names the search when nothing matches', () =>
+    expect(html('/?q=zzz', { idp: true })).toMatch(/No updates match .zzz./))
+  it('keeps a compact empty state on a new tenant', () =>
+    expect(html('/', { idp: true, empty: true })).toMatch(/border-dashed[^"]*py-8/))
+})
