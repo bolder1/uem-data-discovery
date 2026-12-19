@@ -19,10 +19,12 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { NoMatches, PageBar, PageHeader, Pager as ListPager, PagerStack, StatusDot } from '@/components/common'
+import { BulkBar, NoMatches, PageBar, PageHeader, Pager as ListPager, PagerStack, StatusDot } from '@/components/common'
 import { IDP_FILTER_TILE, IDP_FILTER_TILE_ON, IDP_PILL, IDP_TILE_LABEL, IDP_TILE_VALUE } from '@/components/ui/look'
 import { useIsIdp } from '@/lib/look'
 import { resetKeyOf, usePaging } from '@/lib/paging'
+import { useSelection } from '@/lib/selection'
+import { DEVICE_BULK_ACTIONS } from '@/lib/devicesList'
 import { NewTenantDevices } from '@/components/onboarding/NewTenantDevices'
 import { useEmptyTenant } from '@/lib/designVariant'
 import { Pager } from '@/components/apps/Pager'
@@ -166,7 +168,8 @@ function InventoryDevicesList() {
     (!q || [d.name, d.serial, d.model, d.modelId, d.owner?.name, d.owner?.email].some((v) => v?.toLowerCase().includes(q))),
   )
   // Under IDP the shared pager owns paging (25 rows by default); Current keeps its own 10-row pages.
-  const paging = usePaging(visible.length, { resetKey: resetKeyOf(tab, query, health, deviceType, JSON.stringify(filters)) })
+  const resetKey = resetKeyOf(tab, query, health, deviceType, JSON.stringify(filters))
+  const paging = usePaging(visible.length, { resetKey })
   const pageRows = idp
     ? visible.slice(paging.start ? paging.start - 1 : 0, paging.end)
     : visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
@@ -181,6 +184,13 @@ function InventoryDevicesList() {
   const togglePage = () => setSelected((s) => { const n = new Set(s); pageRows.forEach((r) => (allOnPage ? n.delete(r.d.id) : n.add(r.d.id))); return n })
   const toggleRow = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const say = (m: string) => { setNotice(m); setTimeout(() => setNotice(null), 3200) }
+
+  // IDP selection is per page: it resets whenever the view (filters, page or page size) changes.
+  const sel = useSelection(pageRows.map((r) => r.d.id))
+  const viewKey = `${resetKey}:${paging.page}:${paging.size}`
+  const [selView, setSelView] = useState(viewKey)
+  if (selView !== viewKey) { setSelView(viewKey); sel.clear() }
+  const isTicked = (id: string) => (idp ? sel.isSelected(id) : selected.has(id))
 
   const platformLabel = tab === 'ios' ? 'iOS' : 'macOS'
   const narrowed = health !== 'all' || filterCount > 0 || deviceType !== 'all'
@@ -308,7 +318,7 @@ function InventoryDevicesList() {
       )}
 
       {/* Bulk bar appears only with a selection, instead of a dead "Bulk Action" select. */}
-      {selected.size > 0 && (
+      {!idp && selected.size > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-brand/30 bg-brand/5 px-4 py-2 text-sm">
           <span className="font-medium">{selected.size} selected</span>
           <span className="text-muted-foreground">·</span>
@@ -329,15 +339,18 @@ function InventoryDevicesList() {
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/60">
-                <TableHead className="w-10"><Checkbox checked={allOnPage} onCheckedChange={togglePage} aria-label="Select all on this page" /></TableHead>
+                <TableHead className="w-10">{idp
+                  ? <Checkbox aria-label="Select all devices on this page" onCheckedChange={sel.toggleAll}
+                      checked={sel.allChecked ? true : sel.someChecked ? 'indeterminate' : false} />
+                  : <Checkbox checked={allOnPage} onCheckedChange={togglePage} aria-label="Select all on this page" />}</TableHead>
                 {shownCols.map((c) => <TableHead key={c.id} className="whitespace-nowrap">{c.label}</TableHead>)}
                 <TableHead className="w-16 text-center">{idp ? <span className="sr-only">Actions</span> : 'Actions'}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {pageRows.map((r) => (
-                <TableRow key={r.d.id} data-state={selected.has(r.d.id) ? 'selected' : undefined} className="cursor-pointer" onClick={() => navigate(`/devices/${r.d.id}`)}>
-                  <TableCell onClick={(e) => e.stopPropagation()}><Checkbox checked={selected.has(r.d.id)} onCheckedChange={() => toggleRow(r.d.id)} aria-label={`Select ${r.d.name}`} /></TableCell>
+                <TableRow key={r.d.id} data-state={isTicked(r.d.id) ? 'selected' : undefined} className="cursor-pointer" onClick={() => navigate(`/devices/${r.d.id}`)}>
+                  <TableCell onClick={(e) => e.stopPropagation()}><Checkbox checked={isTicked(r.d.id)} onCheckedChange={() => (idp ? sel.toggle(r.d.id) : toggleRow(r.d.id))} aria-label={`Select ${r.d.name}`} /></TableCell>
                   {shownCols.map((c) => <TableCell key={c.id}>{c.cell(r)}</TableCell>)}
                   <TableCell className="text-center" onClick={(e) => e.stopPropagation()}><RowMenu d={r.d} onSend={say} onOpen={() => navigate(`/devices/${r.d.id}`)} /></TableCell>
                 </TableRow>
@@ -357,6 +370,12 @@ function InventoryDevicesList() {
       </PagerStack>
       )}
 
+      {idp && (
+        <BulkBar count={sel.selected.length} onClear={sel.clear} actions={DEVICE_BULK_ACTIONS.map((a) => ({
+          label: a.label,
+          onClick: () => { say(a.notice(sel.selected.length)); if (a.clears) sel.clear() },
+        }))} />
+      )}
       {customizing && <CustomizeSheet tab={tab} visible={cols[tab]} onClose={() => setCustomizing(false)} onSave={(ids) => setCols({ ...cols, [tab]: ids })} />}
       {notice && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-gray-900 px-4 py-2.5 text-sm text-white shadow-lg">{notice}</div>}
     </div>

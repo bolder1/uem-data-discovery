@@ -53,3 +53,11 @@ describe('All devices — IDP look', () => {
     expect(h.indexOf('data-slot="pager"')).toBeGreaterThan(h.indexOf('</table>'))
   })
 })
+
+describe('All devices — IDP selection', () => {
+  it('labels the header checkbox for this page and shows no inline selection bar', () => {
+    const h = html('/devices', { idp: true })
+    expect(h).toContain('aria-label="Select all devices on this page"')
+    expect(h).not.toContain('Clear selection')
+  })
+})
