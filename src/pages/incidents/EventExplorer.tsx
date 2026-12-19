@@ -9,7 +9,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { EmptyState, PageHeader } from '@/components/common'
+import { EmptyState, FilterSelect, NoMatches, PageBar, PageHeader, Pager, PagerStack } from '@/components/common'
+import { useIsIdp } from '@/lib/look'
+import { resetKeyOf, usePaging } from '@/lib/paging'
 import { cn } from '@/lib/utils'
 import { useEmptyTenant } from '@/lib/designVariant'
 import { EVENTS_NOW, eventSources, seedEvents, type RawEvent } from '@/data/events'
@@ -71,6 +73,15 @@ export function EventExplorer() {
   const max = Math.max(1, ...counts.map((c) => c.n))
   const linked = rows.filter((e) => e.incidentId).length
 
+  // IDP: a PageBar over the histogram, and a table paged at 25 rows.
+  const idp = useIsIdp()
+  const filtered = source !== ANY || params.has('range')
+  const paging = usePaging(rows.length, { resetKey: resetKeyOf(query.trim(), source, range.value) })
+  const shown = idp ? rows.slice(paging.start ? paging.start - 1 : 0, paging.end) : rows
+  const hint = (
+    <p className="text-xs text-muted-foreground">Narrow with <span className="font-mono">source:</span>, <span className="font-mono">type:</span>, <span className="font-mono">user:</span> or <span className="font-mono">device:</span>. Matched content is never stored in events.</p>
+  )
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -79,6 +90,29 @@ export function EventExplorer() {
         description="Search the raw events from devices, DLP, cloud apps and email. Most are routine; the ones that became incidents link to them."
       />
 
+      {idp ? (
+        events.length > 0 && (
+          <div className="space-y-2">
+            <PageBar
+              left={<>
+                <div className="relative w-full sm:w-96">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input type="search" value={query} onChange={(e) => set('q', e.target.value, '')} placeholder="Search events, e.g. usb or user:rohit type:cloud.upload" aria-label="Search events" className="h-9 pl-9 font-mono text-sm" />
+                </div>
+                <FilterSelect label="Source" value={source} onChange={(v) => set('source', v)} className="h-9 w-40"
+                  options={eventSources.map((s) => ({ value: s, label: s }))} />
+                <Select value={range.value} onValueChange={(v) => set('range', v, DEFAULT_RANGE)}>
+                  <SelectTrigger className="h-9 w-40" aria-label="Time range"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {ranges.map((r) => <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </>}
+            />
+            {hint}
+          </div>
+        )
+      ) : (
       <div className={cn('space-y-2', !events.length && 'hidden')}>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full sm:max-w-xl sm:flex-1">
@@ -99,8 +133,9 @@ export function EventExplorer() {
             </SelectContent>
           </Select>
         </div>
-        <p className="text-xs text-muted-foreground">Narrow with <span className="font-mono">source:</span>, <span className="font-mono">type:</span>, <span className="font-mono">user:</span> or <span className="font-mono">device:</span>. Matched content is never stored in events.</p>
+        {hint}
       </div>
+      )}
 
       {events.length > 0 && (
         <Card className="gap-0 p-5">
@@ -124,6 +159,7 @@ export function EventExplorer() {
       )}
 
       {rows.length ? (
+        <PagerStack on={idp}>
         <Card className="gap-0 overflow-hidden py-0">
           <Table className="text-[13px]">
             <TableHeader>
@@ -138,7 +174,7 @@ export function EventExplorer() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((e) => (
+              {shown.map((e) => (
                 <TableRow key={e.id} className={e.incidentId ? 'bg-brand/5' : undefined}>
                   <TableCell className="py-1.5 font-mono text-xs tabular-nums text-muted-foreground">{timeFmt.format(new Date(e.at))}</TableCell>
                   <TableCell className="py-1.5">{e.source}</TableCell>
@@ -158,10 +194,17 @@ export function EventExplorer() {
             </TableBody>
           </Table>
         </Card>
+        {idp && (
+          <Pager page={paging.page} pages={paging.pages} size={paging.size} total={rows.length}
+            onPage={paging.setPage} onSize={(n) => { paging.setSize(n); paging.setPage(1) }} />
+        )}
+        </PagerStack>
       ) : !events.length ? (
-        <EmptyState icon={Activity} title="No events yet"
+        <EmptyState icon={Activity} title="No events yet" compact={idp}
           description="Events stream in once devices are enrolled with the miniOrange agent or a cloud app is connected."
           action={<Button asChild><Link to="/devices">Enroll devices</Link></Button>} />
+      ) : idp ? (
+        <NoMatches noun="events" query={query} filtered={filtered} onClear={() => setParams({}, { replace: true })} />
       ) : (
         <EmptyState icon={Search} title="No events match" description="Try fewer search terms, another source or a longer time range."
           action={<Button variant="outline" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>} />

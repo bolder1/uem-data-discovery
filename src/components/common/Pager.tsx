@@ -47,3 +47,8 @@ export function Pager({ page, pages, size, total, onPage, onSize, className }: {
     </nav>
   )
 }
+
+/** A table stacked over its pager when `on` (IDP); otherwise the table alone, with no wrapper, so Current markup is unchanged. */
+export function PagerStack({ on, children }: { on: boolean; children: React.ReactNode }) {
+  return on ? <div className="space-y-3">{children}</div> : <>{children}</>
+}
