@@ -2,6 +2,7 @@
 // content — the bottom twin of the top bar, not something floating over the page.
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { footerClasses } from './shell-classes'
 
 const SLOT_ID = 'page-footer-slot'
 
@@ -16,9 +17,10 @@ export function PageFooter({ children, wide, compact }: { children: React.ReactN
   const [slot, setSlot] = useState<HTMLElement | null>(null)
   useEffect(() => setSlot(document.getElementById(SLOT_ID)), [])
   if (!slot) return null
+  const cls = footerClasses({ wide, compact })
   return createPortal(
-    <div className="border-t bg-card">
-      <div className={`mx-auto flex w-full items-center gap-3 px-4 sm:px-6 ${compact ? 'h-12' : 'h-16'} ${wide ? '' : 'max-w-7xl'}`}>{children}</div>
+    <div className={cls.outer}>
+      <div className={cls.inner}>{children}</div>
     </div>,
     slot,
   )
