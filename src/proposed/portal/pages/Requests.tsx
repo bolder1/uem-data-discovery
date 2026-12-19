@@ -221,7 +221,7 @@ function RequestDetailInner({ id }: { id?: string }) {
         )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section className="self-start rounded-xl border border-slate-200 bg-white shadow-sm">
           <h2 className="border-b border-slate-200 px-5 py-3 text-sm font-semibold text-slate-900">Their answers</h2>
           <dl className="divide-y divide-slate-100">

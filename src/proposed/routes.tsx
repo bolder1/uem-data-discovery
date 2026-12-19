@@ -1,7 +1,7 @@
 import { Navigate, type RouteObject } from 'react-router-dom'
 import { TemplatesPage } from '@/proposed/templates/TemplatesPage'
 import { SettingsPage } from '@/proposed/settings/SettingsPage'
-import { ComingSoon } from './ComingSoon'
+import { AutomationPage } from '@/proposed/automation/AutomationPage'
 import { ProposedHome } from './dashboard/ProposedHome'
 import { PortalLayout } from './portal/PortalLayout'
 import { Overview } from './portal/pages/Overview'
@@ -35,7 +35,7 @@ export function proposedRoutes(shared: RouteObject[]): RouteObject[] {
         { path: 'bookmarks', element: <Bookmarks /> },
       ],
     },
-    { path: 'automation', element: <ComingSoon title="Workflows" /> },
+    { path: 'automation', element: <AutomationPage /> },
     { path: 'settings/:section?', element: <SettingsPage /> },
     { path: 'appearance', element: <AppearancePage /> },
     { path: '*', element: <Navigate to="/p" replace /> },
