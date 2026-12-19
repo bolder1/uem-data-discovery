@@ -30,3 +30,6 @@ export function usePaging(total: number, { resetKey }: { resetKey: string }) {
     setSize: (n: number) => setState((s) => ({ ...s, size: n })),
   }
 }
+
+/** A reset key from the values that narrow a list: any change to a value (not only which are set) goes back to page 1. */
+export const resetKeyOf = (...values: string[]): string => JSON.stringify(values)

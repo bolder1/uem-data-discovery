@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toggle, toggleAll, visibleSelected } from './selection'
+import { clearsSelection, toggle, toggleAll, visibleSelected } from './selection'
 
 const S = (...ids: string[]) => new Set(ids)
 
@@ -16,5 +16,22 @@ describe('selection', () => {
   })
   it('only rows still visible count as selected (a filter can never leave hidden rows selected)', () => {
     expect(visibleSelected(S('a', 'z'), ['a', 'b'])).toEqual(['a'])
+  })
+})
+
+describe('clearsSelection (Esc)', () => {
+  const key = (over: Partial<{ key: string; defaultPrevented: boolean; target: unknown }>) =>
+    ({ key: 'Escape', defaultPrevented: false, target: null, ...over })
+  it('clears on a plain Esc', () => {
+    expect(clearsSelection(key({}))).toBe(true)
+  })
+  it('leaves the selection when a dialog, menu or select already handled Esc', () => {
+    expect(clearsSelection(key({ defaultPrevented: true }))).toBe(false)
+  })
+  it('leaves the selection when Esc is pressed in a text field', () => {
+    expect(clearsSelection(key({ target: { tagName: 'INPUT' } }))).toBe(false)
+  })
+  it('ignores other keys', () => {
+    expect(clearsSelection(key({ key: 'Enter' }))).toBe(false)
   })
 })

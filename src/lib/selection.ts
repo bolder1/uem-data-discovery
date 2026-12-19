@@ -28,3 +28,9 @@ export function useSelection(visibleIds: string[]) {
     someChecked: selected.length > 0 && selected.length < visibleIds.length,
   }
 }
+
+/** Esc clears the selection, unless something open (dialog, menu, select) already handled it, or the key went to a text field. */
+export function clearsSelection(e: { key: string; defaultPrevented: boolean; target: unknown }): boolean {
+  const tag = (e.target as { tagName?: string } | null)?.tagName
+  return e.key === 'Escape' && !e.defaultPrevented && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT'
+}

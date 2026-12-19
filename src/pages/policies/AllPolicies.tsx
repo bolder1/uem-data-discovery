@@ -16,7 +16,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useIsIdp } from '@/lib/look'
-import { usePaging } from '@/lib/paging'
+import { resetKeyOf, usePaging } from '@/lib/paging'
 import { useSelection } from '@/lib/selection'
 import { cn } from '@/lib/utils'
 import { formatDateTime } from '@/lib/format'
@@ -210,8 +210,7 @@ function IdpPolicyList({ all, rows, created }: { all: UnifiedPolicy[]; rows: Uni
 
   const query = get('q').trim()
   const filters = FILTER_KEYS.some((k) => get(k) !== ANY)
-  const narrowing = [query && 'q', ...FILTER_KEYS.filter((k) => get(k) !== ANY)].filter(Boolean).join('&')
-  const paging = usePaging(rows.length, { resetKey: narrowing })
+  const paging = usePaging(rows.length, { resetKey: resetKeyOf(query, ...FILTER_KEYS.map(get)) })
   const pageRows = rows.slice(paging.start ? paging.start - 1 : 0, paging.end)
   const sel = useSelection(pageRows.map((p) => p.id))
   const [confirming, setConfirming] = useState<string[]>([])
@@ -274,7 +273,7 @@ function IdpPolicyList({ all, rows, created }: { all: UnifiedPolicy[]; rows: Uni
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-12 text-center">
+                  <TableHead className="w-12">
                     <Checkbox aria-label="Select all policies on this page" onCheckedChange={sel.toggleAll}
                       checked={sel.allChecked ? true : sel.someChecked ? 'indeterminate' : false} />
                   </TableHead>
@@ -290,7 +289,7 @@ function IdpPolicyList({ all, rows, created }: { all: UnifiedPolicy[]; rows: Uni
               <TableBody>
                 {pageRows.map((p) => (
                   <TableRow key={p.id} data-state={sel.isSelected(p.id) ? 'selected' : undefined}>
-                    <TableCell className="text-center">
+                    <TableCell>
                       <Checkbox aria-label={`Select ${p.name}`} checked={sel.isSelected(p.id)} onCheckedChange={() => sel.toggle(p.id)} />
                     </TableCell>
                     <PolicyCells p={p} wrap />

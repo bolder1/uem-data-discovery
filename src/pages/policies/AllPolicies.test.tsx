@@ -51,6 +51,12 @@ describe('All policies — IDP look', () => {
     const row = html().split('<tbody')[1].split('</tr>')[0]
     expect(row.match(/<td[^>]*whitespace-normal/g)).toHaveLength(3)
   })
+  it('keeps the checkbox column left-aligned (CLAUDE.md: only the action column is centred)', () => {
+    look.idp = true
+    const h = html()
+    expect(h).not.toMatch(/<th[^>]*text-center[^>]*>(?:(?!<\/th>).)*Select all/)
+    expect(h).not.toMatch(/<td[^>]*text-center[^>]*>(?:(?!<\/td>).)*aria-label="Select Policy/)
+  })
   it('says what found nothing and offers to clear it', () => {
     look.idp = true
     const h = html('/policies?q=zzz&type=Web')

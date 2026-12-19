@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pageNumbers, paginate } from './paging'
+import { pageNumbers, paginate, resetKeyOf } from './paging'
 
 describe('paginate', () => {
   it('shows 0–0 of 0 on one page when there are no rows', () => {
@@ -37,5 +37,13 @@ describe('pageNumbers', () => {
 describe('pageNumbers — one hidden page', () => {
   it('shows the page rather than an ellipsis standing for it', () => {
     expect(pageNumbers(4, 10)).toEqual([1, 2, 3, 4, 5, '…', 10])
+  })
+})
+
+describe('resetKeyOf', () => {
+  it('changes when a filter value or the search text changes, not only which ones are set', () => {
+    expect(resetKeyOf('', 'Web')).not.toBe(resetKeyOf('', 'Device control'))
+    expect(resetKeyOf('usb', 'any')).not.toBe(resetKeyOf('usb block', 'any'))
+    expect(resetKeyOf('usb', 'any')).toBe(resetKeyOf('usb', 'any'))
   })
 })

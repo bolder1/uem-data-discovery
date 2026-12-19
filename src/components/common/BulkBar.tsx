@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { clearsSelection } from '@/lib/selection'
 
 export interface BulkAction {
   label: string
@@ -14,7 +15,7 @@ export interface BulkAction {
 export function BulkBar({ count, actions, onClear }: { count: number; actions: BulkAction[]; onClear: () => void }) {
   useEffect(() => {
     if (!count) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClear() }
+    const onKey = (e: KeyboardEvent) => { if (clearsSelection(e)) onClear() }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [count, onClear])
