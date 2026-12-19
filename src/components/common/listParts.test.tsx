@@ -20,3 +20,15 @@ describe('RowMenu', () => {
     expect(h).toContain('lucide-ellipsis-vertical')
   })
 })
+
+describe('Pager', () => {
+  it('shows rows per page, the range and the current page', async () => {
+    const { Pager } = await import('@/components/common')
+    const h = renderToStaticMarkup(<Pager page={1} pages={6} size={25} total={140} onPage={() => {}} onSize={() => {}} />)
+    expect(h).toContain('Rows per page')
+    expect(h).toContain('1–25 of 140')
+    expect(h).toMatch(/aria-current="page"[^>]*>1</)
+    expect(h).toContain('aria-label="Previous page"')
+    expect(h).toContain('aria-label="Next page"')
+  })
+})
