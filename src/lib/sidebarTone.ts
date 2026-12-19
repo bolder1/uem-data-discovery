@@ -4,9 +4,9 @@ import { useSidebarTone, type SidebarTone } from './designVariant'
 
 export { sidebarTones, type SidebarTone } from './designVariant'
 
-/** Slate (the IDP default) is the absence of the attribute. */
+/** Navy (the IDP default) is the absence of the attribute. */
 export function applySidebarTone(root: Pick<HTMLElement, 'setAttribute' | 'removeAttribute'>, tone: SidebarTone): void {
-  if (tone === 'slate') root.removeAttribute('data-sidebar')
+  if (tone === 'navy') root.removeAttribute('data-sidebar')
   else root.setAttribute('data-sidebar', tone)
 }
 

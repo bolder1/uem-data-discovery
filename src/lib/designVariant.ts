@@ -54,7 +54,7 @@ export const useWelcomeVisual = () => useStored<WelcomeVisual>('uem-welcome-visu
 /** Header design on the app page. Revamped is the default. */
 export const useHeaderDesign = () => useStored<HeaderDesign>('dd-design-header-v2', headerDesigns, 'revamped')
 
-/** Prototype only (IDP look): the left sidebar's colour. Slate is the IDP default; the rest are candidates. */
-export const sidebarTones = ['slate', 'navy', 'midnight', 'ink', 'white', 'mist'] as const
+/** Prototype only (IDP look): the left sidebar's colour. Navy is the IDP default; the rest are candidates. */
+export const sidebarTones = ['navy', 'slate', 'midnight', 'ink', 'white', 'mist'] as const
 export type SidebarTone = (typeof sidebarTones)[number]
-export const useSidebarTone = () => useStored<SidebarTone>('uem-sidebar', sidebarTones, 'slate')
+export const useSidebarTone = () => useStored<SidebarTone>('uem-sidebar', sidebarTones, 'navy')

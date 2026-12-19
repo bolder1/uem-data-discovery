@@ -186,13 +186,14 @@
   --chart-3: 212 96.4% 78.4%;
   --chart-4: 208 7.3% 45.7%;
   --chart-5: 210 14% 83.1%;
-  --sidebar: 208 30.2% 16.9%;
-  --sidebar-muted: 0 0% 79.6%;
+  /* sidebar: navy, picked 19 Dec 2026 (other tones: data-sidebar blocks below) */
+  --sidebar: 222 47% 13%;
+  --sidebar-foreground: 0 0% 100% / 0.86;
+  --sidebar-muted: 220 16% 72%;
+  --sidebar-accent: 0 0% 100% / 0.1;
   --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-foreground: 0 0% 100% / 0.88;
-  --sidebar-accent: 0 0% 0% / 0.4;
   --sidebar-border: 0 0% 100% / 0.08;
-  --sidebar-hover: 0 0% 0% / 0.22;
+  --sidebar-hover: 0 0% 100% / 0.06;
   --sidebar-strong: 0 0% 100%;
   --radius: 8px;
 
@@ -323,16 +324,16 @@
 
 /*
   Sidebar colour candidates under the IDP look (prototype panel, data-sidebar on <html>).
-  Slate is the IDP block's own value. Dark tones keep white text; light tones use gray text and a brand-tinted active row.
+  Navy is the IDP block's own value; slate is the earlier IDP sidebar. Dark tones keep white text; light tones use gray text and a brand-tinted active row.
 */
-[data-look='idp'][data-sidebar='navy'] {
-  --sidebar: 222 47% 13%;
-  --sidebar-foreground: 0 0% 100% / 0.86;
-  --sidebar-muted: 220 16% 72%;
-  --sidebar-accent: 0 0% 100% / 0.1;
+[data-look='idp'][data-sidebar='slate'] {
+  --sidebar: 208 30.2% 16.9%;
+  --sidebar-muted: 0 0% 79.6%;
   --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-foreground: 0 0% 100% / 0.88;
+  --sidebar-accent: 0 0% 0% / 0.4;
   --sidebar-border: 0 0% 100% / 0.08;
-  --sidebar-hover: 0 0% 100% / 0.06;
+  --sidebar-hover: 0 0% 0% / 0.22;
   --sidebar-strong: 0 0% 100%;
 }
 [data-look='idp'][data-sidebar='midnight'] {

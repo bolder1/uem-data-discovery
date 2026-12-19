@@ -36,8 +36,8 @@ function Segmented<T extends string>({ label, value, options, onChange }: {
 }
 
 const SIDEBAR_TONES: { value: SidebarTone; label: string; swatch: string }[] = [
-  { value: 'slate', label: 'Slate (today)', swatch: '#1e2b38' },
-  { value: 'navy', label: 'Navy', swatch: '#121b31' },
+  { value: 'navy', label: 'Navy (default)', swatch: '#121b31' },
+  { value: 'slate', label: 'Slate', swatch: '#1e2b38' },
   { value: 'midnight', label: 'Midnight blue', swatch: '#172554' },
   { value: 'ink', label: 'Ink', swatch: '#181a1f' },
   { value: 'white', label: 'White', swatch: '#ffffff' },

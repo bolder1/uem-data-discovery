@@ -12,7 +12,7 @@
         if (localStorage.getItem('uem-look') === 'idp' && (localStorage.getItem('uem-nav-design') || 'proposed') === 'proposed')
           document.documentElement.setAttribute('data-look', 'idp')
         var sb = localStorage.getItem('uem-sidebar')
-        if (sb && sb !== 'slate') document.documentElement.setAttribute('data-sidebar', sb)
+        if (sb && sb !== 'navy') document.documentElement.setAttribute('data-sidebar', sb)
       } catch (e) { /* storage blocked: stay on the Current look */ }
     </script>
   </head>

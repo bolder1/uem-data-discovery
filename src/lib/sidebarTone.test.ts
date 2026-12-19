@@ -15,25 +15,31 @@ function fakeRoot() {
 }
 
 describe('sidebar tone', () => {
-  it('offers slate (today) first, then dark and light tones', () => {
-    expect(sidebarTones[0]).toBe('slate')
-    expect(sidebarTones).toEqual(['slate', 'navy', 'midnight', 'ink', 'white', 'mist'])
+  it('offers navy (the IDP default) first, then the other dark and light tones', () => {
+    expect(sidebarTones[0]).toBe('navy')
+    expect(sidebarTones).toEqual(['navy', 'slate', 'midnight', 'ink', 'white', 'mist'])
   })
 
-  it('slate is the absence of the attribute', () => {
+  it('navy is the absence of the attribute', () => {
     const r = fakeRoot()
-    applySidebarTone(r, 'navy')
-    expect(r.attrs.get('data-sidebar')).toBe('navy')
     applySidebarTone(r, 'slate')
+    expect(r.attrs.get('data-sidebar')).toBe('slate')
+    applySidebarTone(r, 'navy')
     expect(r.attrs.has('data-sidebar')).toBe(false)
   })
 
-  it.each(sidebarTones.filter((t) => t !== 'slate'))('index.css sets every sidebar token for %s under the IDP look', (tone) => {
+  it.each(sidebarTones.filter((t) => t !== 'navy'))('index.css sets every sidebar token for %s under the IDP look', (tone) => {
     const sel = `[data-look='idp'][data-sidebar='${tone}'] {`
     const start = css.indexOf(sel)
     expect(start).toBeGreaterThan(-1)
     const body = css.slice(start, css.indexOf('}', start))
     for (const v of SIDEBAR_VARS) expect(body).toMatch(new RegExp(`${v}\\s*:`))
+  })
+
+  it('the IDP block itself carries navy', () => {
+    const start = css.indexOf("[data-look='idp'] {")
+    const body = css.slice(start, css.indexOf('}', start))
+    expect(body).toMatch(/--sidebar:\s*222 47% 13%;/)
   })
 
   it('the boot script applies the tone before first paint', () => {
