@@ -67,14 +67,44 @@ export function addPolicy(p: UnifiedPolicy) {
   listeners.forEach((l) => l())
 }
 
+/* Turn on/off and delete from the list (prototype memory only), applied after every source is merged. */
+export interface PolicyOverrides {
+  enabled: Record<string, { on: boolean; at: string; by: string }>
+  removed: string[]
+}
+let overrides: PolicyOverrides = { enabled: {}, removed: [] }
+const changed = () => listeners.forEach((l) => l())
+
+export function applyOverrides(list: UnifiedPolicy[], o: PolicyOverrides): UnifiedPolicy[] {
+  return list
+    .filter((x) => !o.removed.includes(x.id))
+    .map((x) => {
+      const e = o.enabled[x.id]
+      return e ? { ...x, enabled: e.on, updatedAt: e.at, updatedBy: e.by } : x
+    })
+}
+
+export function setPoliciesEnabled(ids: string[], on: boolean) {
+  const at = new Date().toISOString()
+  overrides = { ...overrides, enabled: { ...overrides.enabled, ...Object.fromEntries(ids.map((id) => [id, { on, at, by: 'gautam' }])) } }
+  changed()
+}
+
+export function removePolicies(ids: string[]) {
+  overrides = { ...overrides, removed: [...overrides.removed, ...ids] }
+  created = created.filter((p) => !ids.includes(p.id))
+  changed()
+}
+
 /** Every policy in the tenant, as one list. */
 export function useAllPolicies(): UnifiedPolicy[] {
   const mine = useSyncExternalStore(subscribe, () => created)
+  const o = useSyncExternalStore(subscribe, () => overrides)
   const { policies: windows } = useWindowsPolicies()
   const { configProfiles } = useProfiles()
   const { policies: scans } = useDataDiscovery()
 
-  return [
+  return applyOverrides([
     ...mine,
     ...windows.map<UnifiedPolicy>((p) => ({
       id: p.id, name: p.name, description: p.description, type: 'Device configuration', platforms: ['Windows'],
@@ -93,5 +123,5 @@ export function useAllPolicies(): UnifiedPolicy[] {
       enabled: p.status, updatedAt: p.createdAt, updatedBy: p.createdBy, editTo: `/data-discovery/policies/${p.id}`,
     })),
     ...seeded,
-  ].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  ], o).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 }
