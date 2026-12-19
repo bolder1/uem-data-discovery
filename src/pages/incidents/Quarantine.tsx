@@ -15,7 +15,9 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { AuditStamp, EmptyState, PageHeader, SummaryCard } from '@/components/common'
+import { AuditStamp, EmptyState, FilterSelect, NoMatches, PageBar, PageHeader, Pager, PagerStack, RowMenu, SummaryCard } from '@/components/common'
+import { useIsIdp } from '@/lib/look'
+import { resetKeyOf, usePaging } from '@/lib/paging'
 import { cn } from '@/lib/utils'
 import { useEmptyTenant } from '@/lib/designVariant'
 import { formatDateTime } from '@/lib/format'
@@ -55,6 +57,13 @@ export function Quarantine() {
 
   const expiringSoon = items.filter((i) => daysLeft(i) <= 7).length
 
+  // IDP: a PageBar over a paged table with the shared row menu.
+  const idp = useIsIdp()
+  const query = (params.get('q') ?? '').trim()
+  const filtered = params.has('kind') || params.has('policy')
+  const paging = usePaging(rows.length, { resetKey: resetKeyOf(query, get('kind'), get('policy')) })
+  const shown = idp ? rows.slice(paging.start ? paging.start - 1 : 0, paging.end) : rows
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -82,30 +91,48 @@ export function Quarantine() {
         </div>
       )}
 
-      <div className={cn('flex flex-wrap items-center gap-2', !items.length && 'hidden')}>
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input type="search" value={params.get('q') ?? ''} onChange={(e) => set('q', e.target.value)} placeholder="Search item, person or policy" aria-label="Search quarantine" className="h-9 pl-9" />
+      {idp ? (
+        items.length > 0 && (
+          <PageBar
+            left={<>
+              <div className="relative w-full sm:w-60">
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input type="search" value={params.get('q') ?? ''} onChange={(e) => set('q', e.target.value)} placeholder="Search quarantine" aria-label="Search quarantine" className="h-9 pl-9" />
+              </div>
+              <FilterSelect label="Type" value={get('kind')} onChange={(v) => set('kind', v)} className="h-9 w-40"
+                options={[{ value: 'Email', label: 'Emails' }, { value: 'File', label: 'Files' }]} />
+              <FilterSelect label="Policy" value={get('policy')} onChange={(v) => set('policy', v)} className="h-9 w-60"
+                options={policies.map((p) => ({ value: p, label: p }))} />
+            </>}
+          />
+        )
+      ) : (
+        <div className={cn('flex flex-wrap items-center gap-2', !items.length && 'hidden')}>
+          <div className="relative w-full sm:w-72">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input type="search" value={params.get('q') ?? ''} onChange={(e) => set('q', e.target.value)} placeholder="Search item, person or policy" aria-label="Search quarantine" className="h-9 pl-9" />
+          </div>
+          <Select value={get('kind')} onValueChange={(v) => set('kind', v)}>
+            <SelectTrigger className="h-9 w-36" aria-label="Type"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ANY}>Emails and files</SelectItem>
+              <SelectItem value="Email">Emails</SelectItem>
+              <SelectItem value="File">Files</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={get('policy')} onValueChange={(v) => set('policy', v)}>
+            <SelectTrigger className="h-9 w-60" aria-label="Policy"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ANY}>Any policy</SelectItem>
+              {policies.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <span className="ml-auto text-sm tabular-nums text-muted-foreground">{rows.length} held</span>
         </div>
-        <Select value={get('kind')} onValueChange={(v) => set('kind', v)}>
-          <SelectTrigger className="h-9 w-36" aria-label="Type"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ANY}>Emails and files</SelectItem>
-            <SelectItem value="Email">Emails</SelectItem>
-            <SelectItem value="File">Files</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={get('policy')} onValueChange={(v) => set('policy', v)}>
-          <SelectTrigger className="h-9 w-60" aria-label="Policy"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ANY}>Any policy</SelectItem>
-            {policies.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <span className="ml-auto text-sm tabular-nums text-muted-foreground">{rows.length} held</span>
-      </div>
+      )}
 
       {rows.length ? (
+        <PagerStack on={idp}>
         <Card className="gap-0 overflow-hidden py-0">
           <Table>
             <TableHeader>
@@ -116,11 +143,11 @@ export function Quarantine() {
                 <TableHead>Matched</TableHead>
                 <TableHead>Held since</TableHead>
                 <TableHead>Expires</TableHead>
-                <TableHead className="w-16 text-center">Actions</TableHead>
+                <TableHead className="w-16 text-center">{idp ? <span className="sr-only">Actions</span> : 'Actions'}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((i) => {
+              {shown.map((i) => {
                 const Icon = i.kind === 'Email' ? Mail : FileText
                 const left = daysLeft(i)
                 return (
@@ -150,6 +177,12 @@ export function Quarantine() {
                       {left === 0 ? 'Today' : `In ${left} ${left === 1 ? 'day' : 'days'}`}
                     </TableCell>
                     <TableCell className="text-center">
+                      {idp ? (
+                        <RowMenu label={`Actions for ${i.item}`} items={[
+                          { label: 'Release', onSelect: () => act(i, 'released') },
+                          { label: 'Delete permanently', danger: true, onSelect: () => { setDeleting(i); setConfirming(true) } },
+                        ]} />
+                      ) : (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="ghost" size="icon" className="size-8" aria-label={`Actions for ${i.item}`}><MoreHorizontal className="size-4" /></Button>
@@ -160,6 +193,7 @@ export function Quarantine() {
                           <DropdownMenuItem variant="destructive" onSelect={() => { setDeleting(i); setConfirming(true) }}><Trash2 className="size-4" />Delete permanently</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
+                      )}
                     </TableCell>
                   </TableRow>
                 )
@@ -167,14 +201,21 @@ export function Quarantine() {
             </TableBody>
           </Table>
         </Card>
+        {idp && (
+          <Pager page={paging.page} pages={paging.pages} size={paging.size} total={rows.length}
+            onPage={paging.setPage} onSize={(n) => { paging.setSize(n); paging.setPage(1) }} />
+        )}
+        </PagerStack>
       ) : !items.length && newTenant ? (
-        <EmptyState icon={Archive} title="Nothing in quarantine"
+        <EmptyState icon={Archive} title="Nothing in quarantine" compact={idp}
           description="When a policy is set to quarantine, held emails and files wait here for you to release or delete them."
           action={<Button asChild><Link to="/policies/new">Create policy</Link></Button>} />
       ) : !items.length ? (
-        <EmptyState icon={ShieldCheck} title="Quarantine is empty"
+        <EmptyState icon={ShieldCheck} title="Quarantine is empty" compact={idp}
           description="Every held item has been released or deleted. New items appear here when a policy holds one."
           action={<Button variant="outline" asChild><Link to="/incidents">View incidents</Link></Button>} />
+      ) : idp ? (
+        <NoMatches noun="held items" query={query} filtered={filtered} onClear={() => setParams({}, { replace: true })} />
       ) : (
         <EmptyState icon={Search} title="No held items match" description="Try another search, type or policy."
           action={<Button variant="outline" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>} />

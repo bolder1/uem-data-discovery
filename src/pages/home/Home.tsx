@@ -12,6 +12,7 @@ import { useEmptyTenant, useOnboardingVariant } from '@/lib/designVariant'
 import { useOnboarding } from '@/lib/useOnboarding'
 import { approvedDevices, hasFirstDevice, nextTask, pendingRequests, stage } from '@/lib/onboarding'
 import { cn } from '@/lib/utils'
+import { useIsIdp } from '@/lib/look'
 import { attentionItems, policyDelivery, posture, rankAttention, recentActivity, type Severity } from '@/data/home'
 import { progress, statusOf, stepsFor } from '@/lib/gettingStarted'
 import { useGettingStarted } from '@/lib/useGettingStarted'
@@ -60,22 +61,23 @@ function NeedsAttention({ newTenant }: { newTenant: boolean }) {
   }
   const items = newTenant ? (waiting ? [requestItem] : []) : rankAttention(attentionItems)
   const msg = newTenant ? quiet.newTenant : quiet.allClear
+  const idp = useIsIdp()
   return (
     <Card className="gap-0 py-0">
       <SectionTitle title="Needs attention" meta={items.length ? `${items.length} items` : undefined} />
-      {!items.length && <EmptyState icon={CircleCheck} title={msg.title} description={msg.description} className="m-4 py-10" />}
-      <ul className="divide-y">
+      {!items.length && <EmptyState icon={CircleCheck} title={msg.title} description={msg.description} compact={idp} className={cn('m-4', !idp && 'py-10')} />}
+      <ul className="divide-y idp:divide-border-subtle">
         {items.map((item) => {
           const sev = SEVERITY[item.severity]
           return (
-            <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4">
+            <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 idp:min-h-13 idp:flex-nowrap idp:py-1.5">
               <span className="inline-flex w-20 shrink-0 items-center gap-1.5 text-xs font-medium text-foreground">
                 <StatusDot className={sev.dot} />
                 {sev.label}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-foreground">{item.title}</p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm font-medium text-foreground idp:truncate">{item.title}</p>
+                <p className="text-sm text-muted-foreground idp:truncate idp:text-[13px] idp:leading-[18px]">
                   {item.source} · {item.detail}
                   {item.blocking && item.ageHours >= 24 && (
                     <span className="font-medium text-foreground"> · Waiting {Math.floor(item.ageHours / 24)}d</span>
@@ -107,6 +109,7 @@ function SetupChecklist() {
   const { state } = useGettingStarted()
   const steps = stepsFor(state.platforms)
   const { done, total } = progress(steps, state)
+  const quiet = useIsIdp() ? 'outline' : undefined
 
   if (!steps.length) {
     // Nothing chosen yet: one question gets the admin a checklist for their devices.
@@ -115,7 +118,7 @@ function SetupChecklist() {
         <SectionTitle title="Setup" />
         <div className="space-y-3 px-5 py-4">
           <p className="text-sm text-muted-foreground">Tell us which devices you manage and get a short checklist to your first enrolled device.</p>
-          <Button asChild size="sm"><Link to="/getting-started">Get started</Link></Button>
+          <Button asChild size="sm" variant={quiet}><Link to="/getting-started">Get started</Link></Button>
         </div>
       </Card>
     )
@@ -146,7 +149,7 @@ function SetupChecklist() {
               <p className="text-sm font-medium text-foreground">{s.title}</p>
               <p className="text-xs text-muted-foreground">{status === 'locked' ? 'Finish one platform first' : s.why}</p>
               {n === 0 && status !== 'locked' && (
-                <Button asChild size="sm" className="mt-2"><Link to={s.to ?? '/getting-started'}>Start</Link></Button>
+                <Button asChild size="sm" variant={quiet} className="mt-2"><Link to={s.to ?? '/getting-started'}>Start</Link></Button>
               )}
             </div>
           </li>
@@ -165,12 +168,12 @@ function PolicyDelivery() {
   return (
     <Card className="gap-0 py-0">
       <SectionTitle title="Policy delivery" meta="Last 24 hours" />
-      <ul className="divide-y">
+      <ul className="divide-y idp:divide-border-subtle">
         {policyDelivery.map((p) => {
           const total = p.applied + p.pending + p.failed
           const pct = (n: number) => `${(n / total) * 100}%`
           return (
-            <li key={p.name} className="space-y-2 px-5 py-3">
+            <li key={p.name} className="space-y-2 px-5 py-3 idp:min-h-13">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <Link to={`/policies?q=${encodeURIComponent(p.name)}`} className="text-sm font-medium hover:text-brand hover:underline">{p.name}</Link>
                 <span className="text-xs tabular-nums text-muted-foreground">
@@ -193,18 +196,19 @@ function PolicyDelivery() {
 
 function RecentActivity({ newTenant }: { newTenant: boolean }) {
   const events = newTenant ? [] : recentActivity
+  const idp = useIsIdp()
   return (
     <Card className="gap-0 py-0">
       <SectionTitle title="Recent activity" />
       {!events.length && (
-        <EmptyState icon={History} title="No activity yet" description="Admin changes, enrollments and policy updates are listed here as they happen." className="m-4 py-10" />
+        <EmptyState icon={History} title="No activity yet" description="Admin changes, enrollments and policy updates are listed here as they happen." compact={idp} className={cn('m-4', !idp && 'py-10')} />
       )}
-      <ul className="divide-y">
+      <ul className="divide-y idp:divide-border-subtle">
         {events.map((e) => (
-          <li key={e.id} className="flex items-start justify-between gap-4 px-5 py-3">
+          <li key={e.id} className="flex items-start justify-between gap-4 px-5 py-3 idp:min-h-13 idp:items-center idp:py-1.5">
             <div className="min-w-0">
-              <p className="text-sm text-foreground">{e.text}</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-foreground idp:truncate">{e.text}</p>
+              <p className="text-xs text-muted-foreground idp:truncate">
                 {e.source} · {e.who}
               </p>
             </div>
@@ -272,7 +276,7 @@ export function Home() {
         ].map((t) => (
           <Link key={t.to} to={t.to} className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-brand">
             <SummaryCard label={t.label} value={t.value} hint={t.hint} icon={t.icon} iconClass={brandIcon}
-              className="h-full transition-colors group-hover:border-foreground/20" />
+              className="h-full transition-colors group-hover:border-foreground/20 idp:group-hover:border-foreground/20" />
           </Link>
         ))}
       </div>

@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { Callout, ChangeList, Note } from '@/components/common'
+import { Callout, ChangeList, FilterTabs, Note } from '@/components/common'
 
 const classesOf = (h: string, tag: string) => (h.match(new RegExp(`<${tag}[^>]*class="([^"]*)"`))?.[1] ?? '').split(' ')
 
@@ -60,5 +60,22 @@ describe('ChangeList', () => {
   })
   it('says None, muted, for an empty value', () => {
     expect(h).toMatch(/<dt[^>]*>Excluded<\/dt><dd[^>]*><span class="[^"]*text-muted-foreground[^"]*">None<\/span><\/dd>/)
+  })
+})
+
+describe('FilterTabs', () => {
+  const OPTS = [{ value: 'open', label: 'Open' }, { value: 'New', label: 'New' }, { value: 'any', label: 'All' }]
+  const h = renderToStaticMarkup(<FilterTabs label="Status" value="New" options={OPTS} onChange={() => {}} />)
+  const buttons = [...h.matchAll(/<button[^>]*>[^<]*<\/button>/g)].map((m) => m[0])
+  it('is a labelled group', () => expect(h).toMatch(/^<div role="group" aria-label="Status" class="flex gap-0.5"/))
+  it('renders one plain button per option', () => {
+    expect(buttons.map((b) => b.replace(/<[^>]*>/g, ''))).toEqual(['Open', 'New', 'All'])
+    for (const b of buttons) expect(b).toContain('type="button"')
+  })
+  it('marks only the active option as pressed, in brand tint', () => {
+    expect(buttons.map((b) => b.match(/aria-pressed="(\w+)"/)?.[1])).toEqual(['false', 'true', 'false'])
+    expect(buttons[1]).toMatch(/bg-brand-50 text-brand-700 font-medium/)
+    expect(buttons[0]).not.toContain('bg-brand-50')
+    expect(buttons[0]).toContain('h-(--ctl-sm) rounded-md px-3 text-sm text-text-tertiary hover:text-foreground')
   })
 })
