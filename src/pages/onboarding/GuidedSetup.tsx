@@ -36,11 +36,12 @@ function Numbered({ items }: { items: string[] }) {
   )
 }
 
-export function GuidedSetup() {
+/** `initialStep` opens a given step (tests only; the route passes nothing, so the step follows the state). */
+export function GuidedSetup({ initialStep }: { initialStep?: number } = {}) {
   const navigate = useNavigate()
   const s = useOnboarding()
   const st = stage(s)
-  const [step, setStep] = useState(STEP_FOR[st])
+  const [step, setStep] = useState(initialStep ?? STEP_FOR[st])
 
   // The PC moves the flow on by itself: a request arriving, or the admin approving it.
   useEffect(() => {
