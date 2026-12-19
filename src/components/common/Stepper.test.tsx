@@ -23,7 +23,7 @@ describe('Stepper — IDP look', () => {
     for (const c of ['idp:size-6', 'idp:text-[13px]', 'idp:ring-0']) expect(disc(1)).toContain(c)
   })
   it('greys finished and upcoming discs; only the current one is blue', () => {
-    for (const c of ['idp:bg-gray-400', 'idp:border-transparent', 'idp:text-white']) {
+    for (const c of ['idp:bg-gray-500', 'idp:border-transparent', 'idp:text-white']) {
       expect(disc(0)).toContain(c)
       expect(disc(2)).toContain(c)
     }

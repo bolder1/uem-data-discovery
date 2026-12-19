@@ -80,7 +80,7 @@ export function Stepper({
                     'border-border bg-card text-muted-foreground',
                   // IDP look: 24px discs, grey except the current (blue) one, no halo.
                   'idp:size-6 idp:border-transparent idp:text-[13px] idp:font-medium idp:ring-0',
-                  active ? 'idp:bg-primary idp:text-primary-foreground' : 'idp:bg-gray-400 idp:text-white',
+                  active ? 'idp:bg-primary idp:text-primary-foreground' : 'idp:bg-gray-500 idp:text-white',
                 )}
               >
                 {done ? <Check className="size-4 idp:size-3 idp:stroke-3" /> : i + 1}
