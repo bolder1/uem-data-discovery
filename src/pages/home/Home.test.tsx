@@ -44,10 +44,22 @@ describe('Home — IDP look', () => {
     for (const l of lists) expect(l).toContain('idp:divide-border-subtle')
     const rows = tags(h, (t) => t.startsWith('<li') && /px-5 py-[34]/.test(t))
     expect(rows.length).toBeGreaterThan(0)
-    for (const r of rows) {
-      expect(r).toContain('idp:min-h-13')
-      expect(r).toMatch(/ (idp:)?py-3\b/) // 12px top and bottom under IDP
-    }
+    for (const r of rows) expect(r).toContain('idp:min-h-13')
+  })
+  it('attention and activity rows fit 52px: tight padding, one line each, 13px detail', () => {
+    const h = render('sample', true)
+    const rows = tags(h, (t) => t.startsWith('<li') && /px-5 py-[34]/.test(t) && !t.includes('space-y-2'))
+    expect(rows.length).toBeGreaterThan(0)
+    for (const r of rows) expect(r).toContain('idp:py-1.5')
+    const attention = tags(h, (t) => t.startsWith('<li') && t.includes('flex-wrap'))
+    for (const r of attention) expect(r).toContain('idp:flex-nowrap')
+    // The text lines inside those rows: every one stays on one line.
+    const inRows = [...h.matchAll(/<li class="[^"]*idp:py-1\.5[^"]*">(.*?)<\/li>/g)].flatMap((m) => tags(m[1], (t) => t.startsWith('<p')))
+    expect(inRows.length).toBeGreaterThan(0)
+    for (const l of inRows) expect(l).toContain('idp:truncate')
+    const details = inRows.filter((t) => t.includes('text-sm text-muted-foreground'))
+    expect(details.length).toBeGreaterThan(0)
+    for (const d of details) expect(d).toMatch(/idp:text-\[13px\] idp:leading-\[18px\]/)
   })
   it('an established tenant has no solid button', () => {
     const h = render('sample', true)

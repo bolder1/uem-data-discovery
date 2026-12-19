@@ -70,14 +70,14 @@ function NeedsAttention({ newTenant }: { newTenant: boolean }) {
         {items.map((item) => {
           const sev = SEVERITY[item.severity]
           return (
-            <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 idp:min-h-13 idp:py-3">
+            <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 idp:min-h-13 idp:flex-nowrap idp:py-1.5">
               <span className="inline-flex w-20 shrink-0 items-center gap-1.5 text-xs font-medium text-foreground">
                 <StatusDot className={sev.dot} />
                 {sev.label}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-foreground">{item.title}</p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm font-medium text-foreground idp:truncate">{item.title}</p>
+                <p className="text-sm text-muted-foreground idp:truncate idp:text-[13px] idp:leading-[18px]">
                   {item.source} · {item.detail}
                   {item.blocking && item.ageHours >= 24 && (
                     <span className="font-medium text-foreground"> · Waiting {Math.floor(item.ageHours / 24)}d</span>
@@ -205,10 +205,10 @@ function RecentActivity({ newTenant }: { newTenant: boolean }) {
       )}
       <ul className="divide-y idp:divide-border-subtle">
         {events.map((e) => (
-          <li key={e.id} className="flex items-start justify-between gap-4 px-5 py-3 idp:min-h-13">
+          <li key={e.id} className="flex items-start justify-between gap-4 px-5 py-3 idp:min-h-13 idp:items-center idp:py-1.5">
             <div className="min-w-0">
-              <p className="text-sm text-foreground">{e.text}</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-foreground idp:truncate">{e.text}</p>
+              <p className="text-xs text-muted-foreground idp:truncate">
                 {e.source} · {e.who}
               </p>
             </div>
