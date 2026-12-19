@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { Callout, Note } from '@/components/common'
+import { Callout, ChangeList, Note } from '@/components/common'
 
 const classesOf = (h: string, tag: string) => (h.match(new RegExp(`<${tag}[^>]*class="([^"]*)"`))?.[1] ?? '').split(' ')
 
@@ -35,5 +35,25 @@ describe('Callout', () => {
   })
   it('shows an optional title as a strong line', () => {
     expect(renderToStaticMarkup(<Callout tone="notice" title="This blocks transfers">Text</Callout>)).toMatch(/<strong[^>]*>This blocks transfers<\/strong>/)
+  })
+})
+
+describe('ChangeList', () => {
+  const h = renderToStaticMarkup(
+    <ChangeList sections={[
+      { title: 'What it does', rows: [{ label: 'Type', value: 'Device control' }] },
+      { title: 'Assign', rows: [{ label: 'Assigned to', value: 'Finance laptops, Engineering Macs' }, { label: 'Excluded', value: '' }] },
+    ]} />,
+  )
+  it('shows each section heading, in order, over a grey block', () => {
+    expect(h.indexOf('What it does')).toBeLessThan(h.indexOf('Assign<'))
+    expect(h.match(/<h3/g)).toHaveLength(2)
+    expect(classesOf(h, 'dl')).toEqual(expect.arrayContaining(['rounded-lg', 'bg-muted/60', 'grid']))
+  })
+  it('pairs each label with its value', () => {
+    expect(h).toMatch(/<dt[^>]*>Type<\/dt><dd[^>]*>Device control<\/dd>/)
+  })
+  it('says None, muted, for an empty value', () => {
+    expect(h).toMatch(/<dt[^>]*>Excluded<\/dt><dd[^>]*><span class="[^"]*text-muted-foreground[^"]*">None<\/span><\/dd>/)
   })
 })
