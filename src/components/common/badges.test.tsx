@@ -12,17 +12,17 @@ import { idpOnly, rootClasses, withoutIdp } from '@/lib/classes.test-utils'
 const outer = rootClasses
 
 const pills: [string, ReactElement][] = [
-  ['ConnectionStatusBadge pill', <ConnectionStatusBadge status="connected" pill />],
-  ['ScanStatusBadge pill', <ScanStatusBadge status="completed" pill />],
-  ['AppStatusBadge', <AppStatusBadge status="published" />],
-  ['apps StatusPill green', <AppsStatusPill tone="green">Active</AppsStatusPill>],
-  ['finding StatusPill acknowledged', <FindingStatusPill status="acknowledged" />],
-  ['finding StatusPill open', <FindingStatusPill status="open" />],
-  ['ExposurePill public', <ExposurePill public />],
-  ['ExposurePill private', <ExposurePill public={false} />],
+  ['ConnectionStatusBadge pill', <ConnectionStatusBadge key="k699" status="connected" pill />],
+  ['ScanStatusBadge pill', <ScanStatusBadge key="k784" status="completed" pill />],
+  ['AppStatusBadge', <AppStatusBadge key="k857" status="published" />],
+  ['apps StatusPill green', <AppsStatusPill key="k918" tone="green">Active</AppsStatusPill>],
+  ['finding StatusPill acknowledged', <FindingStatusPill key="k1001" status="acknowledged" />],
+  ['finding StatusPill open', <FindingStatusPill key="k1085" status="open" />],
+  ['ExposurePill public', <ExposurePill key="k1153" public />],
+  ['ExposurePill private', <ExposurePill key="k1205" public={false} />],
 ]
 const badges = (['default', 'secondary', 'destructive', 'outline', 'ghost', 'link'] as const).map(
-  (v) => [`Badge ${v}`, <Badge variant={v}>x</Badge>] as [string, ReactElement],
+  (v) => [`Badge ${v}`, <Badge key="k1374" variant={v}>x</Badge>] as [string, ReactElement],
 )
 
 describe('pills and badges — Current look is pinned', () => {
