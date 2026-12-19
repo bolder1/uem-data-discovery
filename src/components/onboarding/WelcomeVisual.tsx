@@ -1,6 +1,6 @@
 // The picture beside the welcome questions. It redraws on every click so the
 // admin sees what their answers mean. Every version so far stays selectable from the
-// Prototype panel for review: ink (default), enterprise (animated), flat, tiles, map.
+// Prototype panel for review: product showcase (default), ink, enterprise (animated), flat, tiles, map.
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { FileLock2, Monitor, MonitorSmartphone, ShieldHalf } from 'lucide-react'
 import { PRIORITY_ICON } from './meta'
@@ -22,6 +22,7 @@ import flatFleet from '@/assets/onboarding/flat/fleet.svg'
 import flatPriorities from '@/assets/onboarding/flat/priorities.svg'
 import './welcome-art.css'
 import { useWelcomeVisual } from '@/lib/designVariant'
+import { ProductShowcase } from './ProductShowcase'
 
 const DOTS: Record<Fleet, number> = { small: 2, medium: 4, large: 7 }
 const spring = { type: 'spring', stiffness: 260, damping: 24 } as const
@@ -219,6 +220,7 @@ function Tiles({ a, step }: { a: Answers; step: number }) {
 
 export function WelcomeVisual({ answers, step }: { answers: Answers; step: number }) {
   const [kind] = useWelcomeVisual()
+  if (kind === 'showcase') return <MotionConfig reducedMotion="user"><ProductShowcase /></MotionConfig>
   const copy = STEP_COPY[step]
   // Ink and enterprise sit on a bold navy panel with a light disc behind the
   // drawing; the older versions keep their light panel. Ink stays still.

@@ -60,6 +60,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 const WELCOME_VISUALS: { value: WelcomeVisual; label: string }[] = [
+  { value: 'showcase', label: 'v5 · Product showcase' },
   { value: 'ink', label: 'v3 · Ink line' },
   { value: 'enterprise', label: 'v4 · Enterprise, animated' },
   { value: 'flat', label: 'v2 · Flat blue' },
