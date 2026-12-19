@@ -284,7 +284,7 @@ export function Enrollment() {
             return (
               <button key={p.id} type="button" role="tab" aria-selected={selected} onClick={() => pickPlatform(p.id)}
                 className={cn('relative -mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 pb-2.5 pt-1.5 text-sm transition-colors',
-                  selected ? 'border-brand font-medium text-foreground idp:text-primary' : 'border-transparent text-muted-foreground hover:text-foreground idp:text-text-tertiary')}>
+                  selected ? 'border-brand font-medium text-foreground idp:text-primary' : 'border-transparent text-muted-foreground hover:text-foreground idp:text-text-tertiary idp:hover:text-foreground')}>
                 <OsLogo platform={p.id} muted={!selected} className="size-[18px]" />
                 {p.label}
                 {!ready(p.id) && <span className="size-1.5 rounded-full bg-warning-500" aria-label="Setup needed" />}

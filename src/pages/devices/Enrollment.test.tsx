@@ -35,7 +35,8 @@ describe('Enroll devices — IDP look', () => {
     expect(tabs).toHaveLength(5)
     const [on, ...rest] = [...tabs.filter((t) => t.includes('"true"')), ...tabs.filter((t) => t.includes('"false"'))]
     expect(on).toContain('idp:text-primary')
-    for (const t of rest) expect(t).toContain('idp:text-text-tertiary')
+    // The idp: rule outranks a plain hover:, so the hover needs its own idp: class.
+    for (const t of rest) expect(t).toContain('idp:text-text-tertiary idp:hover:text-foreground')
   })
   it('numbers the steps with Stepper discs', () => {
     const discs = html('/?platform=macos', { idp: true }).match(/<span class="[^"]*rounded-full[^"]*idp:size-6[^"]*">\d</g) ?? []
