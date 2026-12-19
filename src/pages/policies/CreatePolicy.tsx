@@ -128,6 +128,25 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   )
 }
 
+/** The footer's buttons: Cancel, then Back and Continue (or Create policy on the last step). */
+export function StepActions({ step, ready, onBack, onNext, onCreate }: {
+  step: number; ready: boolean; onBack: () => void; onNext: () => void; onCreate: () => void
+}) {
+  return (
+    <>
+      <Button variant="ghost" asChild><Link to="/policies">Cancel</Link></Button>
+      <div className="ml-auto flex items-center gap-2">
+        {step > 0 && <Button variant="outline" onClick={onBack}>Back</Button>}
+        {step < steps.length - 1 ? (
+          <Button disabled={!ready} onClick={onNext}>Continue<ArrowRight className="size-4" /></Button>
+        ) : (
+          <Button onClick={onCreate}>Create policy</Button>
+        )}
+      </div>
+    </>
+  )
+}
+
 export function CreatePolicy() {
   const navigate = useNavigate()
   const [step, setStep] = useState(0)
@@ -312,15 +331,7 @@ export function CreatePolicy() {
       )}
 
       <PageFooter>
-        <Button variant="ghost" asChild><Link to="/policies">Cancel</Link></Button>
-        <div className="ml-auto flex items-center gap-2">
-          {step > 0 && <Button variant="outline" onClick={() => setStep(step - 1)}>Back</Button>}
-          {step < steps.length - 1 ? (
-            <Button disabled={!ready} onClick={() => setStep(step + 1)}>Continue<ArrowRight className="size-4" /></Button>
-          ) : (
-            <Button onClick={create}>Create policy</Button>
-          )}
-        </div>
+        <StepActions step={step} ready={ready} onBack={() => setStep(step - 1)} onNext={() => setStep(step + 1)} onCreate={create} />
       </PageFooter>
     </div>
   )
