@@ -17,3 +17,6 @@ export const DEVICE_BULK_ACTIONS: DeviceBulkAction[] = [
   { label: 'Restart', notice: sent('Restart'), clears: true },
   { label: 'Add to group', notice: () => 'Add to group is not in this prototype yet.', clears: false },
 ]
+
+/** Under IDP the bulk bar sits at the bottom centre while devices are ticked; lift the notice above it so it never covers the bar's buttons. */
+export const noticeLift = (idp: boolean, ticked: number) => (idp && ticked > 0 ? 'bottom-24' : '')

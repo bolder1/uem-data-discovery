@@ -24,7 +24,7 @@ import { IDP_FILTER_TILE, IDP_FILTER_TILE_ON, IDP_PILL, IDP_TILE_LABEL, IDP_TILE
 import { useIsIdp } from '@/lib/look'
 import { resetKeyOf, usePaging } from '@/lib/paging'
 import { useSelection } from '@/lib/selection'
-import { DEVICE_BULK_ACTIONS } from '@/lib/devicesList'
+import { DEVICE_BULK_ACTIONS, noticeLift } from '@/lib/devicesList'
 import { NewTenantDevices } from '@/components/onboarding/NewTenantDevices'
 import { useEmptyTenant } from '@/lib/designVariant'
 import { Pager } from '@/components/apps/Pager'
@@ -377,7 +377,7 @@ function InventoryDevicesList() {
         }))} />
       )}
       {customizing && <CustomizeSheet tab={tab} visible={cols[tab]} onClose={() => setCustomizing(false)} onSave={(ids) => setCols({ ...cols, [tab]: ids })} />}
-      {notice && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-gray-900 px-4 py-2.5 text-sm text-white shadow-lg">{notice}</div>}
+      {notice && <div role="status" className={cn('fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-gray-900 px-4 py-2.5 text-sm text-white shadow-lg', noticeLift(idp, sel.selected.length))}>{notice}</div>}
     </div>
   )
 }
