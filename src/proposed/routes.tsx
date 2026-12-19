@@ -1,4 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router-dom'
+import { TemplatesPage } from '@/proposed/templates/TemplatesPage'
 import { ComingSoon } from './ComingSoon'
 import { ProposedHome } from './dashboard/ProposedHome'
 import { PortalLayout } from './portal/PortalLayout'
@@ -17,7 +18,7 @@ export function proposedRoutes(shared: RouteObject[]): RouteObject[] {
   return [
     { index: true, element: <ProposedHome /> },
     ...shared,
-    { path: 'templates', element: <ComingSoon title="Templates" /> },
+    { path: 'templates', element: <TemplatesPage /> },
     {
       path: 'portal',
       element: <PortalLayout />,

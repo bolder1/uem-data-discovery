@@ -3,7 +3,7 @@
 // only one card can be open at a time.
 import { useState } from 'react'
 import { Link, useBlocker, useLocation, useNavigate, useParams } from '@/lib/router'
-import { AlertTriangle, Copy, FileQuestion, MinusCircle, MoreVertical, Pencil, Plus, Power, Trash2 } from 'lucide-react'
+import { AlertTriangle, Bookmark, Copy, FileQuestion, MinusCircle, MoreVertical, Pencil, Plus, Power, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import {
@@ -23,6 +23,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { useConsoleVersion } from '@/lib/consoleVersion'
+import { SaveAsTemplateSheet } from '@/proposed/templates/SaveAsTemplateSheet'
+import { useTemplates } from '@/proposed/templates/useTemplates'
+import { useToast } from '@/components/devices/shared'
 import { AuditStamp, DiscardChangesDialog, DiscardDraftDialog, EmptyState, PageHeader } from '@/components/common'
 import { CategoryEditor } from '@/components/windowsPolicy/CategoryEditor'
 import { DeletePolicyDialog } from '@/components/windowsPolicy/DeletePolicyDialog'
@@ -65,6 +69,11 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
   const [deleting, setDeleting] = useState(false)
   const [groups, setGroups] = useState<string[] | null>(null)
   const [flash, setFlash] = useState(Boolean((location.state as { justSaved?: boolean } | null)?.justSaved))
+  // Proposed only: save this policy's settings as a template.
+  const proposed = useConsoleVersion() === 'proposed'
+  const { saveFrom } = useTemplates()
+  const { toast, node: toastNode } = useToast()
+  const [savingTemplate, setSavingTemplate] = useState(false)
 
   const cardDirty =
     !!editing && (editing.isNew || !same(editing.values, policy?.categories[editing.cat] ?? {}))
@@ -155,6 +164,12 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
                 <Copy className="size-4" />
                 Duplicate
               </DropdownMenuItem>
+              {proposed && (
+                <DropdownMenuItem onSelect={() => setSavingTemplate(true)} disabled={Object.keys(policy.categories).length === 0}>
+                  <Bookmark className="size-4" />
+                  Save as template
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
                 <Trash2 className="size-4" />
@@ -364,6 +379,22 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
         }}
       />
       <DiscardDraftDialog blocker={blocker} title="Discard unsaved changes?" />
+      {proposed && (
+        <SaveAsTemplateSheet
+          open={savingTemplate}
+          onOpenChange={setSavingTemplate}
+          defaultName={policy.name}
+          what="policy"
+          onSave={(name, summary) => {
+            saveFrom(name, summary || policy.description || 'Saved from a Windows policy', {
+              platform: 'windows', category: 'Yours', windows: policy.categories,
+            })
+            setSavingTemplate(false)
+            toast(`Saved “${name}” to your templates`)
+          }}
+        />
+      )}
+      {toastNode}
     </div>
   )
 }

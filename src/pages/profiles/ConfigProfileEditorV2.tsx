@@ -9,8 +9,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from '@/lib/router'
 import {
-  ArrowLeft, ArrowRight, Check, Plus, Search, FileStack, Building2, MonitorSmartphone,
-  Network, Settings2, Info, Trash2, ChevronLeft, ChevronRight,
+  ArrowLeft, ArrowRight, Bookmark, Check, Plus, Search,
+  Settings2, Info, Trash2, ChevronLeft, ChevronRight,
 } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -24,6 +24,7 @@ import { Switch } from '@/components/ui/switch'
 import { PageFooter } from '@/components/layout/PageFooter'
 import { useProfiles } from '@/store/ProfilesContext'
 import { cn } from '@/lib/utils'
+import { APPLE_TEMPLATES } from '@/data/policyTemplates'
 import {
   blankConfig, deviceCountOf, deviceGroups, fleetSize, osLabel, payloads,
   profileCategories, levelOptions, distributionOptions,
@@ -37,18 +38,14 @@ export const STEPS = ['Details', 'Settings', 'Assign'] as const
 export const byKey = (k: string) => payloads.find((p) => p.key === k)!
 
 /** Starting points for a new profile: which payloads come pre-added. */
-export const TEMPLATES = [
-  { key: 'blank', label: 'Blank', icon: FileStack, blurb: 'Start empty and add settings yourself.', keys: [] as string[] },
-  { key: 'baseline', label: 'Corporate baseline', icon: Building2, blurb: 'The usual floor for company phones.', keys: ['passcode', 'restrictions', 'wifi', 'lockmsg'] },
-  { key: 'kiosk', label: 'Kiosk device', icon: MonitorSmartphone, blurb: 'One app, locked down, fixed Home Screen.', keys: ['kiosk', 'restrictions', 'homescreen'] },
-  { key: 'network', label: 'Network & certificates', icon: Network, blurb: 'Get devices onto Wi-Fi and VPN with certificates.', keys: ['wifi', 'vpn', 'scep', 'dns'] },
-]
+export const TEMPLATES = APPLE_TEMPLATES
 
 /**
  * Everything a configuration profile editor needs, whatever its layout:
  * the draft, its settings (added / on / entries), templates, reach, save.
  */
-export function useProfileDraft() {
+/** `initialPayloadKeys` starts a new profile with those settings (a template); an existing profile ignores it. */
+export function useProfileDraft(initialPayloadKeys?: string[]) {
   const { profileId } = useParams()
   const [params] = useSearchParams()
   const navigate = useNavigate()
@@ -63,15 +60,16 @@ export function useProfileDraft() {
   )
   const [draft, setDraft] = useState(initial)
   const set = (p: Partial<ConfigProfile>) => setDraft((d) => ({ ...d, ...p }))
-  const [template, setTemplate] = useState('blank')
+  const startKeys = existing || !initialPayloadKeys ? initial.payloads : initialPayloadKeys.filter((k) => payloads.some((p) => p.key === k))
+  const [template, setTemplate] = useState(() => (existing || !initialPayloadKeys ? 'blank' : APPLE_TEMPLATES.find((t) => t.keys.join() === startKeys.join())?.key ?? ''))
 
   // `added` = the settings listed in this profile, in the order they were added.
-  const [added, setAdded] = useState<string[]>(initial.payloads)
+  const [added, setAdded] = useState<string[]>(startKeys)
   const [entries, setEntries] = useState<Record<string, Entry[]>>(() =>
-    Object.fromEntries(initial.payloads.filter((k) => byKey(k).shape === 'list').map((k) => [k, [{ name: `Default ${byKey(k).label.toLowerCase()}` }]])),
+    Object.fromEntries(startKeys.filter((k) => byKey(k).shape === 'list').map((k) => [k, existing ? [{ name: `Default ${byKey(k).label.toLowerCase()}` }] : []])),
   )
   // Toggle/group settings can be added but switched off; this holds the ones that are on.
-  const [on, setOnSet] = useState<Set<string>>(() => new Set(initial.payloads.filter((k) => byKey(k).shape !== 'list')))
+  const [on, setOnSet] = useState<Set<string>>(() => new Set(startKeys.filter((k) => byKey(k).shape !== 'list')))
   const isLive = (k: string) => (byKey(k).shape === 'list' ? (entries[k]?.length ?? 0) > 0 : on.has(k))
   // Every setting that is on counts, whether or not it was "added" (V2 lists them all).
   const live = [...added, ...payloads.map((p) => p.key).filter((k) => !added.includes(k))].filter(isLive)
@@ -115,7 +113,7 @@ export type ProfileDraft = ReturnType<typeof useProfileDraft>
  *   → title (editable name + one-line meta), with the actions on the same line
  *   → navigation (`nav`, e.g. step tabs) along the bottom edge.
  */
-export function BuilderHeader({ st, nav, saveLabel }: { st: ProfileDraft; nav?: React.ReactNode; saveLabel?: string }) {
+export function BuilderHeader({ st, nav, saveLabel, note, onSaveAsTemplate }: { st: ProfileDraft; nav?: React.ReactNode; saveLabel?: string; note?: string; onSaveAsTemplate?: () => void }) {
   return (
     <header className="sticky top-0 z-20 -mx-4 -mt-7 mb-6 bg-background/95 px-4 backdrop-blur sm:-mx-6 sm:px-6">
       <div className="flex items-center justify-between gap-3 pt-3">
@@ -140,11 +138,13 @@ export function BuilderHeader({ st, nav, saveLabel }: { st: ProfileDraft; nav?: 
             <span>{st.live.length} {st.live.length === 1 ? 'setting' : 'settings'}</span>
             <span aria-hidden>·</span>
             <span>{st.reach.label}</span>
+            {note && <span>· {note}</span>}
             {st.nameMissing && <span className="text-amber-700">· Add a name to save</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={st.cancel}>Cancel</Button>
+          {onSaveAsTemplate && <Button variant="outline" onClick={onSaveAsTemplate} disabled={st.live.length === 0}><Bookmark className="size-4" />Save as template</Button>}
           <Button onClick={st.save} disabled={st.nameMissing}><Check className="size-4" />{saveLabel ?? (st.existing ? 'Save changes' : 'Create profile')}</Button>
         </div>
       </div>
@@ -154,15 +154,25 @@ export function BuilderHeader({ st, nav, saveLabel }: { st: ProfileDraft; nav?: 
   )
 }
 
-export function ConfigProfileEditorV2() {
-  const st = useProfileDraft()
+export function ConfigProfileEditorV2({ initialPayloadKeys, startedFrom, onSaveAsTemplate }: {
+  initialPayloadKeys?: string[]
+  /** Shown in the header as "Started from <name>". */
+  startedFrom?: string
+  /** Proposed only: offer "Save as template" with the settings that are on. */
+  onSaveAsTemplate?: (keys: string[], name: string) => void
+} = {}) {
+  const st = useProfileDraft(initialPayloadKeys)
   const [step, setStep] = useState(0)
   if (st.missing) return <Navigate to="/mdm/apple/profiles" replace />
   const go = (i: number) => { if (!(i > 0 && st.nameMissing)) setStep(i) }
 
   return (
     <div className="flex flex-1 flex-col">
-      <BuilderHeader st={st} nav={<StepTabs step={step} onPick={go} locked={st.nameMissing} />} />
+      <BuilderHeader
+        st={st} nav={<StepTabs step={step} onPick={go} locked={st.nameMissing} />}
+        note={startedFrom && `Started from ${startedFrom}`}
+        onSaveAsTemplate={onSaveAsTemplate && (() => onSaveAsTemplate(st.live, st.draft.name))}
+      />
 
       {step === 0 && (
         <DetailsStep
