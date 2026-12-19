@@ -8,9 +8,8 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { AuditStamp, EmptyState, PageHeader, StatusDot, SummaryCard } from '@/components/common'
+import { AuditStamp, EmptyState, FilterSelect, PageHeader, StatusDot, SummaryCard } from '@/components/common'
 import { cn } from '@/lib/utils'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { useEmptyTenant } from '@/lib/designVariant'
@@ -25,18 +24,6 @@ const SEVERITY_ORDER: Record<PatchSeverity, number> = { Critical: 0, High: 1, Me
 const SEVERITY_DOT: Record<PatchSeverity, string> = { Critical: 'bg-danger-600', High: 'bg-severity-high', Medium: 'bg-warning-400', Low: 'bg-gray-400' }
 const STATE_DOT: Record<PatchState, string> = { Missing: 'bg-gray-400', Scheduled: 'bg-warning-500', Deploying: 'bg-success-500' }
 const SHOWN_CVES = 2
-
-function FilterSelect({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="h-9 w-40" aria-label={label}><SelectValue /></SelectTrigger>
-      <SelectContent>
-        <SelectItem value={ANY}>{`Any ${label.toLowerCase()}`}</SelectItem>
-        {options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-      </SelectContent>
-    </Select>
-  )
-}
 
 export function Patches() {
   const newTenant = useEmptyTenant()
@@ -99,9 +86,9 @@ export function Patches() {
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input type="search" value={get('q')} onChange={(e) => set('q', e.target.value)} placeholder="Search update, vendor or CVE" aria-label="Search patches" className="h-9 pl-9" />
         </div>
-        <FilterSelect label="Severity" value={get('severity')} onChange={(v) => set('severity', v)}
+        <FilterSelect label="Severity" value={get('severity')} onChange={(v) => set('severity', v)} className="h-9 w-40"
           options={patchSeverities.map((s) => ({ value: s, label: `${s} (${all.filter((p) => p.severity === s).length})` }))} />
-        <FilterSelect label="Platform" value={get('platform')} onChange={(v) => set('platform', v)}
+        <FilterSelect label="Platform" value={get('platform')} onChange={(v) => set('platform', v)} className="h-9 w-40"
           options={patchPlatforms.map((p) => ({ value: p, label: p }))} />
         {filtered && <Button variant="ghost" size="sm" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>}
         <span className="ml-auto text-sm text-muted-foreground tabular-nums">
