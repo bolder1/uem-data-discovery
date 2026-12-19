@@ -81,7 +81,7 @@
   --focus-halo: hsl(221 83% 53% / 0.5);
   --look-font: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --fs-2xs: 11px; --fs-3xs: 10px;
-  --ctl-sm: 2rem; --ctl: 2.25rem; --ctl-lg: 2.5rem; --row-h: 3rem; --head-h: 2.5rem; --cell-px: 0.5rem;
+  --ctl-sm: 2rem; --ctl: 2.25rem; --ctl-lg: 2.5rem; --row-h: 3rem; --head-h: 2.5rem; --cell-px: 0.5rem; --sheet-w: 24rem;
   --dur-fast: 150ms; --dur-normal: 200ms; --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -212,7 +212,7 @@
   --focus-halo: rgba(37, 99, 235, 0.2);
   --look-font: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --fs-2xs: 12px; --fs-3xs: 12px;
-  --ctl-sm: 34px; --ctl: 40px; --ctl-lg: 46px; --row-h: 52px; --head-h: 44px; --cell-px: 1rem;
+  --ctl-sm: 34px; --ctl: 40px; --ctl-lg: 46px; --row-h: 52px; --head-h: 44px; --cell-px: 1rem; --sheet-w: 560px;
   --dur-fast: 120ms; --dur-normal: 200ms; --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   /* Extra hues are dropped: file-type and category tiles go neutral. */
   --color-violet-50: #f1f3f5; --color-violet-600: #495057;
