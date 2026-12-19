@@ -9,8 +9,7 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { AuditStamp, BulkBar, EmptyState, NoMatches, PageBar, PageHeader, Pager, RowMenu, StatusDot } from '@/components/common'
+import { AuditStamp, BulkBar, EmptyState, FilterSelect, NoMatches, PageBar, PageHeader, Pager, RowMenu, StatusDot } from '@/components/common'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -26,19 +25,6 @@ import { platforms, policyTypes, removePolicies, setPoliciesEnabled, statusOf, u
 const STATUS_DOT: Record<UnifiedStatus, string> = { On: 'bg-success-500', Off: 'bg-gray-400', 'Not assigned': 'bg-warning-500' }
 const SHOWN_TARGETS = 2
 const ANY = 'any'
-
-
-function FilterSelect({ label, value, options, onChange, className = 'h-9 w-44' }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void; className?: string }) {
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className={className} aria-label={label}><SelectValue /></SelectTrigger>
-      <SelectContent>
-        <SelectItem value={ANY}>{`Any ${label.toLowerCase()}`}</SelectItem>
-        {options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-      </SelectContent>
-    </Select>
-  )
-}
 
 /** The six data cells of a policy row, shared by both looks. `wrap` lets long text cells take two lines (IDP: room for the checkbox and ⋯ columns). */
 function PolicyCells({ p, wrap }: { p: UnifiedPolicy; wrap?: boolean }) {

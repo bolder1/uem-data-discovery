@@ -11,7 +11,13 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { EmptyState, PageHeader, StatusDot } from '@/components/common'
+import { BulkBar, EmptyState, FilterSelect, FilterTabs, NoMatches, PageBar, PageHeader, Pager, RowMenu, StatusDot } from '@/components/common'
+import { Checkbox } from '@/components/ui/checkbox'
+import { IDP_PILL } from '@/components/ui/look'
+import { useIsIdp } from '@/lib/look'
+import { resetKeyOf, usePaging } from '@/lib/paging'
+import { useSelection } from '@/lib/selection'
+import { INCIDENT_PANEL_CLASS, STATUS_ANY, STATUS_OPEN, STATUS_TABS, setIncidentStatus, type StatusFilter } from '@/lib/incidentInbox'
 import { cn } from '@/lib/utils'
 import { useEmptyTenant } from '@/lib/designVariant'
 import { relTime } from '@/data/deviceActivity'
@@ -27,8 +33,8 @@ const STATUS_PILL: Record<IncidentStatus, string> = {
   Resolved: 'bg-gray-50 text-gray-600 border-gray-200',
 }
 const SEV_ORDER: Severity[] = ['Critical', 'High', 'Medium', 'Low']
-const ANY = 'any'
-const OPEN = 'open'
+const ANY = STATUS_ANY
+const OPEN = STATUS_OPEN
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -43,7 +49,7 @@ function IncidentPanel({ incident, onClose, onStatus }: { incident?: Incident; o
   const i = incident
   return (
     <Sheet open={!!i} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className="w-full gap-0 sm:max-w-lg">
+      <SheetContent className={INCIDENT_PANEL_CLASS}>
         {i && (
           <>
             <SheetHeader className="border-b">
@@ -91,8 +97,156 @@ function IncidentPanel({ incident, onClose, onStatus }: { incident?: Incident; o
   )
 }
 
+const pluralIncidents = (n: number) => `${n} ${n === 1 ? 'incident' : 'incidents'}`
+const DONE_WORDS: Record<IncidentStatus, string> = { New: 'reopened', Investigating: 'moved to Investigating', Resolved: 'marked resolved' }
+const NARROWING = ['q', 'source', 'severity', 'status'] as const
+
+/** All incidents under the IDP look: PageBar with status tabs, selectable paged table, row menus, bulk bar (spec 05 §6–7). */
+function IdpIncidentList({ incidents, rows, onStatus, children }: {
+  incidents: Incident[]
+  rows: Incident[]
+  onStatus: (ids: string[], s: IncidentStatus) => void
+  children: React.ReactNode
+}) {
+  const [params, setParams] = useSearchParams()
+  const get = (k: string, fallback: string = ANY) => params.get(k) ?? fallback
+  const set = (k: string, v: string, fallback: string = ANY) =>
+    setParams((p) => { if (!v || v === fallback) p.delete(k); else p.set(k, v); return p }, { replace: true })
+  const clear = (keys: readonly string[]) => setParams((p) => { keys.forEach((k) => p.delete(k)); return p }, { replace: true })
+
+  const status = get('status', OPEN) as StatusFilter
+  const query = get('q', '').trim()
+  const filtered = params.has('source') || params.has('severity') || params.has('status')
+  const narrowed = !!query || params.has('source') || params.has('severity')
+  const allResolved = !narrowed && status === OPEN && incidents.length > 0
+
+  const resetKey = resetKeyOf(query, status, get('source'), get('severity'))
+  const paging = usePaging(rows.length, { resetKey })
+  const pageRows = rows.slice(paging.start ? paging.start - 1 : 0, paging.end)
+  const sel = useSelection(pageRows.map((i) => i.id))
+  // Selection belongs to the page in view: a new search, tab, filter or page starts it afresh.
+  const viewKey = `${resetKey}:${paging.page}:${paging.size}`
+  const [selView, setSelView] = useState(viewKey)
+  if (selView !== viewKey) { setSelView(viewKey); sel.clear() }
+  const [notice, setNotice] = useState('')
+
+  const move = (ids: string[], s: IncidentStatus) => {
+    onStatus(ids, s)
+    setNotice(`${ids.length === 1 ? ids[0] : pluralIncidents(ids.length)} ${DONE_WORDS[s]}.`)
+    sel.clear()
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        breadcrumb={[{ label: 'Incidents' }, { label: 'All incidents' }]}
+        title="Incidents"
+        description="Everything the product blocked, flagged or logged, from devices, email, cloud apps and data scans."
+      />
+
+      {notice && <div role="status" className="rounded-lg border bg-card px-4 py-3 text-sm">{notice}</div>}
+
+      {incidents.length > 0 && (
+        <PageBar
+          left={<>
+            <div className="relative w-full sm:w-60">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input type="search" value={get('q', '')} onChange={(e) => set('q', e.target.value, '')} placeholder="Search user, device, policy or ID" aria-label="Search incidents" className="h-9 pl-9" />
+            </div>
+            <FilterTabs label="Status" value={status} options={STATUS_TABS} onChange={(v) => set('status', v, OPEN)} />
+            <FilterSelect label="Source" value={get('source')} onChange={(v) => set('source', v)} className="h-9 w-40"
+              options={incidentSources.map((s) => ({ value: s, label: s }))} />
+            <FilterSelect label="Severity" value={get('severity')} onChange={(v) => set('severity', v)} className="h-9 w-40"
+              options={SEV_ORDER.map((s) => ({ value: s, label: s }))} />
+          </>}
+        />
+      )}
+
+      {rows.length ? (
+        <div className="space-y-3">
+          <Card className="gap-0 overflow-hidden py-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-12">
+                    <Checkbox aria-label="Select all incidents on this page" onCheckedChange={sel.toggleAll}
+                      checked={sel.allChecked ? true : sel.someChecked ? 'indeterminate' : false} />
+                  </TableHead>
+                  <TableHead className="w-28">Severity</TableHead>
+                  <TableHead>Incident</TableHead>
+                  <TableHead>Source</TableHead>
+                  <TableHead>User or location</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>When</TableHead>
+                  <TableHead className="w-14 text-center"><span className="sr-only">Actions</span></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {pageRows.map((i) => (
+                  <TableRow key={i.id} className="cursor-pointer" data-state={sel.isSelected(i.id) ? 'selected' : undefined}
+                    onClick={() => set('id', i.id, '')}>
+                    {/* The checkbox and menu cells keep their clicks: only the rest of the row opens the panel. */}
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      <Checkbox aria-label={`Select ${i.id}`} checked={sel.isSelected(i.id)} onCheckedChange={() => sel.toggle(i.id)} />
+                    </TableCell>
+                    <TableCell>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium"><StatusDot className={SEVERITY_DOT[i.severity]} />{i.severity}</span>
+                    </TableCell>
+                    <TableCell className="max-w-96">
+                      <p className="truncate font-medium">{i.title}</p>
+                      <p className="truncate text-xs text-muted-foreground">{i.outcome} · {i.policy}</p>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{i.source}</TableCell>
+                    <TableCell className="text-muted-foreground">
+                      <p>{i.user ?? i.location}</p>
+                      {i.deviceId && <p className="text-xs">{deviceName(i.deviceId)}</p>}
+                    </TableCell>
+                    <TableCell>
+                      <span data-slot="pill" className={cn('rounded-full border px-2 py-0.5 text-xs font-medium', STATUS_PILL[i.status], IDP_PILL)}>{i.status}</span>
+                    </TableCell>
+                    <TableCell className="tabular-nums text-muted-foreground">{relTime(i.at)}</TableCell>
+                    <TableCell className="text-center" onClick={(e) => e.stopPropagation()}>
+                      <RowMenu label={`Actions for ${i.id}`} items={[
+                        { label: 'Open', onSelect: () => set('id', i.id, '') },
+                        ...(i.status === 'New' ? [{ label: 'Start investigating', onSelect: () => move([i.id], 'Investigating') }] : []),
+                        i.status === 'Resolved'
+                          ? { label: 'Reopen', onSelect: () => move([i.id], 'New') }
+                          : { label: 'Mark resolved', onSelect: () => move([i.id], 'Resolved') },
+                      ]} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+          <Pager page={paging.page} pages={paging.pages} size={paging.size} total={rows.length}
+            onPage={paging.setPage} onSize={(n) => { paging.setSize(n); paging.setPage(1) }} />
+        </div>
+      ) : !incidents.length ? (
+        <EmptyState icon={ShieldAlert} title="No incidents yet" compact
+          description="An incident is logged when a policy blocks, warns on or records something. Turn on a policy to start."
+          action={<Button asChild><Link to="/policies/new">Create policy</Link></Button>} />
+      ) : allResolved ? (
+        <EmptyState icon={CircleCheck} title="No open incidents" compact
+          description="Everything has been resolved. Resolved incidents stay here and in the audit log."
+          action={<Button variant="outline" onClick={() => set('status', ANY, OPEN)}>Show resolved</Button>} />
+      ) : (
+        <NoMatches noun="incidents" query={query} filtered={filtered} onClear={() => clear(NARROWING)} />
+      )}
+
+      <BulkBar count={sel.selected.length} onClear={sel.clear} actions={[
+        { label: 'Start investigating', onClick: () => move(sel.selected, 'Investigating') },
+        { label: 'Mark resolved', onClick: () => move(sel.selected, 'Resolved') },
+      ]} />
+
+      {children}
+    </div>
+  )
+}
+
 export function IncidentsInbox() {
   const newTenant = useEmptyTenant()
+  const idp = useIsIdp()
   const [seeded, setIncidents] = useState(seedIncidents)
   const incidents = newTenant ? [] : seeded
   const [params, setParams] = useSearchParams()
@@ -117,6 +271,15 @@ export function IncidentsInbox() {
   const allResolved = !narrowed && status === OPEN && incidents.length > 0
 
   const setStatus = (id: string, s: IncidentStatus) => setIncidents((l) => l.map((i) => (i.id === id ? { ...i, status: s } : i)))
+
+  const panel = (
+    <IncidentPanel
+      incident={incidents.find((i) => i.id === openId)}
+      onClose={() => set('id', '', '')}
+      onStatus={(s) => openId && setStatus(openId, s)}
+    />
+  )
+  if (idp) return <IdpIncidentList incidents={incidents} rows={rows} onStatus={(ids, s) => setIncidents((l) => setIncidentStatus(l, ids, s))}>{panel}</IdpIncidentList>
 
   return (
     <div className="space-y-6">
@@ -215,11 +378,7 @@ export function IncidentsInbox() {
         )
       )}
 
-      <IncidentPanel
-        incident={incidents.find((i) => i.id === openId)}
-        onClose={() => set('id', '', '')}
-        onStatus={(s) => openId && setStatus(openId, s)}
-      />
+      {panel}
     </div>
   )
 }

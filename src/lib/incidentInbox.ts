@@ -13,6 +13,9 @@ export const STATUS_TABS: { value: StatusFilter; label: string }[] = [
   { value: STATUS_ANY, label: 'All' },
 ]
 
+/** The incident side panel's width: 512px under Current, the IDP sheet width (560px) under IDP. */
+export const INCIDENT_PANEL_CLASS = 'w-full gap-0 sm:max-w-lg idp:sm:max-w-(--sheet-w)'
+
 /** A copy of the list with the given incidents moved to a new status. Others keep their identity. */
 export function setIncidentStatus(list: Incident[], ids: string[], status: IncidentStatus): Incident[] {
   if (!ids.length) return list
