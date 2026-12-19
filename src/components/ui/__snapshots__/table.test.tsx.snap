@@ -1,11 +1,11 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Table — Current look is pinned > table-cell 1`] = `"p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px]"`;
+exports[`Table — Current look is pinned > table-cell 1`] = `"px-(--cell-px) py-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]"`;
 
 exports[`Table — Current look is pinned > table-container 1`] = `"relative w-full overflow-x-auto"`;
 
-exports[`Table — Current look is pinned > table-head 1`] = `"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px]"`;
+exports[`Table — Current look is pinned > table-head 1`] = `"h-10 px-(--cell-px) text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]"`;
 
-exports[`Table — Current look is pinned > table-header 1`] = `"[&amp;_tr]:border-b"`;
+exports[`Table — Current look is pinned > table-header 1`] = `"[&_tr]:border-b"`;
 
 exports[`Table — Current look is pinned > table-row 1`] = `"border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"`;

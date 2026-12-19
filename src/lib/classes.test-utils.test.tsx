@@ -15,6 +15,9 @@ describe('class-test helpers', () => {
     expect(withoutIdp(cls)).toBe('a c')
     expect(idpOnly(cls)).toEqual(['idp:b', 'idp:hover:d'])
   })
+  it('decodes the HTML entities React escapes in class names', () => {
+    expect(classesOf(<i className="[&_tr]:x [&>a]:y" data-slot="e" />, 'e')).toEqual(['[&_tr]:x', '[&>a]:y'])
+  })
   it('throws when no element carries the slot', () => {
     expect(() => classesOf(el, 'missing')).toThrow(/missing/)
   })

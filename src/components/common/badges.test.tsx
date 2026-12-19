@@ -6,11 +6,10 @@ import { StatusPill as AppsStatusPill } from '@/components/apps/forms'
 import { StatusPill as FindingStatusPill } from '@/components/v2/tables'
 import { ExposurePill } from '@/components/discovery/ScopeTable'
 import { Badge } from '@/components/ui/badge'
-import { idpOnly, withoutIdp } from '@/lib/classes.test-utils'
+import { idpOnly, rootClasses, withoutIdp } from '@/lib/classes.test-utils'
 
 /** Classes of the outermost element (the pill itself). */
-const outer = (el: ReactElement) =>
-  (renderToStaticMarkup(el).match(/^<[^>]*\bclass="([^"]*)"/)?.[1] ?? '').split(/\s+/).filter(Boolean)
+const outer = rootClasses
 
 const pills: [string, ReactElement][] = [
   ['ConnectionStatusBadge pill', <ConnectionStatusBadge status="connected" pill />],
