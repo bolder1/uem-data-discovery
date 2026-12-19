@@ -7,6 +7,8 @@ import { ChevronDown, ChevronUp, Copy, Laptop, MapPin, Smartphone, Tablet } from
 import { Card } from '@/components/ui/card'
 import { StatusDot } from '@/components/common'
 import { cn } from '@/lib/utils'
+import { useIsIdp } from '@/lib/look'
+import { IDP_PILL } from '@/components/ui/look'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { checkInLabel, daysSinceCheckIn, tabOf, type InventoryDevice } from '@/data/deviceInventory'
 import { deviceHeader } from '@/data/deviceDetail'
@@ -17,7 +19,7 @@ const platformIcon = { iOS: Smartphone, iPadOS: Tablet, macOS: Laptop }
 function Vital({ label, value, sub, tone, children }: { label: string; value: ReactNode; sub?: ReactNode; tone?: 'warn' | 'bad'; children?: ReactNode }) {
   return (
     <div className="min-w-0 px-5 py-4">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="text-xs font-medium text-muted-foreground idp:text-[13px] idp:font-normal idp:text-text-tertiary">{label}</p>
       <p className={cn('mt-1 truncate text-base font-semibold tabular-nums', tone === 'bad' && 'text-danger-600', tone === 'warn' && 'text-warning-700')}>{value}</p>
       {children}
       {sub && <p className="mt-1 truncate text-xs text-muted-foreground">{sub}</p>}
@@ -35,6 +37,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export function DeviceHero({ d }: { d: InventoryDevice }) {
+  const idp = useIsIdp()
   const [open, setOpen] = useState(false)
   const h = deviceHeader(d)
   const ios = tabOf(d) === 'ios'
@@ -45,7 +48,7 @@ export function DeviceHero({ d }: { d: InventoryDevice }) {
   const initials = d.owner?.name.split(' ').map((p) => p[0]).join('') ?? '—'
 
   return (
-    <Card className="gap-0 overflow-hidden p-0">
+    <Card className="gap-0 overflow-hidden p-0 idp:rounded-xl idp:shadow-none">
       {d.lostMode && (
         <div className="flex items-center gap-2 border-b border-danger-200 bg-danger-50 px-6 py-2 text-sm text-danger-800">
           <MapPin className="size-4" /><span className="font-medium">Lost Mode is on.</span> The device is locked and showing a contact message.
@@ -58,8 +61,8 @@ export function DeviceHero({ d }: { d: InventoryDevice }) {
         </div>
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate text-2xl font-semibold tracking-tight">{d.name}</h1>
-            <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium',
+            <h1 className="truncate text-2xl font-semibold tracking-tight idp:text-xl idp:font-bold">{d.name}</h1>
+            <span data-slot={idp ? 'pill' : undefined} className={cn('inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium', IDP_PILL,
               fresh === 'bad' ? 'border-danger-200 bg-danger-50 text-danger-700' : fresh === 'stale' ? 'border-warning-200 bg-warning-50 text-warning-700' : 'border-success-200 bg-success-50 text-success-700')}>
               <StatusDot className={fresh === 'bad' ? 'bg-danger-500' : fresh === 'stale' ? 'bg-warning-500' : 'bg-success-500'} />
               {fresh === 'bad' ? `Inactive · silent ${Math.floor(days)} days` : `Active · checked in ${checkInLabel(d)}`}
@@ -85,7 +88,7 @@ export function DeviceHero({ d }: { d: InventoryDevice }) {
 
       </div>
 
-      <div className="grid grid-cols-2 divide-x divide-y border-t bg-muted/30 sm:grid-cols-3 lg:grid-cols-5 lg:divide-y-0">
+      <div className="grid grid-cols-2 divide-x divide-y border-t bg-muted/30 sm:grid-cols-3 lg:grid-cols-5 lg:divide-y-0 idp:bg-transparent">
         <Vital label="Operating system" value={`${d.platform} ${d.osVersion}`} sub={d.osCurrent ? 'Up to date' : 'Update available'} tone={d.osCurrent ? undefined : 'warn'} />
         <Vital label="Storage" value={`${pct}% used`} sub={`${d.storageTotalGb - d.storageUsedGb} GB free of ${d.storageTotalGb} GB`} tone={pct >= 90 ? 'warn' : undefined}>
           <Meter pct={pct} warn={pct >= 90} className="mt-1.5" />
