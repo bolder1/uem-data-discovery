@@ -46,6 +46,8 @@ Connections table — keep new tables consistent.
 ## Laws applied (from the MiniOrange family)
 
 - **Status = dot + label.** `ConnectionStatusBadge`, `ScanStatusBadge`, `RiskBadge`, `ExposurePill`.
+  Under the IDP look (Prototype → Look: IDP), status inside a pill drops the dot: the tinted pill and its label carry it. Inline status without a pill keeps dot + label.
+- **The IDP look in primitives.** `ui/*` style the IDP look with the `idp:` variant beside their Current classes. A value pages override (height, width, cell padding) goes through a token instead, so the page's own class still wins.
 - **One screen per decision.** Multi-step work (configure, create policy) lives on dedicated
   pages with a defined **Stepper**, not slide-in drawers. Drawers/dialogs are reserved for
   read-only detail (evidence) and destructive confirmations.

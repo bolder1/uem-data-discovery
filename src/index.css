@@ -2,6 +2,8 @@
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
+/* IDP look: matches only under <html data-look="idp">. Values a caller overrides go through tokens, not idp:. */
+@custom-variant idp (&:is([data-look='idp'] *));
 
 /*
   miniOrange Endpoint Defence — Data Discovery design tokens.
@@ -139,7 +141,7 @@
   --color-brand-50: var(--brand-50); --color-brand-100: var(--brand-100); --color-brand-200: var(--brand-200); --color-brand-300: var(--brand-300); --color-brand-400: var(--brand-400); --color-brand-500: var(--brand-500); --color-brand-600: var(--brand-600); --color-brand-700: var(--brand-700); --color-brand-800: var(--brand-800); --color-brand-900: var(--brand-900); --color-brand-950: var(--brand-950);
   --color-severity-high: var(--severity-high);
   --color-selected: var(--selected); --color-selected-border: var(--selected-border); --color-selected-foreground: var(--selected-foreground);
-  --color-surface-inset: var(--surface-inset); --color-brand-hover: var(--brand-hover); --color-brand-active: var(--brand-active);
+  --color-surface-inset: var(--surface-inset); --color-brand-hover: var(--brand-hover); --color-brand-active: var(--brand-active); --color-focus-halo: var(--focus-halo);
   --color-text-tertiary: var(--text-tertiary); --color-text-placeholder: var(--text-placeholder);
   --color-border-subtle: var(--border-subtle); --color-border-strong: var(--border-strong);
   /* Named sizes with no line-height companion: like text-[11px], they set font-size only. */
