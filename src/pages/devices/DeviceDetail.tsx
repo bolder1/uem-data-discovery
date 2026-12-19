@@ -2,7 +2,7 @@
 // that always says which device this is, the device card with its vitals, and
 // a workspace for the jobs that matter: act on it, look inside it, see what happened.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from '@/lib/router'
 import { ChevronRight, History, MonitorPlay, RefreshCw, Smartphone } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'

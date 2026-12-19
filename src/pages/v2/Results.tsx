@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from '@/lib/router'
 import { Search, FileSearch, X } from 'lucide-react'
 import { useDataDiscovery } from '@/store/DataDiscoveryContext'
 import { Card } from '@/components/ui/card'

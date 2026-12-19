@@ -1,7 +1,7 @@
 // Windows Management Policies — the list. Shows what each policy manages,
 // who it reaches, and its priority; reorder with the arrow buttons.
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from '@/lib/router'
 import { ArrowDown, ArrowUp, Copy, ExternalLink, MoreVertical, Plus, Search, SearchX, ShieldCheck, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'

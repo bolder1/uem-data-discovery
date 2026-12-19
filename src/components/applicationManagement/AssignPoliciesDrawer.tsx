@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router'
 import { Info, X, ShieldCheck } from 'lucide-react'
 import { useApplicationManagement } from '@/store/ApplicationManagementContext'
 import {

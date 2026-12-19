@@ -2,7 +2,7 @@
 // place, so an admin can answer "did the lock go out to all Sales iPhones?"
 // without opening 40 device pages.
 import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from '@/lib/router'
 import { Search, X } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'

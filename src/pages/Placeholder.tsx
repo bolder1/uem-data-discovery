@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams } from '@/lib/router'
 import { Blocks } from 'lucide-react'
 import { EmptyState } from '@/components/common'
 import { Button } from '@/components/ui/button'

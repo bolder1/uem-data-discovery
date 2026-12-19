@@ -1,4 +1,4 @@
-import type { Blocker } from 'react-router-dom'
+import type { Blocker } from '@/lib/router'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,10 +15,13 @@ export function DiscardDraftDialog({
   blocker,
   what = 'draft',
   title,
+  onProceed,
 }: {
   blocker: Blocker
   what?: string
   title?: string
+  /** Runs on Discard, before leaving, while this page is still mounted. */
+  onProceed?: () => void
 }) {
   const blocked = blocker.state === 'blocked'
   return (
@@ -50,7 +53,9 @@ export function DiscardDraftDialog({
               // history.go) that reset wins and the blocker fires again. The
               // dialog closes anyway once the blocker leaves 'blocked'.
               e.preventDefault()
-              if (blocker.state === 'blocked') blocker.proceed()
+              if (blocker.state !== 'blocked') return
+              onProceed?.()
+              blocker.proceed()
             }}
           >
             Discard

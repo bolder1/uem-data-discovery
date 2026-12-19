@@ -1,7 +1,7 @@
 // The app's own page. A draft shows its setup checklist and Deploy; a deployed
 // app shows a summary card and read-only tabs, each edited in a side panel.
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from '@/lib/router'
 import { ArrowLeft, Trash2, Package, MoreVertical } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {

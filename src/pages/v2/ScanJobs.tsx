@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from '@/lib/router'
 import { Play, Radar, CheckCircle2, FileSearch, Database } from 'lucide-react'
 import { useDataDiscovery } from '@/store/DataDiscoveryContext'
 import { Card } from '@/components/ui/card'

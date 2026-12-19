@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import './proposed/appearance/appearance.css';
+@import './proposed/dashboard/dashboard.css';
 
 @custom-variant dark (&:is(.dark *));
 /* IDP look: matches only under <html data-look="idp">. Values a caller overrides go through tokens, not idp:. */

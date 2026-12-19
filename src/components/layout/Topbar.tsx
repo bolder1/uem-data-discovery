@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { AccountMenu } from './AccountMenu'
 import { TOPBAR_CLASS } from './shell-classes'
 import { useDataDiscovery } from '@/store/DataDiscoveryContext'
+import { ConsoleSwitch } from '@/proposed/shell/ConsoleSwitch'
 
 export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
   const { currentUser } = useDataDiscovery()
@@ -35,6 +36,7 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
       </div>
 
       <div className="ml-auto flex shrink-0 items-center gap-3">
+        <ConsoleSwitch />
         <Button
           variant="outline"
           size="sm"

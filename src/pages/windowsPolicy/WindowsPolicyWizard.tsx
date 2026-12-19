@@ -5,7 +5,7 @@
 // There is no "What to manage" step: every category is listed in Configure,
 // and a category is part of the policy once anything in it is set.
 import { useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link, useBlocker, useNavigate } from 'react-router-dom'
+import { Link, useBlocker, useNavigate, useSearchParams } from '@/lib/router'
 import {
   AlertTriangle,
   ArrowLeft,
@@ -39,19 +39,36 @@ import {
 } from '@/lib/windowsPolicy'
 import { useWindowsPolicies } from '@/store/WindowsPolicyContext'
 import { cn } from '@/lib/utils'
+import { useConsoleVersion } from '@/lib/consoleVersion'
+import { findTemplate, templateToDraft, type PolicyTemplate } from '@/data/policyTemplates'
+import { StartFromStep } from '@/proposed/templates/StartFromStep'
 
 const STEPS = ['Basics', 'Configure', 'Assign', 'Review & save'] as const
 const [BASICS, CONFIGURE, ASSIGN, REVIEW] = [0, 1, 2, 3]
 
-export function WindowsPolicyWizard() {
+export function WindowsPolicyWizard({ initialDraft }: { initialDraft?: Partial<PolicyDraft> } = {}) {
   const { policies, addPolicy } = useWindowsPolicies()
   const navigate = useNavigate()
   const saved = useRef(false)
+  // Proposed only: start from a template (?template=<id>, or the Start from picker).
+  const proposed = useConsoleVersion() === 'proposed'
+  const [params] = useSearchParams()
+  const [startedFrom, setStartedFrom] = useState<PolicyTemplate | undefined>(() => {
+    const t = proposed && !initialDraft ? findTemplate(params.get('template')) : undefined
+    return t?.platform === 'windows' ? t : undefined
+  })
 
   const [step, setStep] = useState(BASICS)
   const [active, setActive] = useState<CategoryId>(CATEGORIES[0].id)
   const [tried, setTried] = useState<Record<string, boolean>>({})
-  const [draft, setDraft] = useState<PolicyDraft>({ name: '', description: '', chosen: [], values: {}, groupIds: [] })
+  const [draft, setDraft] = useState<PolicyDraft>(() => ({
+    name: '', description: '', chosen: [], values: {}, groupIds: [],
+    ...(initialDraft ?? (startedFrom ? templateToDraft(startedFrom) : {})),
+  }))
+  const pickTemplate = (t: PolicyTemplate | null) => {
+    setStartedFrom(t ?? undefined)
+    setDraft((d) => ({ ...d, ...(t ? templateToDraft(t) : { chosen: [], values: {} }) }))
+  }
   // 1 = highest. A new policy goes to the bottom unless the admin picks a place.
   const [priority, setPriority] = useState(policies.length + 1)
 
@@ -158,6 +175,7 @@ export function WindowsPolicyWizard() {
               </span>
               <span aria-hidden>·</span>
               <span>{reach}</span>
+              {startedFrom && <span>· Started from {startedFrom.name}</span>}
               {!draft.name.trim() && <span>· Add a name to save</span>}
             </p>
           </div>
@@ -178,6 +196,7 @@ export function WindowsPolicyWizard() {
         <div className="mx-auto w-full max-w-4xl">
           <Card className="gap-0 p-0">
             <div className="space-y-5 p-6">
+              {proposed && <StartFromStep value={startedFrom?.id} onPick={pickTemplate} />}
               <div className="space-y-1.5">
                 <Label htmlFor="wp-name">
                   Name<span className="text-destructive">*</span>
