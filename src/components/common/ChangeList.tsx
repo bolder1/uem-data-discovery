@@ -11,11 +11,12 @@ const empty = (v: ReactNode) => v === undefined || v === null || v === '' || (Ar
 
 export function ChangeList({ sections }: { sections: ChangeSection[] }) {
   return (
-    <div className="space-y-5">
+    // One label column shared by every section (subgrid), so values line up down the whole list.
+    <div className="grid grid-cols-[fit-content(320px)_1fr] gap-x-6 gap-y-5">
       {sections.map((s) => (
-        <section key={s.title} className="space-y-2">
-          <h3 className="text-sm font-semibold text-foreground">{s.title}</h3>
-          <dl className="grid grid-cols-[fit-content(320px)_1fr] gap-x-6 gap-y-2 rounded-lg bg-muted/60 px-3 py-2.5 text-sm">
+        <section key={s.title} className="col-span-2 grid grid-cols-subgrid gap-y-2">
+          <h3 className="col-span-2 text-sm font-semibold text-foreground">{s.title}</h3>
+          <dl className="col-span-2 grid grid-cols-subgrid gap-y-2 rounded-lg bg-muted/60 px-3 py-2.5 text-sm">
             {s.rows.map((r) => [
               <dt key={`${r.label}-l`} className="text-muted-foreground">{r.label}</dt>,
               <dd key={`${r.label}-v`} className="min-w-0 break-words text-foreground">

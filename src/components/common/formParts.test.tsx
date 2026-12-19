@@ -53,6 +53,11 @@ describe('ChangeList', () => {
   it('pairs each label with its value', () => {
     expect(h).toMatch(/<dt[^>]*>Type<\/dt><dd[^>]*>Device control<\/dd>/)
   })
+  it('shares one label column across sections, so every value starts at the same x', () => {
+    expect(classesOf(h, 'div')).toEqual(expect.arrayContaining(['grid', 'grid-cols-[fit-content(320px)_1fr]']))
+    expect(classesOf(h, 'section')).toEqual(expect.arrayContaining(['col-span-2', 'grid-cols-subgrid']))
+    expect(classesOf(h, 'dl')).toEqual(expect.arrayContaining(['col-span-2', 'grid-cols-subgrid']))
+  })
   it('says None, muted, for an empty value', () => {
     expect(h).toMatch(/<dt[^>]*>Excluded<\/dt><dd[^>]*><span class="[^"]*text-muted-foreground[^"]*">None<\/span><\/dd>/)
   })

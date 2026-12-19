@@ -325,11 +325,11 @@ export function CreatePolicy() {
             <Label htmlFor="p-all" className="font-normal">{people ? 'All users' : 'All devices'} <span className="text-muted-foreground">({people ? ALL_USERS : ALL_DEVICES})</span></Label>
             <Switch id="p-all" checked={all} onCheckedChange={setAll} />
           </div>
+          {reasonFor('assign')}
           <div className="grid gap-6 sm:grid-cols-2">
             <TargetList title={people ? 'Include user groups' : 'Include device groups'} options={targets} picked={include} taken={exclude} onToggle={toggle(include, setInclude)} disabled={all} />
             <TargetList title="Exclude" options={targets} picked={exclude} taken={all ? [] : include} onToggle={toggle(exclude, setExclude)} />
           </div>
-          {reasonFor('assign')}
           <p className="text-sm text-muted-foreground" aria-live="polite">
             Reaches up to <span className="font-medium tabular-nums text-foreground">{reach}</span> {unit}
             {kind.platforms.length && !people ? ` on ${kind.platforms.join(' and ')}` : ''}.
