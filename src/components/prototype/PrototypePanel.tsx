@@ -117,12 +117,13 @@ function PrototypePanel() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label="Prototype settings"
-          className="fixed bottom-4 right-4 z-50 flex items-center gap-1.5 rounded-full border border-dashed border-foreground/25 bg-card/95 px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-md backdrop-blur transition-colors hover:text-foreground">
-          <FlaskConical className="size-3.5" />Prototype
+        {/* A tab on the right edge at mid-height: clear of sticky footers, toasts and page actions. */}
+        <button type="button" aria-label="Prototype settings" title="Prototype settings"
+          className="fixed right-0 top-1/2 z-50 flex -translate-y-1/2 items-center rounded-l-md border border-r-0 border-dashed border-foreground/25 bg-card/95 px-1.5 py-2.5 text-muted-foreground shadow-md backdrop-blur transition-colors hover:text-foreground">
+          <FlaskConical className="size-4" />
         </button>
       </PopoverTrigger>
-      <PopoverContent side="top" align="end" sideOffset={8} className="w-80 p-0">
+      <PopoverContent side="left" align="center" sideOffset={8} className="w-80 p-0">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <div>
             <p className="text-sm font-semibold text-foreground">Prototype settings</p>
