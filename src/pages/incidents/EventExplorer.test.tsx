@@ -31,6 +31,8 @@ describe('EventExplorer — IDP look', () => {
     expect(bar).toMatch(/aria-label="Search events"[^>]*font-mono|font-mono[^>]*aria-label="Search events"/)
     for (const l of ['aria-label="Source"', 'aria-label="Time range"']) expect(bar).toContain(l)
   })
+  it('has a search example short enough for its field', () =>
+    expect(html('/', { idp: true })).toContain('placeholder="Search events, e.g. user:rohit usb"'))
   it('keeps the histogram and pages the table at 25 rows', () => {
     const h = html('/', { idp: true })
     expect(h).toContain('Events over time')

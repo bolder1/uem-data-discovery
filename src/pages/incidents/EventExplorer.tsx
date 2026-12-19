@@ -97,7 +97,7 @@ export function EventExplorer() {
               left={<>
                 <div className="relative w-full sm:w-96">
                   <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input type="search" value={query} onChange={(e) => set('q', e.target.value, '')} placeholder="Search events, e.g. usb or user:rohit type:cloud.upload" aria-label="Search events" className="h-9 pl-9 font-mono text-sm" />
+                  <Input type="search" value={query} onChange={(e) => set('q', e.target.value, '')} placeholder="Search events, e.g. user:rohit usb" aria-label="Search events" className="h-9 pl-9 font-mono text-sm" />
                 </div>
                 <FilterSelect label="Source" value={source} onChange={(v) => set('source', v)} className="h-9 w-40"
                   options={eventSources.map((s) => ({ value: s, label: s }))} />
