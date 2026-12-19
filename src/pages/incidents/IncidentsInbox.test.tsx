@@ -34,6 +34,8 @@ describe('Incidents inbox — IDP look', () => {
     expect(bar).toContain('aria-label="Source"')
     expect(bar).toContain('aria-label="Severity"')
   })
+  it('fits its search placeholder in the 240px field', () =>
+    expect(html('/incidents', { idp: true })).toMatch(/placeholder="Search incidents" aria-label="Search incidents"/))
   it('follows ?status= into the tabs', () =>
     expect(html('/incidents?status=Resolved', { idp: true })).toMatch(/aria-pressed="true"[^>]*>Resolved</))
   it('gives every row a checkbox and a row menu, and has no arrow column', () => {

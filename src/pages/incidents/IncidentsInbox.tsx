@@ -151,7 +151,7 @@ function IdpIncidentList({ incidents, rows, onStatus, children }: {
           left={<>
             <div className="relative w-full sm:w-60">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input type="search" value={get('q', '')} onChange={(e) => set('q', e.target.value, '')} placeholder="Search user, device, policy or ID" aria-label="Search incidents" className="h-9 pl-9" />
+              <Input type="search" value={get('q', '')} onChange={(e) => set('q', e.target.value, '')} placeholder="Search incidents" aria-label="Search incidents" className="h-9 pl-9" />
             </div>
             <FilterTabs label="Status" value={status} options={STATUS_TABS} onChange={(v) => set('status', v, OPEN)} />
             <FilterSelect label="Source" value={get('source')} onChange={(v) => set('source', v)} className="h-9 w-40"
