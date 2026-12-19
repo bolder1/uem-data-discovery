@@ -97,7 +97,7 @@ export function Quarantine() {
             left={<>
               <div className="relative w-full sm:w-60">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input type="search" value={params.get('q') ?? ''} onChange={(e) => set('q', e.target.value)} placeholder="Search item, person or policy" aria-label="Search quarantine" className="h-9 pl-9" />
+                <Input type="search" value={params.get('q') ?? ''} onChange={(e) => set('q', e.target.value)} placeholder="Search quarantine" aria-label="Search quarantine" className="h-9 pl-9" />
               </div>
               <FilterSelect label="Type" value={get('kind')} onChange={(v) => set('kind', v)} className="h-9 w-40"
                 options={[{ value: 'Email', label: 'Emails' }, { value: 'File', label: 'Files' }]} />
@@ -143,7 +143,7 @@ export function Quarantine() {
                 <TableHead>Matched</TableHead>
                 <TableHead>Held since</TableHead>
                 <TableHead>Expires</TableHead>
-                <TableHead className="w-16 text-center">Actions</TableHead>
+                <TableHead className="w-16 text-center">{idp ? <span className="sr-only">Actions</span> : 'Actions'}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

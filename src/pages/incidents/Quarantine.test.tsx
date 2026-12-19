@@ -30,6 +30,11 @@ describe('Quarantine — IDP look', () => {
     expect(h).toContain('data-slot="page-bar"')
     for (const l of ['Search quarantine', 'aria-label="Type"', 'aria-label="Policy"']) expect(bar).toContain(l)
   })
+  it('fits its search placeholder and keeps the action header for screen readers only', () => {
+    const h = html('/', { idp: true })
+    expect(h).toMatch(/placeholder="Search quarantine" aria-label="Search quarantine"/)
+    expect(h).toMatch(/<th[^>]*text-center[^>]*><span class="sr-only">Actions<\/span><\/th>/)
+  })
   it('uses the shared row menu and pages the list', () => {
     const h = html('/', { idp: true })
     const menus = h.match(/aria-label="Actions for [^"]+"/g) ?? []
