@@ -48,7 +48,7 @@ export function Catalog() {
       />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative w-72">
-          <Search className="absolute left-2.5 top-2.5 size-4 text-slate-400" />
+          <Search className="absolute left-2.5 top-2.5 size-4 text-gray-400" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search apps" className="pl-8" />
         </div>
         <Select value={who} onValueChange={(v) => setWho(v as 'all' | Audience)}>
@@ -61,14 +61,14 @@ export function Catalog() {
             <SelectItem value="student"><GraduationCap /> What students see</SelectItem>
           </SelectContent>
         </Select>
-        <p className="whitespace-nowrap text-sm text-slate-500 tabular-nums">
+        <p className="whitespace-nowrap text-sm text-gray-500 tabular-nums">
           {who === 'all' && !q ? `${draft.catalog.length} apps` : `${apps.length} of ${draft.catalog.length} apps`}
           {who !== 'all' && <> visible to {who === 'teacher' ? 'teachers' : 'students'}</>}
-          <span className="text-slate-300"> · </span>{apps.filter((a) => a.featured).length} featured
+          <span className="text-gray-300"> · </span>{apps.filter((a) => a.featured).length} featured
         </p>
-        <div className="ml-auto flex rounded-lg bg-slate-100 p-0.5">
+        <div className="ml-auto flex rounded-lg bg-gray-100 p-0.5">
           {([['list', List], ['grid', LayoutGrid]] as const).map(([k, I]) => (
-            <button key={k} onClick={() => setMode(k)} aria-label={`${k} view`} aria-pressed={mode === k} className={cn('rounded-md p-1.5', mode === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500')}><I className="size-4" /></button>
+            <button key={k} onClick={() => setMode(k)} aria-label={`${k} view`} aria-pressed={mode === k} className={cn('rounded-md p-1.5', mode === k ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500')}><I className="size-4" /></button>
           ))}
         </div>
       </div>
@@ -79,26 +79,26 @@ export function Catalog() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence initial={false}>
             {apps.map((a, i) => (
-              <motion.div key={a.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ delay: Math.min(i, 10) * 0.02 }} className="group flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+              <motion.div key={a.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ delay: Math.min(i, 10) * 0.02 }} className="group flex flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
                 <div className="flex items-start gap-3">
                   <AppLogo name={a.name} size={48} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-slate-900">{a.name}</p>
-                    <p className="truncate text-xs text-slate-500">{a.publisher}</p>
+                    <p className="truncate font-semibold text-gray-900">{a.name}</p>
+                    <p className="truncate text-xs text-gray-500">{a.publisher}</p>
                   </div>
                   <div className="-mr-1.5 -mt-1 flex items-center">
                     <FeatureStar app={a} onClick={() => toggleFeatured(a.id)} />
                     <AppMenu app={a} onFeature={() => toggleFeatured(a.id)} onAudience={() => setAudienceFor(a)} onRemove={() => setRemoving(a)} />
                   </div>
                 </div>
-                <p className="mt-3 line-clamp-2 flex-1 text-sm leading-relaxed text-slate-600">{a.description}</p>
+                <p className="mt-3 line-clamp-2 flex-1 text-sm leading-relaxed text-gray-600">{a.description}</p>
                 <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-                  <dt className="text-slate-400">Category</dt><dt className="text-slate-400">Version</dt>
-                  <dd className="truncate text-slate-700">{a.category}</dd><dd className="tabular-nums text-slate-700">{a.version}</dd>
+                  <dt className="text-gray-400">Category</dt><dt className="text-gray-400">Version</dt>
+                  <dd className="truncate text-gray-700">{a.category}</dd><dd className="tabular-nums text-gray-700">{a.version}</dd>
                 </dl>
                 <div className="mt-4"><PlatformChips platforms={a.platforms} /></div>
-                <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-4">
-                  <span className="text-xs text-slate-500">Who sees it</span>
+                <div className="mt-4 flex items-center justify-between gap-2 border-t border-gray-100 pt-4">
+                  <span className="text-xs text-gray-500">Who sees it</span>
                   <AudienceButton app={a} size="sm" onClick={() => setAudienceFor(a)} />
                 </div>
               </motion.div>
@@ -106,15 +106,15 @@ export function Catalog() {
           </AnimatePresence>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           <Table>
-            <TableHeader className="bg-slate-50/70">
+            <TableHeader className="bg-gray-50/70">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="h-11 pl-5 text-xs font-medium uppercase tracking-wide text-slate-500">App</TableHead>
-                <TableHead className="h-11 px-4 text-xs font-medium uppercase tracking-wide text-slate-500">Category</TableHead>
-                <TableHead className="h-11 px-4 text-xs font-medium uppercase tracking-wide text-slate-500">Platforms</TableHead>
-                <TableHead className="h-11 px-4 text-xs font-medium uppercase tracking-wide text-slate-500"><span className="inline-flex items-center gap-1.5">Who sees it <ProposedTag note="Not in the brief: limit an app to teachers or students." /></span></TableHead>
-                <TableHead className="h-11 px-4 text-xs font-medium uppercase tracking-wide text-slate-500"><span className="inline-flex items-center gap-1.5">Featured <ProposedTag note="Not in the brief: featured apps show under “Recommended for you”." /></span></TableHead>
+                <TableHead className="h-11 pl-5 text-xs font-medium uppercase tracking-wide text-gray-500">App</TableHead>
+                <TableHead className="h-11 px-4 text-xs font-medium uppercase tracking-wide text-gray-500">Category</TableHead>
+                <TableHead className="h-11 px-4 text-xs font-medium uppercase tracking-wide text-gray-500">Platforms</TableHead>
+                <TableHead className="h-11 px-4 text-xs font-medium uppercase tracking-wide text-gray-500"><span className="inline-flex items-center gap-1.5">Who sees it <ProposedTag note="Not in the brief: limit an app to teachers or students." /></span></TableHead>
+                <TableHead className="h-11 px-4 text-xs font-medium uppercase tracking-wide text-gray-500"><span className="inline-flex items-center gap-1.5">Featured <ProposedTag note="Not in the brief: featured apps show under “Recommended for you”." /></span></TableHead>
                 <TableHead className="h-11 w-16 pr-5 text-center"><span className="sr-only">Actions</span></TableHead>
               </TableRow>
             </TableHeader>
@@ -125,12 +125,12 @@ export function Catalog() {
                     <div className="flex items-center gap-3.5">
                       <AppLogo name={a.name} size={40} />
                       <div className="min-w-0">
-                        <p className="font-medium text-slate-900">{a.name}</p>
-                        <p className="mt-0.5 text-xs text-slate-500">{a.publisher} <span className="text-slate-300">·</span> <span className="tabular-nums">v{a.version}</span></p>
+                        <p className="font-medium text-gray-900">{a.name}</p>
+                        <p className="mt-0.5 text-xs text-gray-500">{a.publisher} <span className="text-gray-300">·</span> <span className="tabular-nums">v{a.version}</span></p>
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-slate-600">{a.category}</TableCell>
+                  <TableCell className="px-4 py-4 text-gray-600">{a.category}</TableCell>
                   <TableCell className="px-4 py-4 [&>div]:flex-nowrap"><PlatformChips platforms={a.platforms} /></TableCell>
                   <TableCell className="px-4 py-4"><AudienceButton app={a} onClick={() => setAudienceFor(a)} /></TableCell>
                   <TableCell className="px-4 py-4"><FeatureStar app={a} onClick={() => toggleFeatured(a.id)} /></TableCell>
@@ -149,7 +149,7 @@ export function Catalog() {
       <BulkImportDialog open={bulk} onOpenChange={setBulk} existing={draft.catalog} onImport={(list) => { updateDraft((d) => ({ ...d, catalog: [...d.catalog, ...list] })); toast(`Added ${list.length} ${list.length === 1 ? 'app' : 'apps'} to your draft. Publish to send them to devices.`) }} />
       <AnimatePresence>
         {flash && (
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm text-white shadow-xl">{flash}</motion.div>
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-gray-900 px-4 py-2.5 text-sm text-white shadow-xl">{flash}</motion.div>
         )}
       </AnimatePresence>
     </>
@@ -203,16 +203,16 @@ function AddAppSheet({ open, onOpenChange, onSave, categories }: { open: boolean
         <SheetHeader icon={<PackagePlus />} title="Add an app" description="In the product, apps come from your App Store (VPP) and custom packages. Here you add one by hand." />
         <SheetBody>
           {/* Live preview of the catalog row */}
-          <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-4">
-            <p className="mb-3 text-[11px] font-medium uppercase tracking-wide text-slate-400">How it shows in the portal</p>
+          <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50/60 p-4">
+            <p className="mb-3 text-2xs font-medium uppercase tracking-wide text-gray-400">How it shows in the portal</p>
             <div className="flex items-center gap-3">
               <AppLogo name={f.name.trim() || '?'} size={48} />
               <div className="min-w-0 flex-1">
-                <p className={cn('truncate font-semibold', f.name.trim() ? 'text-slate-900' : 'text-slate-400')}>{f.name.trim() || 'App name'}</p>
-                <p className="truncate text-xs text-slate-500">{f.publisher.trim() || 'Publisher'} · {f.category.trim() || 'Category'}</p>
-                <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">{f.description.trim() || 'Short description'}</p>
+                <p className={cn('truncate font-semibold', f.name.trim() ? 'text-gray-900' : 'text-gray-400')}>{f.name.trim() || 'App name'}</p>
+                <p className="truncate text-xs text-gray-500">{f.publisher.trim() || 'Publisher'} · {f.category.trim() || 'Category'}</p>
+                <p className="mt-0.5 line-clamp-1 text-xs text-gray-500">{f.description.trim() || 'Short description'}</p>
               </div>
-              <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200">Install</span>
+              <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-gray-600 ring-1 ring-gray-200">Install</span>
             </div>
           </div>
 
@@ -226,7 +226,7 @@ function AddAppSheet({ open, onOpenChange, onSave, categories }: { open: boolean
               <Input value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} placeholder="Choose or type a new one" />
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {categories.map((c) => (
-                  <button key={c} type="button" onClick={() => setF({ ...f, category: c })} className={cn('rounded-full border px-2.5 py-0.5 text-xs transition-colors', f.category === c ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 text-slate-600 hover:bg-slate-50')}>{c}</button>
+                  <button key={c} type="button" onClick={() => setF({ ...f, category: c })} className={cn('rounded-full border px-2.5 py-0.5 text-xs transition-colors', f.category === c ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 text-gray-600 hover:bg-gray-50')}>{c}</button>
                 ))}
               </div>
             </Field>
@@ -235,18 +235,18 @@ function AddAppSheet({ open, onOpenChange, onSave, categories }: { open: boolean
 
           <SheetSection title="Platforms" description="Where it can be installed.">
             <ChoiceTiles label="Platforms" multiple options={PLATFORM_TILES} value={f.platforms} onChange={(v) => setF({ ...f, platforms: v })} />
-            {platErr && <p className="text-xs text-red-600">{platErr}</p>}
+            {platErr && <p className="text-xs text-danger-600">{platErr}</p>}
           </SheetSection>
 
           <SheetSection title="Who sees it" aside={<ProposedTag note="Not in the brief: limit an app to teachers or students." />}>
             <ChoiceTiles label="Who sees it" options={AUDIENCE_TILES} value={[f.audience]} onChange={(v) => setF({ ...f, audience: v[0] })} />
           </SheetSection>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3.5">
-            <Star className={cn('mt-0.5 size-4 shrink-0', f.featured ? 'fill-amber-400 text-amber-400' : 'text-slate-400')} />
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3.5">
+            <Star className={cn('mt-0.5 size-4 shrink-0', f.featured ? 'fill-warning-400 text-warning-400' : 'text-gray-400')} />
             <span className="flex-1">
-              <span className="flex items-center gap-2 text-sm font-medium text-slate-900">Feature it <ProposedTag /></span>
-              <span className="block text-xs text-slate-500">Shows under “Recommended for you”.</span>
+              <span className="flex items-center gap-2 text-sm font-medium text-gray-900">Feature it <ProposedTag /></span>
+              <span className="block text-xs text-gray-500">Shows under “Recommended for you”.</span>
             </span>
             <Switch checked={f.featured} onCheckedChange={(v) => setF({ ...f, featured: v })} />
           </label>

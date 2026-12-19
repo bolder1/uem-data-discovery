@@ -107,16 +107,16 @@ function StoreHome({ apps, branding, query, q, onQuery, requestsOn, onRequest, o
       <div className={cn(pad, 'flex items-end justify-between gap-3')}>
         <div className="min-w-0">
           <h2 className={cn('font-bold tracking-tight', phone ? 'text-[28px] leading-tight' : 'text-[24px]')}>{q ? 'Search' : 'Discover'}</h2>
-          {!phone && <p className="text-slate-500">{branding.subheading}</p>}
+          {!phone && <p className="text-gray-500">{branding.subheading}</p>}
         </div>
         {!q && <ManageButton apps={apps} onClick={onManage} compact={phone} />}
       </div>
 
       {phone && onQuery && (
         <div className={pad}>
-          <label className="-mt-4 flex h-10 items-center gap-2 rounded-xl bg-slate-100 px-3 text-slate-500">
+          <label className="-mt-4 flex h-10 items-center gap-2 rounded-xl bg-gray-100 px-3 text-gray-500">
             <Search className="size-4" />
-            <input value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Apps, subjects and more" className="w-full bg-transparent text-[15px] outline-none placeholder:text-slate-400" />
+            <input value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Apps, subjects and more" className="w-full bg-transparent text-[15px] outline-none placeholder:text-gray-400" />
           </label>
         </div>
       )}
@@ -125,13 +125,13 @@ function StoreHome({ apps, branding, query, q, onQuery, requestsOn, onRequest, o
         <section className={pad}>
           {results.length ? (
             <>
-              <p className="mb-2 text-[12px] text-slate-500">{results.length} {results.length === 1 ? 'app' : 'apps'} for “{query.trim()}”</p>
+              <p className="mb-2 text-[12px] text-gray-500">{results.length} {results.length === 1 ? 'app' : 'apps'} for “{query.trim()}”</p>
               <AppList apps={results} accent={accent} onOpen={onOpen} />
             </>
           ) : (
-            <div className="rounded-2xl bg-slate-50 px-6 py-10 text-center text-slate-500">
+            <div className="rounded-2xl bg-gray-50 px-6 py-10 text-center text-gray-500">
               <div className="mb-2 flex justify-center"><SearchArt accent={accent} size={120} /></div>
-              <p className="font-medium text-slate-700">“{query.trim()}” isn’t available yet.</p>
+              <p className="font-medium text-gray-700">“{query.trim()}” isn’t available yet.</p>
               {requestsOn && <button onClick={() => onRequest(query.trim())} className="mt-2 font-semibold hover:underline" style={{ color: accent }}>Request it</button>}
             </div>
           )}
@@ -155,10 +155,10 @@ function StoreHome({ apps, branding, query, q, onQuery, requestsOn, onRequest, o
                 const on = cat === c
                 const n = c ? apps.filter((a) => a.category === c).length : apps.length
                 return (
-                  <button key={c ?? 'all'} onClick={() => setCat(c)} className={cn('relative inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors', on ? 'text-white' : 'text-slate-600 ring-1 ring-black/10 hover:bg-slate-50')}>
-                    {on && <motion.span layoutId={`store-cat-${device}`} transition={SPRING} className="absolute inset-0 rounded-full bg-slate-900" />}
+                  <button key={c ?? 'all'} onClick={() => setCat(c)} className={cn('relative inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors', on ? 'text-white' : 'text-gray-600 ring-1 ring-black/10 hover:bg-gray-50')}>
+                    {on && <motion.span layoutId={`store-cat-${device}`} transition={SPRING} className="absolute inset-0 rounded-full bg-gray-900" />}
                     <span className="relative">{c ?? 'All'}</span>
-                    <span className={cn('relative tabular-nums', on ? 'text-white/60' : 'text-slate-400')}>{n}</span>
+                    <span className={cn('relative tabular-nums', on ? 'text-white/60' : 'text-gray-400')}>{n}</span>
                   </button>
                 )
               })}
@@ -181,8 +181,8 @@ function Shelf({ title, sub, pad, children }: { title: string; sub?: string; pad
   return (
     <motion.section initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-20px' }} transition={SPRING} className={pad}>
       <div className="mb-3">
-        <h3 className={cn('font-bold tracking-tight text-slate-900', phone ? 'text-[19px]' : 'text-[17px]')}>{title}</h3>
-        {sub && <p className="text-[12px] text-slate-500">{sub}</p>}
+        <h3 className={cn('font-bold tracking-tight text-gray-900', phone ? 'text-[19px]' : 'text-[17px]')}>{title}</h3>
+        {sub && <p className="text-[12px] text-gray-500">{sub}</p>}
       </div>
       {children}
     </motion.section>
@@ -252,7 +252,7 @@ function Hero({ apps, accent, onOpen, pad }: { apps: CatalogApp[]; accent: strin
 
             {/* Words */}
             <div className={cn('absolute flex flex-col', phone ? 'inset-x-0 bottom-0 px-6 pb-12' : 'inset-y-0 left-0 w-[54%] justify-center pl-9')}>
-              <motion.span {...rise(0.04)} className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-[11px] font-medium text-white/85 ring-1 ring-white/20">
+              <motion.span {...rise(0.04)} className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-2xs font-medium text-white/85 ring-1 ring-white/20">
                 <C.icon className="size-3.5" /> {a.category}
               </motion.span>
               <motion.h3 {...rise(0.08)} className={cn('mt-3 font-bold leading-[1.08] tracking-tight', phone ? 'text-[26px]' : 'text-[32px]')}>{C.pitch}</motion.h3>
@@ -261,11 +261,11 @@ function Hero({ apps, accent, onOpen, pad }: { apps: CatalogApp[]; accent: strin
                 <motion.button
                   whileTap={s === 'idle' ? { scale: 0.96 } : undefined}
                   onClick={() => s === 'idle' && install(a.id)}
-                  className="relative inline-flex h-10 min-w-0 shrink items-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-white px-4 text-[13px] font-semibold text-slate-900 shadow-lg shadow-black/20"
+                  className="relative inline-flex h-10 min-w-0 shrink items-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-white px-4 text-[13px] font-semibold text-gray-900 shadow-lg shadow-black/20"
                 >
                   {s === 'installing' && <motion.span className="absolute inset-y-0 left-0 opacity-25" style={{ background: tint }} initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 1.8, ease: 'easeInOut' }} />}
                   <span className="relative inline-flex items-center gap-2">
-                    {s === 'idle' ? <><Download className="size-4 shrink-0" style={{ color: tint }} /> {phone ? 'Get' : `Get ${a.name}`}</> : s === 'installing' ? 'Installing…' : <><Check className="size-4 text-emerald-600" /> Installed</>}
+                    {s === 'idle' ? <><Download className="size-4 shrink-0" style={{ color: tint }} /> {phone ? 'Get' : `Get ${a.name}`}</> : s === 'installing' ? 'Installing…' : <><Check className="size-4 text-success-600" /> Installed</>}
                   </span>
                 </motion.button>
                 <button onClick={() => onOpen(a.id)} className="group inline-flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white">
@@ -308,12 +308,12 @@ function TallCard({ app, accent, onOpen }: { app: CatalogApp; accent: string; on
     <motion.div whileHover={{ y: -3 }} transition={SPRING} className={cn('flex flex-col rounded-2xl bg-white p-4 ring-1 ring-black/[0.07] transition-shadow hover:shadow-[0_10px_28px_-14px_rgba(15,23,42,0.3)]', phone && 'w-[88%] shrink-0 snap-start')}>
       <button onClick={() => onOpen(app.id)} className="text-left">
         <AppLogo name={app.name} size={56} />
-        <p className="mt-3 truncate text-[14px] font-semibold text-slate-900">{app.name}</p>
-        <p className="truncate text-[12px] text-slate-500">{app.category}</p>
-        <p className="mt-1 line-clamp-2 min-h-[32px] text-[12px] text-slate-600">{app.description}</p>
+        <p className="mt-3 truncate text-[14px] font-semibold text-gray-900">{app.name}</p>
+        <p className="truncate text-[12px] text-gray-500">{app.category}</p>
+        <p className="mt-1 line-clamp-2 min-h-[32px] text-[12px] text-gray-600">{app.description}</p>
       </button>
       <div className="mt-3 flex items-center justify-between gap-2">
-        <span className="text-[11px] text-slate-400">{app.size}</span>
+        <span className="text-2xs text-gray-400">{app.size}</span>
         <InstallButton state={state(app.id)} accent={accent} onClick={() => install(app.id)} />
       </div>
     </motion.div>
@@ -325,12 +325,12 @@ function AppRow({ app, accent, onOpen, rank }: { app: CatalogApp; accent: string
   const { state, install } = useInstall()
   return (
     <div className="flex items-center gap-3 py-2.5">
-      {rank !== undefined && <span className="w-5 shrink-0 text-center text-[15px] font-semibold tabular-nums text-slate-400">{rank}</span>}
+      {rank !== undefined && <span className="w-5 shrink-0 text-center text-[15px] font-semibold tabular-nums text-gray-400">{rank}</span>}
       <button onClick={() => onOpen(app.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
         <AppLogo name={app.name} size={phone ? 48 : 46} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold text-slate-900">{app.name}</span>
-          <span className="block truncate text-[12px] text-slate-500">{rank === undefined ? app.description : app.category}</span>
+          <span className="block truncate font-semibold text-gray-900">{app.name}</span>
+          <span className="block truncate text-[12px] text-gray-500">{rank === undefined ? app.description : app.category}</span>
         </span>
       </button>
       <InstallButton state={state(app.id)} accent={accent} onClick={() => install(app.id)} />
@@ -341,9 +341,9 @@ function AppRow({ app, accent, onOpen, rank }: { app: CatalogApp; accent: string
 function AppList({ apps, accent, onOpen }: { apps: CatalogApp[]; accent: string; onOpen: (id: string) => void }) {
   const device = useDevice()
   return (
-    <ul className={cn(device === 'phone' ? 'divide-y divide-slate-100' : 'grid grid-cols-2 gap-x-6')}>
+    <ul className={cn(device === 'phone' ? 'divide-y divide-gray-100' : 'grid grid-cols-2 gap-x-6')}>
       {apps.map((a) => (
-        <li key={a.id} className={cn(device !== 'phone' && 'border-b border-slate-100')}>
+        <li key={a.id} className={cn(device !== 'phone' && 'border-b border-gray-100')}>
           <AppRow app={a} accent={accent} onOpen={onOpen} />
         </li>
       ))}
@@ -358,7 +358,7 @@ function CategoryHeader({ name, count }: { name: string; count: number }) {
       <span className="flex size-12 items-center justify-center rounded-2xl text-white" style={{ background: C.tone }}><C.icon className="size-6" /></span>
       <div>
         <h2 className="text-[22px] font-bold tracking-tight">{name}</h2>
-        <p className="text-slate-500">{count} {count === 1 ? 'app' : 'apps'} · {C.blurb}</p>
+        <p className="text-gray-500">{count} {count === 1 ? 'app' : 'apps'} · {C.blurb}</p>
       </div>
     </div>
   )
@@ -367,7 +367,7 @@ function CategoryHeader({ name, count }: { name: string; count: number }) {
 
 function BackTo({ label, color, onClick }: { label: string; color: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} data-color={color} className="mb-3 -ml-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 font-medium text-slate-600 hover:text-slate-900">
+    <button onClick={onClick} data-color={color} className="mb-3 -ml-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 font-medium text-gray-600 hover:text-gray-900">
       <ArrowLeft className="size-4" /> {label}
     </button>
   )
@@ -387,9 +387,9 @@ function ManageButton({ apps, onClick, compact }: { apps: CatalogApp[]; onClick:
   const ins = useInstall()
   const n = apps.filter((a) => ins.state(a.id) === 'installed' && ins.hasUpdate(a.id)).length
   return (
-    <button onClick={onClick} className={cn('relative inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 font-medium text-slate-700 hover:bg-slate-200', compact ? 'h-9 px-3.5 text-[13px]' : 'h-8 px-3.5 text-[12px]')}>
+    <button onClick={onClick} className={cn('relative inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gray-100 font-medium text-gray-700 hover:bg-gray-200', compact ? 'h-9 px-3.5 text-[13px]' : 'h-8 px-3.5 text-[12px]')}>
       <LayoutList className="size-4" /> Manage apps
-      {n > 0 && <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">{n}</span>}
+      {n > 0 && <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger-500 px-1 text-3xs font-semibold text-white">{n}</span>}
     </button>
   )
 }
@@ -419,22 +419,22 @@ function StorageMeter({ appsMb, accent }: { appsMb: number; accent: string }) {
   return (
     <div className="mt-4 rounded-2xl bg-white p-4 ring-1 ring-black/[0.07]">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[12px] font-medium text-slate-500">{d.label} storage</p>
-        <p className="text-[12px] tabular-nums text-slate-500">{gb(free)} free</p>
+        <p className="text-[12px] font-medium text-gray-500">{d.label} storage</p>
+        <p className="text-[12px] tabular-nums text-gray-500">{gb(free)} free</p>
       </div>
-      <p className="mt-0.5 text-[20px] font-semibold tabular-nums text-slate-900">
-        {gb(used)} <span className="text-[13px] font-normal text-slate-500">of {gb(d.total)} used</span>
+      <p className="mt-0.5 text-[20px] font-semibold tabular-nums text-gray-900">
+        {gb(used)} <span className="text-[13px] font-normal text-gray-500">of {gb(d.total)} used</span>
       </p>
-      <div className="mt-3 flex h-2.5 gap-[2px] overflow-hidden rounded-full bg-slate-100">
+      <div className="mt-3 flex h-2.5 gap-[2px] overflow-hidden rounded-full bg-gray-100">
         {parts.map((p, i) => (
           <motion.span key={p.k} className="h-full first:rounded-l-full" style={{ background: p.c }} initial={{ width: 0 }} animate={{ width: `${Math.max((p.v / d.total) * 100, 3)}%` }} transition={{ ...SPRING, delay: i * 0.06 }} />
         ))}
       </div>
       <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5">
         {[...parts, { k: 'Free', v: free, c: '#F1F5F9' }].map((p) => (
-          <span key={p.k} className="inline-flex items-center gap-1.5 text-[12px] text-slate-600">
+          <span key={p.k} className="inline-flex items-center gap-1.5 text-[12px] text-gray-600">
             <span className="size-2 rounded-full ring-1 ring-black/[0.06]" style={{ background: p.c }} />
-            {p.k} <span className="tabular-nums text-slate-400">{fmtMb(p.v)}</span>
+            {p.k} <span className="tabular-nums text-gray-400">{fmtMb(p.v)}</span>
           </span>
         ))}
       </div>
@@ -474,8 +474,8 @@ function ManageApps({ apps, branding, onBack, onOpen, pad }: { apps: CatalogApp[
       {pending.length > 0 && (
         <div className="mt-3 flex items-center gap-3 rounded-2xl px-4 py-3" style={{ background: soft(accent, 8) }}>
           <RefreshCw className="size-4 shrink-0" style={{ color: accent }} />
-          <p className="min-w-0 flex-1 truncate text-[13px] text-slate-700">
-            <b className="font-semibold text-slate-900">{pending.length} {pending.length === 1 ? 'update' : 'updates'}</b> available · {fmtMb(pending.reduce((n, a) => n + mb(a.size), 0))}
+          <p className="min-w-0 flex-1 truncate text-[13px] text-gray-700">
+            <b className="font-semibold text-gray-900">{pending.length} {pending.length === 1 ? 'update' : 'updates'}</b> available · {fmtMb(pending.reduce((n, a) => n + mb(a.size), 0))}
           </p>
           <button onClick={() => pending.forEach((a) => ins.update(a.id))} disabled={updatingAll} className="h-8 shrink-0 rounded-full px-4 text-[12px] font-semibold text-white disabled:opacity-60" style={{ background: accent }}>
             {updatingAll ? 'Updating…' : 'Update all'}
@@ -486,14 +486,14 @@ function ManageApps({ apps, branding, onBack, onOpen, pad }: { apps: CatalogApp[
       {/* Filters + sort */}
       <div className="mt-5 flex flex-wrap items-center gap-1.5">
         {chips.map(([k, l, n]) => (
-          <button key={k} onClick={() => setFilter(k)} className={cn('inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-medium transition-colors', filter === k ? 'text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')} style={filter === k ? { background: accent } : undefined}>
-            {l} <span className={cn('tabular-nums', filter === k ? 'text-white/75' : 'text-slate-400')}>{n}</span>
+          <button key={k} onClick={() => setFilter(k)} className={cn('inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-medium transition-colors', filter === k ? 'text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200')} style={filter === k ? { background: accent } : undefined}>
+            {l} <span className={cn('tabular-nums', filter === k ? 'text-white/75' : 'text-gray-400')}>{n}</span>
           </button>
         ))}
         <span className="flex-1" />
-        <label className="inline-flex items-center gap-1.5 text-[12px] text-slate-500">
+        <label className="inline-flex items-center gap-1.5 text-[12px] text-gray-500">
           Sort
-          <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-8 rounded-full bg-slate-100 px-2.5 font-medium text-slate-800 outline-none">
+          <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-8 rounded-full bg-gray-100 px-2.5 font-medium text-gray-800 outline-none">
             <option value="name">Name</option>
             <option value="size">Size</option>
             <option value="recent">Recently installed</option>
@@ -502,13 +502,13 @@ function ManageApps({ apps, branding, onBack, onOpen, pad }: { apps: CatalogApp[
       </div>
 
       {shown.length === 0 ? (
-        <div className="mt-4 flex flex-col items-center rounded-2xl bg-slate-50 px-6 py-12 text-center">
+        <div className="mt-4 flex flex-col items-center rounded-2xl bg-gray-50 px-6 py-12 text-center">
           <span className="flex size-11 items-center justify-center rounded-full bg-white ring-1 ring-black/[0.06]" style={{ color: accent }}><Check className="size-5" /></span>
-          <p className="mt-3 font-semibold text-slate-900">{filter === 'updates' ? 'All apps are up to date' : filter === 'required' ? 'No required apps' : 'No apps installed yet'}</p>
-          <p className="text-slate-500">{filter === 'all' ? 'Get them from the catalog.' : 'Nothing to do here.'}</p>
+          <p className="mt-3 font-semibold text-gray-900">{filter === 'updates' ? 'All apps are up to date' : filter === 'required' ? 'No required apps' : 'No apps installed yet'}</p>
+          <p className="text-gray-500">{filter === 'all' ? 'Get them from the catalog.' : 'Nothing to do here.'}</p>
         </div>
       ) : (
-        <ul className="mt-2 divide-y divide-slate-100">
+        <ul className="mt-2 divide-y divide-gray-100">
           <AnimatePresence initial={false}>
             {shown.map((a) => {
               const b = ins.busy(a.id)
@@ -520,22 +520,22 @@ function ManageApps({ apps, branding, onBack, onOpen, pad }: { apps: CatalogApp[
                   <button onClick={() => onOpen(a.id)} className="shrink-0"><AppLogo name={a.name} size={44} /></button>
                   <span className="min-w-0 flex-1">
                     <span className="flex min-w-0 items-center gap-1.5">
-                      <span className="truncate font-semibold text-slate-900">{a.name}</span>
-                      {req && <span title="Your admin requires this app, so it can’t be removed." className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-slate-100 px-1.5 py-px text-[10px] font-medium text-slate-600"><Lock className="size-2.5" /> Required</span>}
+                      <span className="truncate font-semibold text-gray-900">{a.name}</span>
+                      {req && <span title="Your admin requires this app, so it can’t be removed." className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-gray-100 px-1.5 py-px text-3xs font-medium text-gray-600"><Lock className="size-2.5" /> Required</span>}
                     </span>
-                    <span className="block truncate text-[12px] text-slate-500">
+                    <span className="block truncate text-[12px] text-gray-500">
                       {upd ? <>{a.version} → <span style={{ color: accent }}>{nextVersion(a.version)}</span></> : `v${a.version}`} · {a.size !== '—' ? a.size : 'Small'}
                     </span>
                     {b === 'updating' && (
-                      <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-slate-100">
+                      <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-gray-100">
                         <motion.span className="block h-full rounded-full" style={{ background: accent }} initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 2, ease: 'easeInOut' }} />
                       </span>
                     )}
                   </span>
                   {asking ? (
                     <span className="flex shrink-0 items-center gap-1.5">
-                      <button onClick={() => setConfirm(null)} className="h-7 rounded-full px-3 text-[12px] font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
-                      <button onClick={() => { ins.remove(a.id); setConfirm(null) }} className="h-7 rounded-full bg-red-600 px-3 text-[12px] font-semibold text-white hover:bg-red-700">Remove</button>
+                      <button onClick={() => setConfirm(null)} className="h-7 rounded-full px-3 text-[12px] font-medium text-gray-600 hover:bg-gray-100">Cancel</button>
+                      <button onClick={() => { ins.remove(a.id); setConfirm(null) }} className="h-7 rounded-full bg-danger-600 px-3 text-[12px] font-semibold text-white hover:bg-danger-700">Remove</button>
                     </span>
                   ) : (
                     <span className="flex shrink-0 items-center gap-1.5">
@@ -544,14 +544,14 @@ function ManageApps({ apps, branding, onBack, onOpen, pad }: { apps: CatalogApp[
                           {b === 'updating' ? 'Updating…' : 'Update'}
                         </button>
                       ) : (
-                        !phone && <button className="h-7 min-w-[78px] rounded-full bg-slate-100 px-3 text-[12px] font-semibold text-slate-900 hover:bg-slate-200">Open</button>
+                        !phone && <button className="h-7 min-w-[78px] rounded-full bg-gray-100 px-3 text-[12px] font-semibold text-gray-900 hover:bg-gray-200">Open</button>
                       )}
                       <button
                         onClick={() => !req && setConfirm(a.id)}
                         disabled={req || !!b}
                         title={req ? 'Required by your admin' : 'Remove'}
                         aria-label={`Remove ${a.name}`}
-                        className="flex size-7 items-center justify-center rounded-full text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent"
+                        className="flex size-7 items-center justify-center rounded-full text-gray-500 hover:bg-danger-50 hover:text-danger-600 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent"
                       >
                         {req ? <Lock className="size-3.5" /> : <Trash2 className="size-3.5" />}
                       </button>
@@ -578,15 +578,15 @@ function Shots({ app }: { app: CatalogApp }) {
     <div className={cn('-mx-1 flex gap-3 overflow-x-auto px-1 pb-1', phone && 'snap-x snap-mandatory')}>
       {frames.map((t, i) => (
         <div key={t} className={cn('relative shrink-0 overflow-hidden rounded-2xl ring-1 ring-black/[0.06]', phone ? 'h-[300px] w-[160px] snap-start' : 'h-[200px] w-[300px]')} style={{ background: `linear-gradient(${150 + i * 40}deg, ${C.tone}22, ${C.tone}55)` }}>
-          <p className="absolute left-4 top-4 max-w-[70%] text-[13px] font-semibold text-slate-800">{t}</p>
+          <p className="absolute left-4 top-4 max-w-[70%] text-[13px] font-semibold text-gray-800">{t}</p>
           <div className={cn('absolute rounded-xl bg-white shadow-lg ring-1 ring-black/5', phone ? 'inset-x-4 bottom-0 top-16' : 'bottom-0 left-8 right-8 top-12')}>
-            <div className="flex items-center gap-2 border-b border-slate-100 p-2.5">
+            <div className="flex items-center gap-2 border-b border-gray-100 p-2.5">
               <AppLogo name={app.name} size={20} />
-              <span className="h-2 w-16 rounded-full bg-slate-200" />
+              <span className="h-2 w-16 rounded-full bg-gray-200" />
             </div>
             <div className="space-y-2 p-3">
-              <span className="block h-2 w-3/4 rounded-full bg-slate-200" />
-              <span className="block h-2 w-1/2 rounded-full bg-slate-100" />
+              <span className="block h-2 w-3/4 rounded-full bg-gray-200" />
+              <span className="block h-2 w-1/2 rounded-full bg-gray-100" />
               <span className="mt-3 block h-12 rounded-lg" style={{ background: `${C.tone}26` }} />
             </div>
           </div>
@@ -613,7 +613,7 @@ function AppDetail({ app, apps, branding, onBack, onOpen, pad }: { app: CatalogA
           <motion.button whileTap={st === 'idle' ? { scale: 0.97 } : undefined} onClick={() => st === 'idle' && install(app.id)} disabled={st !== 'idle'} className="relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl text-[15px] font-semibold shadow-lg" style={st === 'idle' ? { background: accent, color: '#fff' } : { background: '#fff', color: '#334155', boxShadow: '0 10px 24px -12px rgba(15,23,42,0.35), 0 0 0 1px rgba(0,0,0,0.06)' }}>
             {st === 'installing' && <motion.span className="absolute inset-y-0 left-0 opacity-15" style={{ background: accent }} initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 1.8, ease: 'easeInOut' }} />}
             <span className="relative inline-flex items-center gap-2">
-              {st === 'idle' ? <><Download className="size-4" /> Install</> : st === 'installing' ? 'Installing…' : <><Check className="size-4 text-emerald-600" /> Installed</>}
+              {st === 'idle' ? <><Download className="size-4" /> Install</> : st === 'installing' ? 'Installing…' : <><Check className="size-4 text-success-600" /> Installed</>}
             </span>
           </motion.button>
         </ThumbAction>
@@ -625,26 +625,26 @@ function AppDetail({ app, apps, branding, onBack, onOpen, pad }: { app: CatalogA
         <AppLogo name={app.name} size={phone ? 88 : 104} />
         <div className="min-w-0 flex-1">
           <h2 className={cn('font-bold leading-tight tracking-tight', phone ? 'text-[22px]' : 'text-[26px]')}>{app.name}</h2>
-          <p className="text-slate-500">{app.publisher}</p>
+          <p className="text-gray-500">{app.publisher}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {!thumb && <InstallButton state={state(app.id)} accent={accent} onClick={() => install(app.id)} />}
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"><ShieldCheck className="size-3.5" /> Approved by your school</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-success-50 px-2 py-0.5 text-2xs font-medium text-success-700"><ShieldCheck className="size-3.5" /> Approved by your school</span>
           </div>
         </div>
       </div>
 
       {/* Facts strip */}
-      <div className="mt-5 grid grid-cols-4 divide-x divide-slate-100 rounded-2xl bg-slate-50 py-3 text-center ring-1 ring-black/[0.04]">
+      <div className="mt-5 grid grid-cols-4 divide-x divide-gray-100 rounded-2xl bg-gray-50 py-3 text-center ring-1 ring-black/[0.04]">
         {[
           ['Free', null, 'School licence'],
           ['4+', null, 'Age'],
           [app.size, null, 'Size'],
-          [<C.icon key="i" className="mx-auto size-5 text-slate-500" />, null, app.category],
+          [<C.icon key="i" className="mx-auto size-5 text-gray-500" />, null, app.category],
         ].map(([big, extra, small], i) => (
           <div key={i} className="min-w-0 px-2">
-            <div className="text-[17px] font-bold text-slate-800">{big}</div>
+            <div className="text-[17px] font-bold text-gray-800">{big}</div>
             {extra && <div className="flex justify-center">{extra}</div>}
-            <div className="truncate text-[11px] text-slate-500">{small}</div>
+            <div className="truncate text-2xs text-gray-500">{small}</div>
           </div>
         ))}
       </div>
@@ -657,8 +657,8 @@ function AppDetail({ app, apps, branding, onBack, onOpen, pad }: { app: CatalogA
         <div className="min-w-0 space-y-8">
           <section>
             <h3 className="mb-1.5 text-[17px] font-bold tracking-tight">About this app</h3>
-            <p className="text-slate-700">{app.description}</p>
-            <p className="mt-2 text-slate-600">Managed by your admin. Installs and updates automatically.</p>
+            <p className="text-gray-700">{app.description}</p>
+            <p className="mt-2 text-gray-600">Managed by your admin. Installs and updates automatically.</p>
           </section>
 
         </div>
@@ -666,7 +666,7 @@ function AppDetail({ app, apps, branding, onBack, onOpen, pad }: { app: CatalogA
         <aside className="min-w-0 space-y-8">
           <section>
             <h3 className="mb-2 text-[17px] font-bold tracking-tight">Information</h3>
-            <dl className="divide-y divide-slate-100 rounded-2xl ring-1 ring-black/[0.07]">
+            <dl className="divide-y divide-gray-100 rounded-2xl ring-1 ring-black/[0.07]">
               {[
                 ['Publisher', app.publisher],
                 ['Category', app.category],
@@ -677,8 +677,8 @@ function AppDetail({ app, apps, branding, onBack, onOpen, pad }: { app: CatalogA
                 ['Managed by', 'Your school'],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-3 px-4 py-2.5">
-                  <dt className="text-slate-500">{k}</dt>
-                  <dd className="truncate text-right font-medium text-slate-800">{v}</dd>
+                  <dt className="text-gray-500">{k}</dt>
+                  <dd className="truncate text-right font-medium text-gray-800">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -686,7 +686,7 @@ function AppDetail({ app, apps, branding, onBack, onOpen, pad }: { app: CatalogA
           {similar.length > 0 && (
             <section>
               <h3 className="mb-1 text-[17px] font-bold tracking-tight">You might also like</h3>
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-gray-100">
                 {similar.map((a) => <li key={a.id}><AppRow app={a} accent={accent} onOpen={onOpen} /></li>)}
               </ul>
             </section>

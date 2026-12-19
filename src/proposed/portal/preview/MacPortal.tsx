@@ -33,7 +33,7 @@ export function MacPortal({ config, deviceId, mode = 'live', initialView, startI
   return (
     <DeviceContext.Provider value="mac">
       <div
-        className={cn('relative flex h-full w-full flex-col overflow-hidden rounded-xl bg-white text-[13px] text-slate-900 shadow-2xl ring-1 ring-black/10', className)}
+        className={cn('relative flex h-full w-full flex-col overflow-hidden rounded-xl bg-white text-[13px] text-gray-900 shadow-2xl ring-1 ring-black/10', className)}
         style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif' }}
       >
         <div className="flex min-h-0 flex-1">
@@ -64,7 +64,7 @@ export function MacPortal({ config, deviceId, mode = 'live', initialView, startI
                       </span>
                       {collapsed ? n > 0 && k !== 'requests' && <span className="absolute right-1.5 top-1 size-2 rounded-full ring-2 ring-[#f4f4f6]" style={{ background: b.accent }} /> : <span className="relative flex-1 truncate">{M.label}</span>}
                       {k === 'cast' && <CastLiveTag compact={collapsed} />}
-                      {!collapsed && n > 0 && <span className={cn('relative min-w-5 rounded-full px-1.5 text-center text-[11px] font-medium tabular-nums', 'bg-black/[0.07] text-slate-600')}>{n}</span>}
+                      {!collapsed && n > 0 && <span className={cn('relative min-w-5 rounded-full px-1.5 text-center text-2xs font-medium tabular-nums', 'bg-black/[0.07] text-gray-600')}>{n}</span>}
                     </button>
                   )
                 }}
@@ -75,13 +75,13 @@ export function MacPortal({ config, deviceId, mode = 'live', initialView, startI
           <section className="flex min-w-0 flex-1 flex-col border-l border-black/[0.06] bg-white">
             {/* Unified toolbar */}
             <div className="flex h-11 shrink-0 items-center gap-3 border-b border-black/[0.06] px-4">
-              <button onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'} aria-pressed={!collapsed} title={collapsed ? 'Show sidebar' : 'Hide sidebar'} className="-ml-1.5 flex size-7 items-center justify-center rounded-md text-slate-500 hover:bg-black/[0.05]"><PanelLeft className="size-4" /></button>
-              <p className="text-[13px] font-semibold text-slate-800">{p.view ? NAV_META[p.view].label : ''}</p>
+              <button onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'} aria-pressed={!collapsed} title={collapsed ? 'Show sidebar' : 'Hide sidebar'} className="-ml-1.5 flex size-7 items-center justify-center rounded-md text-gray-500 hover:bg-black/[0.05]"><PanelLeft className="size-4" /></button>
+              <p className="text-[13px] font-semibold text-gray-800">{p.view ? NAV_META[p.view].label : ''}</p>
               <div className="ml-auto flex items-center gap-2">
                 {p.nav.includes('catalog') && (
-                  <label className="relative flex h-7 w-56 items-center gap-1.5 rounded-md bg-black/[0.05] px-2 text-slate-500">
+                  <label className="relative flex h-7 w-56 items-center gap-1.5 rounded-md bg-black/[0.05] px-2 text-gray-500">
                     <Search className="size-3.5" />
-                    <input value={p.query} onChange={(e) => { p.setQuery(e.target.value); p.setView('catalog') }} placeholder="Search apps" className="w-full bg-transparent text-[12px] outline-none placeholder:text-slate-400" />
+                    <input value={p.query} onChange={(e) => { p.setQuery(e.target.value); p.setView('catalog') }} placeholder="Search apps" className="w-full bg-transparent text-[12px] outline-none placeholder:text-gray-400" />
                   </label>
                 )}
                 <TopActions p={p} />

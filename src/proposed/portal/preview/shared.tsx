@@ -127,11 +127,11 @@ export type PortalState = ReturnType<typeof usePortal>
 export function UpdateBanner({ p, className }: { p: PortalState; className?: string }) {
   if (!p.updateAvailable) return null
   return (
-    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} className={cn('overflow-hidden border-b border-blue-100 bg-blue-50 text-[12px] text-blue-900', className)}>
+    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} className={cn('overflow-hidden border-b border-brand-100 bg-brand-50 text-[12px] text-brand-900', className)}>
       <div className="flex items-center gap-2 px-4 py-2">
         <RefreshCw className="size-3.5 shrink-0" />
         <span className="flex-1">Your school updated this portal (version {p.latestVersion}). It applies at the next device sync.</span>
-        <motion.button whileTap={{ scale: 0.95 }} onClick={p.sync} className="shrink-0 rounded-md bg-blue-600 px-2.5 py-1 font-medium text-white hover:bg-blue-700">Sync now</motion.button>
+        <motion.button whileTap={{ scale: 0.95 }} onClick={p.sync} className="shrink-0 rounded-md bg-brand-600 px-2.5 py-1 font-medium text-white hover:bg-brand-700">Sync now</motion.button>
       </div>
     </motion.div>
   )
@@ -139,9 +139,9 @@ export function UpdateBanner({ p, className }: { p: PortalState; className?: str
 
 export function EmptyPortal() {
   return (
-    <div className="flex h-full min-h-[320px] flex-col items-center justify-center px-10 text-center text-slate-500">
-      <EyeOff className="mb-3 size-8 text-slate-300" />
-      <p className="text-[15px] font-semibold text-slate-800">Nothing to show yet</p>
+    <div className="flex h-full min-h-[320px] flex-col items-center justify-center px-10 text-center text-gray-500">
+      <EyeOff className="mb-3 size-8 text-gray-300" />
+      <p className="text-[15px] font-semibold text-gray-800">Nothing to show yet</p>
       <p className="mt-1 max-w-xs">Nothing has been turned on for this device yet.</p>
     </div>
   )
@@ -195,7 +195,7 @@ export function NavList({ p, renderItem, compact }: { p: PortalState; renderItem
         if (!items.length) return null
         return (
           <div key={i}>
-            {g.title && (compact ? <hr className="mx-2 mb-2 border-black/[0.06]" /> : <p className="px-2 pb-1 text-[11px] font-semibold text-slate-400">{g.title}</p>)}
+            {g.title && (compact ? <hr className="mx-2 mb-2 border-black/[0.06]" /> : <p className="px-2 pb-1 text-2xs font-semibold text-gray-400">{g.title}</p>)}
             <ul className="space-y-0.5">{items.map((k) => <li key={k}>{renderItem(k)}</li>)}</ul>
           </div>
         )
@@ -284,14 +284,14 @@ export function TopActions({ p, size = 'mac', onOpen }: { p: PortalState; size?:
           onClick={() => (phone ? open('notifications') : setPop((v) => !v))}
           aria-label={`Notifications${n ? `, ${n} new` : ''}`}
           aria-expanded={phone ? undefined : pop}
-          className={cn('relative flex items-center justify-center rounded-lg text-slate-600 transition-colors', touch ? 'size-10 active:bg-black/5' : 'size-7 hover:bg-black/[0.05]', (pop || p.view === 'notifications') && 'bg-black/[0.06] text-slate-900')}
+          className={cn('relative flex items-center justify-center rounded-lg text-gray-600 transition-colors', touch ? 'size-10 active:bg-black/5' : 'size-7 hover:bg-black/[0.05]', (pop || p.view === 'notifications') && 'bg-black/[0.06] text-gray-900')}
         >
           <Bell className={touch ? 'size-[22px]' : 'size-4'} />
-          {n > 0 && <span className={cn('absolute flex items-center justify-center rounded-full bg-red-500 font-semibold text-white ring-2 ring-white', touch ? 'right-1 top-1 h-4 min-w-4 px-1 text-[9px]' : '-right-0.5 -top-0.5 h-3.5 min-w-3.5 px-0.5 text-[8px]')}>{n}</span>}
+          {n > 0 && <span className={cn('absolute flex items-center justify-center rounded-full bg-danger-500 font-semibold text-white ring-2 ring-white', touch ? 'right-1 top-1 h-4 min-w-4 px-1 text-[9px]' : '-right-0.5 -top-0.5 h-3.5 min-w-3.5 px-0.5 text-[8px]')}>{n}</span>}
         </button>
       )}
       <AnimatePresence>{pop && <NoticePopover p={p} touch={touch} onClose={() => setPop(false)} onGo={(v) => { setPop(false); open(v) }} />}</AnimatePresence>
-      <button onClick={() => open('device')} aria-label="Account and device" aria-pressed={p.view === 'device'} className={cn('flex items-center justify-center rounded-full font-semibold text-white ring-2 transition-shadow', touch ? 'size-9 text-[12px]' : 'size-7 text-[10px]', p.view === 'device' ? 'ring-black/20' : 'ring-transparent')} style={{ background: 'linear-gradient(140deg, #475569, #1e293b)' }}>
+      <button onClick={() => open('device')} aria-label="Account and device" aria-pressed={p.view === 'device'} className={cn('flex items-center justify-center rounded-full font-semibold text-white ring-2 transition-shadow', touch ? 'size-9 text-[12px]' : 'size-7 text-3xs', p.view === 'device' ? 'ring-black/20' : 'ring-transparent')} style={{ background: 'linear-gradient(140deg, #475569, #1e293b)' }}>
         {initials}
       </button>
     </div>
@@ -324,28 +324,28 @@ function NoticePopover({ p, touch, onClose, onGo }: { p: PortalState; touch: boo
       className={cn('absolute right-0 top-full z-50 mt-2 origin-top-right overflow-hidden rounded-2xl bg-white text-left shadow-[0_24px_48px_-16px_rgba(15,23,42,0.35)] ring-1 ring-black/10', touch ? 'w-[360px]' : 'w-[340px]')}
     >
       <div className="flex items-center gap-2 px-4 pb-2 pt-3">
-        <p className="font-semibold text-slate-900">Notifications</p>
-        {unread > 0 && <span className="rounded-full bg-slate-100 px-1.5 text-[11px] font-medium tabular-nums text-slate-600">{unread} new</span>}
+        <p className="font-semibold text-gray-900">Notifications</p>
+        {unread > 0 && <span className="rounded-full bg-gray-100 px-1.5 text-2xs font-medium tabular-nums text-gray-600">{unread} new</span>}
         {unread > 0 && (
-          <button onClick={() => inbox.markAllRead(p.device.audience)} title="Mark all read" aria-label="Mark all read" className="ml-auto flex size-7 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+          <button onClick={() => inbox.markAllRead(p.device.audience)} title="Mark all read" aria-label="Mark all read" className="ml-auto flex size-7 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900">
             <CheckCheck className="size-4" />
           </button>
         )}
       </div>
       {top.length === 0 ? (
-        <p className="px-4 pb-6 pt-4 text-center text-slate-500">You’re all caught up.</p>
+        <p className="px-4 pb-6 pt-4 text-center text-gray-500">You’re all caught up.</p>
       ) : (
-        <ul className="max-h-[300px] overflow-y-auto border-t border-slate-100">
+        <ul className="max-h-[300px] overflow-y-auto border-t border-gray-100">
           {top.map((x) => {
             const K = KIND[x.kind]
             return (
               <li key={x.id}>
-                <button onClick={() => { inbox.markRead(x.id); openNoticeNext(x.id); onGo('notifications') }} className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-slate-50">
-                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><K.icon className="size-4" /></span>
+                <button onClick={() => { inbox.markRead(x.id); openNoticeNext(x.id); onGo('notifications') }} className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-gray-50">
+                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-600"><K.icon className="size-4" /></span>
                   <span className="min-w-0 flex-1">
-                    <span className={cn('block truncate', x.read ? 'text-slate-700' : 'font-semibold text-slate-900')}>{x.title}</span>
-                    <span className="block truncate text-[12px] text-slate-500">{x.body}</span>
-                    <span className="block text-[11px] text-slate-400">{timeAgo(x.at)}</span>
+                    <span className={cn('block truncate', x.read ? 'text-gray-700' : 'font-semibold text-gray-900')}>{x.title}</span>
+                    <span className="block truncate text-[12px] text-gray-500">{x.body}</span>
+                    <span className="block text-2xs text-gray-400">{timeAgo(x.at)}</span>
                   </span>
                   {!x.read && <span className="mt-2 size-2 shrink-0 rounded-full" style={{ background: p.branding.accent }} />}
                 </button>
@@ -354,7 +354,7 @@ function NoticePopover({ p, touch, onClose, onGo }: { p: PortalState; touch: boo
           })}
         </ul>
       )}
-      <button onClick={() => onGo('notifications')} className="flex w-full items-center justify-center gap-1 border-t border-slate-100 py-2.5 text-[12px] font-medium text-slate-700 hover:bg-slate-50">
+      <button onClick={() => onGo('notifications')} className="flex w-full items-center justify-center gap-1 border-t border-gray-100 py-2.5 text-[12px] font-medium text-gray-700 hover:bg-gray-50">
         View all <ChevronRight className="size-3.5" />
       </button>
     </motion.div>

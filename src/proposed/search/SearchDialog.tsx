@@ -83,7 +83,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             aria-label="Search"
             className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
-          <kbd className="rounded border bg-secondary px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">Esc</kbd>
+          <kbd className="rounded border bg-secondary px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">Esc</kbd>
         </div>
 
         <div className="max-h-[60vh] overflow-y-auto p-2" role="listbox" aria-label="Results">
@@ -98,7 +98,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             if (items.length === 0) return null
             return (
               <div key={g.kind} className="py-1">
-                <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{g.label}</p>
+                <p className="px-3 pb-1 pt-2 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">{g.label}</p>
                 {items.map((item) => {
                   const on = ordered[cursor]?.id === item.id
                   const Icon = g.icon

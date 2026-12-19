@@ -31,7 +31,7 @@ export function ProposedTopbar({ onMenuClick, onSearch }: { onMenuClick?: () => 
       >
         <Search className="size-4" />
         <span className="flex-1 text-left">Search devices, policies, settings…</span>
-        <kbd className="rounded border bg-secondary px-1.5 py-0.5 text-[11px] font-medium">Ctrl K</kbd>
+        <kbd className="rounded border bg-secondary px-1.5 py-0.5 text-2xs font-medium">Ctrl K</kbd>
       </button>
 
       <div className="ml-auto flex shrink-0 items-center gap-3">

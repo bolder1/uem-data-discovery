@@ -14,11 +14,11 @@ export function PageHeader({ title, description, actions }: { title: string; des
 }
 
 const TONES = {
-  green: { dot: 'bg-emerald-500', pill: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15' },
-  amber: { dot: 'bg-amber-500', pill: 'bg-amber-50 text-amber-800 ring-amber-600/20' },
-  red: { dot: 'bg-red-500', pill: 'bg-red-50 text-red-700 ring-red-600/15' },
-  slate: { dot: 'bg-slate-400', pill: 'bg-slate-100 text-slate-600 ring-slate-500/15' },
-  blue: { dot: 'bg-blue-500', pill: 'bg-blue-50 text-blue-700 ring-blue-600/15' },
+  green: { dot: 'bg-success-500', pill: 'bg-success-50 text-success-700 ring-success-600/15' },
+  amber: { dot: 'bg-warning-500', pill: 'bg-warning-50 text-warning-800 ring-warning-600/20' },
+  red: { dot: 'bg-danger-500', pill: 'bg-danger-50 text-danger-700 ring-danger-600/15' },
+  slate: { dot: 'bg-gray-400', pill: 'bg-gray-100 text-gray-600 ring-gray-500/15' },
+  blue: { dot: 'bg-brand-500', pill: 'bg-brand-50 text-brand-700 ring-brand-600/15' },
 } as const
 export type Tone = keyof typeof TONES
 
@@ -47,7 +47,7 @@ export function PlatformChips({ platforms }: { platforms: Platform[] }) {
   return (
     <div className="flex flex-wrap gap-1">
       {platforms.map((p) => (
-        <span key={p} className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
+        <span key={p} className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-2xs font-medium text-gray-600">
           <PlatformIcon platform={p} className="size-3" />
           {p}
         </span>
@@ -58,7 +58,7 @@ export function PlatformChips({ platforms }: { platforms: Platform[] }) {
 
 export function MacOnlyTag() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+    <span className="inline-flex items-center gap-1 rounded-md bg-gray-900 px-1.5 py-0.5 text-3xs font-semibold uppercase tracking-wide text-white">
       <Apple className="size-3" /> macOS only
     </span>
   )
@@ -66,10 +66,10 @@ export function MacOnlyTag() {
 
 export function EmptyState({ icon, art, title, description, action }: { icon: ReactNode; art?: ReactNode; title: string; description: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-      {art ? <div className="mb-2">{art}</div> : <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">{icon}</div>}
-      <p className="text-sm font-semibold text-slate-900">{title}</p>
-      <p className="mt-1 max-w-sm text-sm text-slate-500">{description}</p>
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
+      {art ? <div className="mb-2">{art}</div> : <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-gray-100 text-gray-500">{icon}</div>}
+      <p className="text-sm font-semibold text-gray-900">{title}</p>
+      <p className="mt-1 max-w-sm text-sm text-gray-500">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   )
@@ -91,11 +91,11 @@ export function Field({ label, hint, error, children, aside }: { label: string; 
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium text-slate-800">{label}</span>
+        <span className="text-sm font-medium text-gray-800">{label}</span>
         {aside}
       </div>
       {children}
-      {error ? <p className="text-xs text-red-600">{error}</p> : hint ? <p className="text-xs text-slate-500">{hint}</p> : null}
+      {error ? <p className="text-xs text-danger-600">{error}</p> : hint ? <p className="text-xs text-gray-500">{hint}</p> : null}
     </div>
   )
 }
@@ -119,7 +119,7 @@ export const AUDIENCE_META: Record<AudienceChoice, { label: string; icon: typeof
 export function AudiencePicker({ value, onChange, size = 'md' }: { value?: Audience[]; onChange: (a: Audience[] | undefined) => void; size?: 'sm' | 'md' }) {
   const cur = toChoice(value)
   return (
-    <div className={cn('inline-flex rounded-lg bg-slate-100 p-0.5', size === 'sm' ? 'text-[11px]' : 'text-xs')} role="radiogroup" aria-label="Who sees it">
+    <div className={cn('inline-flex rounded-lg bg-gray-100 p-0.5', size === 'sm' ? 'text-2xs' : 'text-xs')} role="radiogroup" aria-label="Who sees it">
       {(Object.keys(AUDIENCE_META) as AudienceChoice[]).map((c) => {
         const M = AUDIENCE_META[c]
         return (
@@ -129,7 +129,7 @@ export function AudiencePicker({ value, onChange, size = 'md' }: { value?: Audie
             role="radio"
             aria-checked={cur === c}
             onClick={() => onChange(fromChoice(c))}
-            className={cn('inline-flex items-center gap-1 rounded-md font-medium transition-all', size === 'sm' ? 'px-1.5 py-0.5' : 'px-2 py-1', cur === c ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800')}
+            className={cn('inline-flex items-center gap-1 rounded-md font-medium transition-all', size === 'sm' ? 'px-1.5 py-0.5' : 'px-2 py-1', cur === c ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800')}
           >
             <M.icon className="size-3" /> {M.label}
           </button>
@@ -144,7 +144,7 @@ export function AudienceTag({ value }: { value?: Audience[] }) {
   const c = toChoice(value)
   const M = AUDIENCE_META[c]
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium', c === 'all' ? 'text-slate-500' : 'bg-slate-100 text-slate-600')}>
+    <span className={cn('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-2xs font-medium', c === 'all' ? 'text-gray-500' : 'bg-gray-100 text-gray-600')}>
       <M.icon className="size-3" /> {M.label}
     </span>
   )
@@ -177,13 +177,13 @@ export function ChoiceTiles<T extends string>({ options, value, onChange, multip
         return (
           <button key={o.value} type="button" role={multiple ? 'checkbox' : 'radio'} aria-checked={on}
             onClick={() => onChange(multiple ? (on ? value.filter((x) => x !== o.value) : [...value, o.value]) : [o.value])}
-            className={cn('relative flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition-all', on ? 'border-slate-900 bg-white shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50')}>
-            <o.icon className={cn('size-5', on ? 'text-slate-900' : 'text-slate-400')} />
+            className={cn('relative flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition-all', on ? 'border-gray-900 bg-white shadow-sm' : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50')}>
+            <o.icon className={cn('size-5', on ? 'text-gray-900' : 'text-gray-400')} />
             <span>
-              <span className={cn('block text-sm', on ? 'font-medium text-slate-900' : 'text-slate-700')}>{o.label}</span>
-              {o.sub && <span className="block text-[11px] leading-snug text-slate-500">{o.sub}</span>}
+              <span className={cn('block text-sm', on ? 'font-medium text-gray-900' : 'text-gray-700')}>{o.label}</span>
+              {o.sub && <span className="block text-2xs leading-snug text-gray-500">{o.sub}</span>}
             </span>
-            <span className={cn('absolute right-2.5 top-2.5 flex size-4 items-center justify-center rounded-full transition-all', on ? 'bg-slate-900 text-white' : 'border border-slate-300')}>
+            <span className={cn('absolute right-2.5 top-2.5 flex size-4 items-center justify-center rounded-full transition-all', on ? 'bg-gray-900 text-white' : 'border border-gray-300')}>
               {on && <CheckIcon className="size-2.5" strokeWidth={3} />}
             </span>
           </button>

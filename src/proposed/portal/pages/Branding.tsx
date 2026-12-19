@@ -40,16 +40,16 @@ export function Branding() {
       <div className="grid gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
         <div className="space-y-4">
           {/* Core identity: what users recognise the school by */}
-          <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section className="space-y-5 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">School identity</h2>
-              <p className="text-xs text-slate-500">The logo and name users recognise. Set these first.</p>
+              <h2 className="text-sm font-semibold text-gray-900">School identity</h2>
+              <p className="text-xs text-gray-500">The logo and name users recognise. Set these first.</p>
             </div>
             <Field label="Logo" hint="PNG, SVG or JPG, up to 1 MB. Square works best." error={logoError}>
               <div className="flex items-center gap-3">
-                <button type="button" onClick={() => fileRef.current?.click()} className="group relative flex size-16 items-center justify-center rounded-2xl bg-slate-50 ring-1 ring-slate-200 transition hover:ring-blue-400" aria-label="Upload logo">
+                <button type="button" onClick={() => fileRef.current?.click()} className="group relative flex size-16 items-center justify-center rounded-2xl bg-gray-50 ring-1 ring-gray-200 transition hover:ring-brand-400" aria-label="Upload logo">
                   <BrandMark branding={resolveBranding(b)} size={40} />
-                  <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-slate-900/50 text-white opacity-0 transition-opacity group-hover:opacity-100"><ImageUp className="size-5" /></span>
+                  <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-gray-900/50 text-white opacity-0 transition-opacity group-hover:opacity-100"><ImageUp className="size-5" /></span>
                 </button>
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}><ImageUp /> {b.logo ? 'Replace' : 'Upload'}</Button>
@@ -64,10 +64,10 @@ export function Branding() {
           </section>
 
           {/* Secondary: welcome text and colour */}
-          <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section className="space-y-5 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Welcome text and colour</h2>
-              <p className="text-xs text-slate-500">Optional. Blank fields use the default.</p>
+              <h2 className="text-sm font-semibold text-gray-900">Welcome text and colour</h2>
+              <p className="text-xs text-gray-500">Optional. Blank fields use the default.</p>
             </div>
             <Field label="Heading" hint={`${b.heading.length}/48 · Default: “${DEFAULT_BRANDING.heading}”`}>
               <Input value={b.heading} maxLength={48} onChange={(e) => set({ heading: e.target.value })} placeholder={DEFAULT_BRANDING.heading} />
@@ -83,14 +83,14 @@ export function Branding() {
                     onClick={() => set({ accent: c })}
                     aria-label={`Accent ${c}`}
                     aria-pressed={b.accent === c}
-                    className={cn('size-7 rounded-full ring-offset-2 transition-transform hover:scale-110', b.accent === c && 'ring-2 ring-slate-900')}
+                    className={cn('size-7 rounded-full ring-offset-2 transition-transform hover:scale-110', b.accent === c && 'ring-2 ring-gray-900')}
                     style={{ background: c }}
                   />
                 ))}
-                <label className="relative ml-1 size-7 overflow-hidden rounded-full ring-1 ring-slate-300" title="Custom colour">
+                <label className="relative ml-1 size-7 overflow-hidden rounded-full ring-1 ring-gray-300" title="Custom colour">
                   <input type="color" value={b.accent} onChange={(e) => set({ accent: e.target.value.toUpperCase() })} className="absolute -inset-2 size-12" />
                 </label>
-                <span className="ml-1 font-mono text-xs text-slate-500">{b.accent}</span>
+                <span className="ml-1 font-mono text-xs text-gray-500">{b.accent}</span>
               </div>
             </Field>
           </section>

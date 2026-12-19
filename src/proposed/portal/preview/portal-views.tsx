@@ -117,9 +117,9 @@ export function CatalogView({ config, branding, query, onQuery, requestsOn, onRe
       <div className={cn('space-y-6', phone ? 'px-4 py-5' : device === 'ipad' ? 'px-7 py-6' : 'px-8 py-6')}>
         {/* Phone: search lives in the page, not a title bar */}
         {phone && onQuery && (
-          <label className="flex h-9 items-center gap-2 rounded-xl bg-slate-100 px-3 text-slate-500">
+          <label className="flex h-9 items-center gap-2 rounded-xl bg-gray-100 px-3 text-gray-500">
             <Search className="size-4" />
-            <input value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Search apps" className="w-full bg-transparent text-[14px] outline-none placeholder:text-slate-400" />
+            <input value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Search apps" className="w-full bg-transparent text-[14px] outline-none placeholder:text-gray-400" />
           </label>
         )}
 
@@ -136,7 +136,7 @@ export function CatalogView({ config, branding, query, onQuery, requestsOn, onRe
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ ...SPRING, delay: i * 0.05 }}
                   whileHover={{ y: -3 }}
-                  className={cn('rounded-2xl bg-slate-50 ring-1 ring-black/5 transition-shadow hover:shadow-md', phone ? 'w-[78%] shrink-0 snap-start p-4' : 'flex items-center gap-3 p-3')}
+                  className={cn('rounded-2xl bg-gray-50 ring-1 ring-black/5 transition-shadow hover:shadow-md', phone ? 'w-[78%] shrink-0 snap-start p-4' : 'flex items-center gap-3 p-3')}
                 >
                   {phone ? (
                     <>
@@ -144,10 +144,10 @@ export function CatalogView({ config, branding, query, onQuery, requestsOn, onRe
                         <AppLogo name={a.name} size={52} />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-[15px] font-semibold">{a.name}</p>
-                          <p className="truncate text-[12px] text-slate-500">{a.category}</p>
+                          <p className="truncate text-[12px] text-gray-500">{a.category}</p>
                         </div>
                       </div>
-                      <p className="mt-3 line-clamp-2 text-[12px] text-slate-600">{a.description}</p>
+                      <p className="mt-3 line-clamp-2 text-[12px] text-gray-600">{a.description}</p>
                       <div className="mt-3"><InstallButton state={installs.get(a.id) ?? 'idle'} accent={branding.accent} onClick={() => install(a.id)} /></div>
                     </>
                   ) : (
@@ -155,7 +155,7 @@ export function CatalogView({ config, branding, query, onQuery, requestsOn, onRe
                       <AppLogo name={a.name} size={44} />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{a.name}</p>
-                        <p className="truncate text-[11px] text-slate-500">{a.category}</p>
+                        <p className="truncate text-2xs text-gray-500">{a.category}</p>
                       </div>
                       <InstallButton state={installs.get(a.id) ?? 'idle'} accent={branding.accent} onClick={() => install(a.id)} />
                     </>
@@ -173,7 +173,7 @@ export function CatalogView({ config, branding, query, onQuery, requestsOn, onRe
               <button
                 key={c}
                 onClick={() => setCategory(c)}
-                className={cn('relative shrink-0 rounded-full px-3 py-1 text-[12px] font-medium transition-colors', category === c ? 'text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')}
+                className={cn('relative shrink-0 rounded-full px-3 py-1 text-[12px] font-medium transition-colors', category === c ? 'text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200')}
               >
                 {category === c && <motion.span layoutId={`cat-pill-${device}`} transition={SPRING} className="absolute inset-0 rounded-full" style={{ background: branding.accent }} />}
                 <span className="relative">{c}</span>
@@ -184,9 +184,9 @@ export function CatalogView({ config, branding, query, onQuery, requestsOn, onRe
           </div>
 
           {shown.length === 0 ? (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl bg-slate-50 px-6 py-10 text-center text-slate-500">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl bg-gray-50 px-6 py-10 text-center text-gray-500">
               <div className="mb-2 flex justify-center"><SearchArt accent={branding.accent} size={120} /></div>
-              <p className="font-medium text-slate-700">No apps match “{query}”.</p>
+              <p className="font-medium text-gray-700">No apps match “{query}”.</p>
               {requestsOn && (
                 <button onClick={() => onRequest(query)} className="mt-2 font-medium hover:underline" style={{ color: branding.accent }}>
                   Ask the school for “{query}”
@@ -202,7 +202,7 @@ export function CatalogView({ config, branding, query, onQuery, requestsOn, onRe
               ))}
             </div>
           ) : (
-            <ul className={cn(device === 'ipad' ? 'grid grid-cols-2 gap-x-6' : '', 'divide-y divide-slate-100', device === 'ipad' && 'divide-y-0')}>
+            <ul className={cn(device === 'ipad' ? 'grid grid-cols-2 gap-x-6' : '', 'divide-y divide-gray-100', device === 'ipad' && 'divide-y-0')}>
               <AnimatePresence initial={false}>
                 {shown.map((a, i) => (
                   <motion.li
@@ -212,13 +212,13 @@ export function CatalogView({ config, branding, query, onQuery, requestsOn, onRe
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
                     transition={{ ...SPRING, delay: Math.min(i, 8) * 0.025 }}
-                    className={cn('flex items-center gap-3 py-3', device === 'ipad' && 'border-b border-slate-100')}
+                    className={cn('flex items-center gap-3 py-3', device === 'ipad' && 'border-b border-gray-100')}
                   >
                     <AppLogo name={a.name} size={phone ? 48 : 42} />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{a.name}</p>
-                      <p className="truncate text-[12px] text-slate-500">{a.description}</p>
-                      {!phone && <p className="text-[11px] text-slate-400">{a.publisher} · {a.version} · {a.size}</p>}
+                      <p className="truncate text-[12px] text-gray-500">{a.description}</p>
+                      {!phone && <p className="text-2xs text-gray-400">{a.publisher} · {a.version} · {a.size}</p>}
                     </div>
                     <InstallButton state={installs.get(a.id) ?? 'idle'} accent={branding.accent} onClick={() => install(a.id)} />
                   </motion.li>
@@ -229,10 +229,10 @@ export function CatalogView({ config, branding, query, onQuery, requestsOn, onRe
         </section>
 
         {requestsOn && (
-          <div className={cn('flex gap-3 rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-black/5', phone ? 'flex-col' : 'items-center justify-between')}>
+          <div className={cn('flex gap-3 rounded-2xl bg-gray-50 px-4 py-3 ring-1 ring-black/5', phone ? 'flex-col' : 'items-center justify-between')}>
             <div>
               <p className="font-semibold">Can’t find the app you need?</p>
-              <p className="text-[12px] text-slate-500">Send a request to the school admin with the details they need to review it.</p>
+              <p className="text-[12px] text-gray-500">Send a request to the school admin with the details they need to review it.</p>
             </div>
             <motion.button whileTap={{ scale: 0.97 }} onClick={() => onRequest('')} className="shrink-0 rounded-lg px-3 py-1.5 font-medium text-white" style={{ background: branding.accent }}>
               Request an app
@@ -251,18 +251,18 @@ export function InstallButton({ state, onClick }: { state: InstallState; accent?
       whileTap={state === 'idle' ? { scale: 0.94 } : undefined}
       onClick={state === 'idle' ? onClick : undefined}
       disabled={state !== 'idle'}
-      className="relative inline-flex h-7 min-w-[86px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 px-3 text-[12px] font-semibold transition-colors enabled:hover:bg-slate-200"
+      className="relative inline-flex h-7 min-w-[86px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-100 px-3 text-[12px] font-semibold transition-colors enabled:hover:bg-gray-200"
       style={{ color: state === 'idle' ? '#0f172a' : '#475569' }}
       aria-label={state === 'idle' ? 'Install' : state === 'installing' ? 'Installing' : 'Installed'}
     >
       {state === 'installing' && (
-        <motion.span className="absolute inset-y-0 left-0 bg-slate-900/10"  initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 1.8, ease: 'easeInOut' }} />
+        <motion.span className="absolute inset-y-0 left-0 bg-gray-900/10"  initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 1.8, ease: 'easeInOut' }} />
       )}
       <AnimatePresence mode="wait" initial={false}>
         <motion.span key={state} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }} className="relative inline-flex items-center gap-1">
           {state === 'idle' && <><Download className="size-3.5" /> Install</>}
           {state === 'installing' && 'Installing…'}
-          {state === 'installed' && <><Check className="size-3.5 text-emerald-600" /> Installed</>}
+          {state === 'installed' && <><Check className="size-3.5 text-success-600" /> Installed</>}
         </motion.span>
       </AnimatePresence>
     </motion.button>
@@ -328,21 +328,21 @@ export function RequestView({ config, branding, deviceId, preview, prefillApp, o
       <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={SPRING} className={cn('mx-auto flex max-w-sm flex-col items-center text-center', embedded ? 'px-6 py-9' : phone ? 'px-5 py-10' : 'px-8 py-12')}>
         <div className="relative">
           <AppLogo name={appName || 'App'} size={64} />
-          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...SPRING, delay: 0.2 }} className="absolute -bottom-1.5 -right-1.5 flex size-7 items-center justify-center rounded-full bg-emerald-500 text-white ring-4 ring-white">
+          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...SPRING, delay: 0.2 }} className="absolute -bottom-1.5 -right-1.5 flex size-7 items-center justify-center rounded-full bg-success-500 text-white ring-4 ring-white">
             <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
               <motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.35, delay: 0.35 }} />
             </svg>
           </motion.span>
         </div>
         <p className="mt-4 text-[17px] font-semibold">{submitted === 'preview' ? 'Preview only' : 'Request sent'}</p>
-        <p className="mt-0.5 text-slate-500">{submitted === 'preview' ? 'Nothing was sent.' : 'We’ll let you know when it’s reviewed.'}</p>
+        <p className="mt-0.5 text-gray-500">{submitted === 'preview' ? 'Nothing was sent.' : 'We’ll let you know when it’s reviewed.'}</p>
         {/* Where it is now, at a glance */}
         <div className="mt-6 flex w-full items-start">
           {steps.map((t, i) => (
             <div key={t} className="relative flex flex-1 flex-col items-center gap-1.5">
-              {i > 0 && <span className="absolute right-1/2 top-[5px] h-px w-full bg-slate-200">{i === 1 && <motion.span className="block h-px bg-slate-900" initial={{ width: 0 }} animate={{ width: '100%' }} transition={{ delay: 0.5, duration: 0.5 }} />}</span>}
-              <motion.span initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ ...SPRING, delay: 0.3 + i * 0.15 }} className={cn('relative size-[11px] rounded-full ring-4 ring-white', i === 0 ? 'bg-slate-900' : i === 1 ? 'bg-amber-400' : 'bg-slate-200')} />
-              <span className={cn('text-[11px]', i < 2 ? 'font-medium text-slate-700' : 'text-slate-400')}>{t}</span>
+              {i > 0 && <span className="absolute right-1/2 top-[5px] h-px w-full bg-gray-200">{i === 1 && <motion.span className="block h-px bg-gray-900" initial={{ width: 0 }} animate={{ width: '100%' }} transition={{ delay: 0.5, duration: 0.5 }} />}</span>}
+              <motion.span initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ ...SPRING, delay: 0.3 + i * 0.15 }} className={cn('relative size-[11px] rounded-full ring-4 ring-white', i === 0 ? 'bg-gray-900' : i === 1 ? 'bg-warning-400' : 'bg-gray-200')} />
+              <span className={cn('text-2xs', i < 2 ? 'font-medium text-gray-700' : 'text-gray-400')}>{t}</span>
             </div>
           ))}
         </div>
@@ -350,7 +350,7 @@ export function RequestView({ config, branding, deviceId, preview, prefillApp, o
           <motion.button whileTap={{ scale: 0.97 }} onClick={() => (submitted !== 'preview' && onSent ? onSent(submitted) : onDone())} className={cn('flex-1 rounded-lg font-medium text-white', phone ? 'h-12 text-[15px]' : 'py-2')} style={{ background: branding.accent }}>
             Done
           </motion.button>
-          {onAnother && <button onClick={onAnother} className={cn('flex-1 rounded-lg bg-slate-100 font-medium text-slate-700 hover:bg-slate-200', phone ? 'h-12 text-[15px]' : 'py-2')}>Request another</button>}
+          {onAnother && <button onClick={onAnother} className={cn('flex-1 rounded-lg bg-gray-100 font-medium text-gray-700 hover:bg-gray-200', phone ? 'h-12 text-[15px]' : 'py-2')}>Request another</button>}
         </div>
       </motion.div>
     )
@@ -366,18 +366,18 @@ export function RequestView({ config, branding, deviceId, preview, prefillApp, o
   return (
     <form id={formId} ref={formRef} onSubmit={submit} noValidate className={cn('mx-auto max-w-xl', embedded ? 'p-5' : phone ? 'px-4 py-5' : 'px-8 py-7')}>
       <h2 className={cn('font-bold tracking-tight', embedded ? 'text-[17px]' : phone ? 'text-[24px]' : 'text-[20px]')}>{form.name || 'Request an app'}</h2>
-      {form.description && <p className="mt-0.5 line-clamp-1 text-slate-500" title={form.description}>{form.description}</p>}
+      {form.description && <p className="mt-0.5 line-clamp-1 text-gray-500" title={form.description}>{form.description}</p>}
 
       <AnimatePresence>
         {missing > 0 && (
-          <motion.div key={shake} role="alert" initial={{ opacity: 0, x: 0 }} animate={{ opacity: 1, x: [0, -6, 6, -4, 4, 0] }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }} className="mt-4 flex items-start gap-2 rounded-xl bg-red-50 px-3 py-2.5 text-red-800 ring-1 ring-red-200">
+          <motion.div key={shake} role="alert" initial={{ opacity: 0, x: 0 }} animate={{ opacity: 1, x: [0, -6, 6, -4, 4, 0] }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }} className="mt-4 flex items-start gap-2 rounded-xl bg-danger-50 px-3 py-2.5 text-danger-800 ring-1 ring-danger-200">
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
             <p>{missing === 1 ? '1 required field is empty.' : `${missing} required fields are empty.`} Fill them in to send your request.</p>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div className={cn('mt-5 space-y-4', !embedded && cn('rounded-2xl bg-slate-50/80 ring-1 ring-black/5', phone ? 'p-4' : 'p-5'))}>
+      <div className={cn('mt-5 space-y-4', !embedded && cn('rounded-2xl bg-gray-50/80 ring-1 ring-black/5', phone ? 'p-4' : 'p-5'))}>
         <MacField label="App" required error={errors.__app}>
           <AppPicker value={appName} onChange={(v) => { setAppName(v); if (errors.__app) setErrors((x) => ({ ...x, __app: '' })) }} catalog={catalogNames} waiting={requests.filter((r) => r.deviceId === deviceId && r.status === 'pending').map((r) => r.appName)} accent={branding.accent} invalid={!!errors.__app} />
           <AnimatePresence initial={false}>
@@ -395,13 +395,13 @@ export function RequestView({ config, branding, deviceId, preview, prefillApp, o
 
         {form.fields.map((f) => {
           const err = errors[f.id]
-          const common = { 'data-field': f.id, className: cn(inputCls, err && 'ring-red-400') }
+          const common = { 'data-field': f.id, className: cn(inputCls, err && 'ring-danger-400') }
           if (f.type === 'checkbox')
             return (
               <div key={f.id}>
                 <label className="flex items-start gap-2">
                   <input data-field={f.id} type="checkbox" checked={answers[f.id] === true} onChange={(e) => set(f.id, e.target.checked)} className="mt-0.5 size-4" style={{ accentColor: branding.accent }} />
-                  <span>{f.label}{f.required && <span className="text-red-500"> *</span>}</span>
+                  <span>{f.label}{f.required && <span className="text-danger-500"> *</span>}</span>
                 </label>
                 <FieldError msg={err} className="pl-6" />
               </div>
@@ -411,7 +411,7 @@ export function RequestView({ config, branding, deviceId, preview, prefillApp, o
               {f.type === 'textarea' ? (
                 <div className="relative">
                   <textarea {...common} rows={3} maxLength={500} placeholder={f.placeholder} value={(answers[f.id] as string) ?? ''} onChange={(e) => set(f.id, e.target.value)} />
-                  <span className="pointer-events-none absolute bottom-1.5 right-2 text-[10px] tabular-nums text-slate-400">{((answers[f.id] as string) ?? '').length}/500</span>
+                  <span className="pointer-events-none absolute bottom-1.5 right-2 text-3xs tabular-nums text-gray-400">{((answers[f.id] as string) ?? '').length}/500</span>
                 </div>
               ) : f.type === 'select' ? (
                 <div className="relative">
@@ -419,7 +419,7 @@ export function RequestView({ config, branding, deviceId, preview, prefillApp, o
                     <option value="">Choose…</option>
                     {f.options?.map((o) => <option key={o}>{o}</option>)}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-2 top-2 size-4 text-slate-400" />
+                  <ChevronDown className="pointer-events-none absolute right-2 top-2 size-4 text-gray-400" />
                 </div>
               ) : (
                 <input {...common} type={f.type === 'date' ? 'date' : 'text'} placeholder={f.placeholder} value={(answers[f.id] as string) ?? ''} onChange={(e) => set(f.id, e.target.value)} />
@@ -431,12 +431,12 @@ export function RequestView({ config, branding, deviceId, preview, prefillApp, o
 
       {thumb ? (
         <>
-          <p className="mt-3 text-[12px] text-slate-400"><span className="text-red-500">*</span> Required</p>
+          <p className="mt-3 text-[12px] text-gray-400"><span className="text-danger-500">*</span> Required</p>
           <ThumbAction>{sendBtn('h-12 w-full rounded-2xl text-[15px] font-semibold shadow-lg')}</ThumbAction>
         </>
       ) : (
         <div className={cn('mt-5 flex gap-3', phone ? 'flex-col-reverse items-stretch text-center' : 'items-center justify-between')}>
-          <p className="text-[12px] text-slate-400"><span className="text-red-500">*</span> Required</p>
+          <p className="text-[12px] text-gray-400"><span className="text-danger-500">*</span> Required</p>
           {sendBtn(phone ? 'h-12 rounded-xl text-[15px] font-semibold' : 'rounded-lg px-4 py-1.5')}
         </div>
       )}
@@ -491,19 +491,19 @@ function AppPicker({ value, onChange, catalog, waiting, accent, invalid }: { val
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className={cn('flex w-full items-center gap-2.5 rounded-lg bg-white px-2.5 text-left outline-none ring-1 transition-shadow focus-visible:ring-2', phone ? 'h-12' : 'h-10', invalid ? 'ring-red-400' : open ? 'ring-2' : 'ring-black/15')}
+        className={cn('flex w-full items-center gap-2.5 rounded-lg bg-white px-2.5 text-left outline-none ring-1 transition-shadow focus-visible:ring-2', phone ? 'h-12' : 'h-10', invalid ? 'ring-danger-400' : open ? 'ring-2' : 'ring-black/15')}
         style={open && !invalid ? { ['--tw-ring-color' as string]: accent } : undefined}
       >
         {picked ? (
           <>
             <AppLogo name={picked.name} size={phone ? 30 : 26} />
-            <span className="min-w-0 flex-1"><span className="block truncate font-medium text-slate-900">{picked.name}</span></span>
-            <span className="hidden truncate text-[12px] text-slate-400 sm:block">{picked.category}</span>
+            <span className="min-w-0 flex-1"><span className="block truncate font-medium text-gray-900">{picked.name}</span></span>
+            <span className="hidden truncate text-[12px] text-gray-400 sm:block">{picked.category}</span>
           </>
         ) : (
-          <><Search className="size-4 text-slate-400" /><span className="flex-1 text-slate-400">Search the app library</span></>
+          <><Search className="size-4 text-gray-400" /><span className="flex-1 text-gray-400">Search the app library</span></>
         )}
-        <ChevronDown className={cn('size-4 shrink-0 text-slate-400 transition-transform', open && 'rotate-180')} />
+        <ChevronDown className={cn('size-4 shrink-0 text-gray-400 transition-transform', open && 'rotate-180')} />
       </button>
 
       <AnimatePresence>
@@ -515,31 +515,31 @@ function AppPicker({ value, onChange, catalog, waiting, accent, invalid }: { val
             transition={{ duration: 0.14 }}
             className="absolute inset-x-0 top-full z-40 mt-1.5 origin-top overflow-hidden rounded-xl bg-white shadow-[0_18px_40px_-12px_rgba(15,23,42,0.35)] ring-1 ring-black/10"
           >
-            <div className="flex items-center gap-2 border-b border-slate-100 px-3">
-              <Search className="size-4 text-slate-400" />
-              <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="Type to search apps" className="h-10 w-full bg-transparent text-[13px] outline-none placeholder:text-slate-400" role="combobox" aria-expanded aria-controls="ssp-app-list" />
+            <div className="flex items-center gap-2 border-b border-gray-100 px-3">
+              <Search className="size-4 text-gray-400" />
+              <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="Type to search apps" className="h-10 w-full bg-transparent text-[13px] outline-none placeholder:text-gray-400" role="combobox" aria-expanded aria-controls="ssp-app-list" />
             </div>
             <ul id="ssp-app-list" role="listbox" className="max-h-72 overflow-y-auto p-1.5">
               {free.length === 0 && taken.length === 0 && (
-                <li className="px-3 py-6 text-center text-[12px] text-slate-500">No apps match “{q.trim()}”.<br />Only apps in the library can be requested.</li>
+                <li className="px-3 py-6 text-center text-[12px] text-gray-500">No apps match “{q.trim()}”.<br />Only apps in the library can be requested.</li>
               )}
               {free.map((a, n) => (
                 <li key={a.name} role="option" aria-selected={a.name === value}>
-                  <button type="button" onMouseEnter={() => setHi(n)} onClick={() => choose(a.name)} className={cn('flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left', n === hi && 'bg-slate-100')}>
+                  <button type="button" onMouseEnter={() => setHi(n)} onClick={() => choose(a.name)} className={cn('flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left', n === hi && 'bg-gray-100')}>
                     <AppLogo name={a.name} size={28} />
-                    <span className="min-w-0 flex-1"><span className="block truncate font-medium text-slate-900">{a.name}</span><span className="block truncate text-[11px] text-slate-500">{a.category} · {a.publisher}</span></span>
+                    <span className="min-w-0 flex-1"><span className="block truncate font-medium text-gray-900">{a.name}</span><span className="block truncate text-2xs text-gray-500">{a.category} · {a.publisher}</span></span>
                     {a.name === value && <Check className="size-4 shrink-0" style={{ color: accent }} />}
                   </button>
                 </li>
               ))}
               {taken.length > 0 && (
                 <>
-                  <li className="px-2 pb-1 pt-2.5 text-[11px] font-semibold text-slate-400">Already available to you</li>
+                  <li className="px-2 pb-1 pt-2.5 text-2xs font-semibold text-gray-400">Already available to you</li>
                   {taken.map((a) => (
                     <li key={a.name} role="option" aria-disabled="true" aria-selected={false} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 opacity-60">
                       <AppLogo name={a.name} size={28} />
-                      <span className="min-w-0 flex-1"><span className="block truncate font-medium text-slate-700">{a.name}</span><span className="block truncate text-[11px] text-slate-500">{a.category}</span></span>
-                      <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500">{inCat.has(lower(a.name)) ? 'In App Catalog' : 'Requested'}</span>
+                      <span className="min-w-0 flex-1"><span className="block truncate font-medium text-gray-700">{a.name}</span><span className="block truncate text-2xs text-gray-500">{a.category}</span></span>
+                      <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-3xs font-medium text-gray-500">{inCat.has(lower(a.name)) ? 'In App Catalog' : 'Requested'}</span>
                     </li>
                   ))}
                 </>
@@ -556,7 +556,7 @@ function FieldError({ msg, className }: { msg?: string; className?: string }) {
   return (
     <AnimatePresence>
       {msg && (
-        <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className={cn('mt-1 overflow-hidden text-[12px] text-red-600', className)}>
+        <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className={cn('mt-1 overflow-hidden text-[12px] text-danger-600', className)}>
           {msg}
         </motion.p>
       )}
@@ -567,9 +567,9 @@ function FieldError({ msg, className }: { msg?: string; className?: string }) {
 function MacField({ label, required, hint, error, children }: { label: string; required?: boolean; hint?: string; error?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1">
-      <label className="block font-medium text-slate-700">{label}{required && <span className="text-red-500"> *</span>}</label>
+      <label className="block font-medium text-gray-700">{label}{required && <span className="text-danger-500"> *</span>}</label>
       {children}
-      {error ? <FieldError msg={error} /> : hint ? <p className="text-[12px] text-slate-400">{hint}</p> : null}
+      {error ? <FieldError msg={error} /> : hint ? <p className="text-[12px] text-gray-400">{hint}</p> : null}
     </div>
   )
 }
@@ -577,9 +577,9 @@ function MacField({ label, required, hint, error, children }: { label: string; r
 /* ───────────── My requests ───────────── */
 
 const STATUS_UI: Record<RequestStatus, { label: string; icon: typeof Clock; cls: string }> = {
-  pending: { label: 'Waiting for review', icon: Clock, cls: 'bg-amber-50 text-amber-800 ring-amber-600/20' },
-  approved: { label: 'Approved', icon: Check, cls: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15' },
-  denied: { label: 'Not approved', icon: XCircle, cls: 'bg-red-50 text-red-700 ring-red-600/15' },
+  pending: { label: 'Waiting for review', icon: Clock, cls: 'bg-warning-50 text-warning-800 ring-warning-600/20' },
+  approved: { label: 'Approved', icon: Check, cls: 'bg-success-50 text-success-700 ring-success-600/15' },
+  denied: { label: 'Not approved', icon: XCircle, cls: 'bg-danger-50 text-danger-700 ring-danger-600/15' },
 }
 
 type ReqFilter = 'all' | RequestStatus
@@ -614,10 +614,10 @@ export function MyRequestsView({ deviceId, branding, onNew, onOpen, preview, hig
             const n = k === 'all' ? mine.length : mine.filter((r) => r.status === k).length
             const on = f === k
             return (
-              <button key={k} onClick={() => setF(k)} className={cn('relative inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors', on ? 'text-white' : 'text-slate-600 ring-1 ring-black/10 hover:bg-slate-50')}>
-                {on && <motion.span layoutId={`req-filter-${device}`} transition={SPRING} className="absolute inset-0 rounded-full bg-slate-900" />}
+              <button key={k} onClick={() => setF(k)} className={cn('relative inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors', on ? 'text-white' : 'text-gray-600 ring-1 ring-black/10 hover:bg-gray-50')}>
+                {on && <motion.span layoutId={`req-filter-${device}`} transition={SPRING} className="absolute inset-0 rounded-full bg-gray-900" />}
                 <span className="relative">{label}</span>
-                <span className={cn('relative tabular-nums', on ? 'text-white/60' : 'text-slate-400')}>{n}</span>
+                <span className={cn('relative tabular-nums', on ? 'text-white/60' : 'text-gray-400')}>{n}</span>
               </button>
             )
           })}
@@ -625,16 +625,16 @@ export function MyRequestsView({ deviceId, branding, onNew, onOpen, preview, hig
       )}
 
       {mine.length === 0 ? (
-        <div className="mt-6 rounded-2xl bg-slate-50 px-6 py-10 text-center text-slate-500">
+        <div className="mt-6 rounded-2xl bg-gray-50 px-6 py-10 text-center text-gray-500">
           <div className="mb-3 flex justify-center"><RequestArt accent="#94a3b8" /></div>
-          <p className="font-medium text-slate-700">No requests yet</p>
+          <p className="font-medium text-gray-700">No requests yet</p>
           <p className="mt-0.5">Need an app? Ask for it here.</p>
           {!thumb && <div className="mt-4">{newBtn(cn('rounded-lg px-4', phone ? 'h-11 w-full' : 'h-9'))}</div>}
         </div>
       ) : shown.length === 0 ? (
-        <p className="mt-6 rounded-2xl bg-slate-50 px-6 py-8 text-center text-slate-500">Nothing here.</p>
+        <p className="mt-6 rounded-2xl bg-gray-50 px-6 py-8 text-center text-gray-500">Nothing here.</p>
       ) : (
-        <ul className="mt-4 divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white ring-1 ring-black/[0.08]">
+        <ul className="mt-4 divide-y divide-gray-100 overflow-hidden rounded-2xl bg-white ring-1 ring-black/[0.08]">
           <AnimatePresence initial={false}>
             {shown.map((r, i) => (
               <RequestRow key={r.id} r={r} i={i} touch={device !== 'mac'} fresh={r.id === highlight} onWithdraw={() => withdraw(r.id)} onOpen={onOpen ? () => onOpen(r.id) : undefined} />
@@ -642,7 +642,7 @@ export function MyRequestsView({ deviceId, branding, onNew, onOpen, preview, hig
           </AnimatePresence>
         </ul>
       )}
-      {device !== 'mac' && shown.some((r) => r.status === 'pending') && <p className="mt-3 text-center text-[11px] text-slate-400">Swipe left to withdraw.</p>}
+      {device !== 'mac' && shown.some((r) => r.status === 'pending') && <p className="mt-3 text-center text-2xs text-gray-400">Swipe left to withdraw.</p>}
       {thumb && <ThumbAction>{newBtn('h-12 w-full rounded-2xl text-[15px] font-semibold shadow-lg')}</ThumbAction>}
     </div>
   )
@@ -659,7 +659,7 @@ function RequestRow({ r, i, touch, fresh, onWithdraw, onOpen }: { r: AppRequest;
   return (
     <motion.li layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -60, height: 0 }} transition={{ ...SPRING, delay: i * 0.03 }} className="relative overflow-hidden">
       {touch && canWithdraw && (
-        <button onClick={onWithdraw} className="absolute inset-y-0 right-0 flex w-24 items-center justify-center bg-red-500 text-[13px] font-semibold text-white" tabIndex={open ? 0 : -1}>Withdraw</button>
+        <button onClick={onWithdraw} className="absolute inset-y-0 right-0 flex w-24 items-center justify-center bg-danger-500 text-[13px] font-semibold text-white" tabIndex={open ? 0 : -1}>Withdraw</button>
       )}
       <motion.div
         drag={touch && canWithdraw ? 'x' : false}
@@ -673,27 +673,27 @@ function RequestRow({ r, i, touch, fresh, onWithdraw, onOpen }: { r: AppRequest;
         onKeyDown={(e) => e.key === 'Enter' && onOpen?.()}
         aria-label={onOpen ? `${r.appName}, ${s.label}. Open details` : undefined}
         style={{ touchAction: 'pan-y' }}
-        className={cn('group relative flex items-center gap-3 bg-white px-4 py-3 transition-colors', onOpen && 'cursor-pointer hover:bg-slate-50')}
+        className={cn('group relative flex items-center gap-3 bg-white px-4 py-3 transition-colors', onOpen && 'cursor-pointer hover:bg-gray-50')}
       >
-        {fresh && <motion.span className="pointer-events-none absolute inset-0 bg-amber-100" initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 1.6, delay: 0.3 }} />}
+        {fresh && <motion.span className="pointer-events-none absolute inset-0 bg-warning-100" initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 1.6, delay: 0.3 }} />}
         <span className="relative"><AppLogo name={r.appName} size={36} /></span>
         <div className="relative min-w-0 flex-1">
-          <p className="truncate font-semibold text-slate-900">{r.appName}</p>
-          <p className="truncate text-[12px] text-slate-500" title={meta}>{meta}</p>
+          <p className="truncate font-semibold text-gray-900">{r.appName}</p>
+          <p className="truncate text-[12px] text-gray-500" title={meta}>{meta}</p>
         </div>
         {!touch && canWithdraw && (
           <button
             onClick={() => (confirm ? onWithdraw() : setConfirm(true))}
             onMouseLeave={() => setConfirm(false)}
-            className={cn('relative rounded-md px-2 py-1 text-[12px] font-medium opacity-0 transition-all focus-visible:opacity-100 group-hover:opacity-100', confirm ? 'bg-red-600 text-white opacity-100' : 'text-red-600 hover:bg-red-50')}
+            className={cn('relative rounded-md px-2 py-1 text-[12px] font-medium opacity-0 transition-all focus-visible:opacity-100 group-hover:opacity-100', confirm ? 'bg-danger-600 text-white opacity-100' : 'text-danger-600 hover:bg-danger-50')}
           >
             {confirm ? 'Withdraw?' : 'Withdraw'}
           </button>
         )}
-        <span className={cn('relative inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset', s.cls)}>
+        <span className={cn('relative inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-medium ring-1 ring-inset', s.cls)}>
           <s.icon className="size-3" /> {phone && r.status === 'pending' ? 'Waiting' : s.label}
         </span>
-        {onOpen && <ChevronRight className="relative size-4 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5" />}
+        {onOpen && <ChevronRight className="relative size-4 shrink-0 text-gray-300 transition-transform group-hover:translate-x-0.5" />}
       </motion.div>
     </motion.li>
   )
@@ -705,19 +705,19 @@ function RequestRow({ r, i, touch, fresh, onWithdraw, onOpen }: { r: AppRequest;
 function SiteThumb({ b, className }: { b: { url: string; icon?: string }; accent?: string; className?: string }) {
   const Icon = bookmarkIcon(b.icon)
   return (
-    <div className={cn('relative overflow-hidden bg-slate-100', className)}>
+    <div className={cn('relative overflow-hidden bg-gray-100', className)}>
       <div className="absolute inset-x-[10%] bottom-0 top-[14%] overflow-hidden rounded-t-md bg-white shadow-sm ring-1 ring-black/5">
-        <div className="flex items-center gap-1 border-b border-slate-100 px-2 py-1.5">
-          {[0, 1, 2].map((n) => <span key={n} className="size-1 rounded-full bg-slate-300" />)}
-          <span className="ml-1 truncate rounded bg-slate-100 px-1.5 text-[8px] leading-3 text-slate-400">{hostOf(b.url)}</span>
+        <div className="flex items-center gap-1 border-b border-gray-100 px-2 py-1.5">
+          {[0, 1, 2].map((n) => <span key={n} className="size-1 rounded-full bg-gray-300" />)}
+          <span className="ml-1 truncate rounded bg-gray-100 px-1.5 text-[8px] leading-3 text-gray-400">{hostOf(b.url)}</span>
         </div>
-        <div className="flex items-center gap-1.5 px-2.5 pt-2"><Icon className="size-3 text-slate-500" /><span className="h-1.5 w-1/3 rounded bg-slate-300" /></div>
+        <div className="flex items-center gap-1.5 px-2.5 pt-2"><Icon className="size-3 text-gray-500" /><span className="h-1.5 w-1/3 rounded bg-gray-300" /></div>
         <div className="mt-2 grid grid-cols-3 gap-1.5 px-2.5">
-          <span className="h-6 rounded bg-slate-200" />
-          <span className="h-6 rounded bg-slate-100" />
-          <span className="h-6 rounded bg-slate-100" />
+          <span className="h-6 rounded bg-gray-200" />
+          <span className="h-6 rounded bg-gray-100" />
+          <span className="h-6 rounded bg-gray-100" />
         </div>
-        <div className="space-y-1 px-2.5 pt-2">{[85, 70, 60].map((w) => <span key={w} className="block h-1 rounded bg-slate-100" style={{ width: `${w}%` }} />)}</div>
+        <div className="space-y-1 px-2.5 pt-2">{[85, 70, 60].map((w) => <span key={w} className="block h-1 rounded bg-gray-100" style={{ width: `${w}%` }} />)}</div>
       </div>
     </div>
   )
@@ -742,11 +742,11 @@ export function BookmarksView({ config, branding }: { config: PortalConfig; bran
   const cols = 'grid-cols-[minmax(0,1fr)_170px_110px_32px]'
   const chip = (k: string, label: string) => {
     const on = tab === k && !query
-    return <button key={k} onClick={() => { setTab(k); setQ('') }} className={cn('shrink-0 rounded-full px-3 py-1 text-[12px] font-medium ring-1 transition-colors', on ? 'ring-transparent' : 'text-slate-600 ring-black/10 hover:bg-slate-50')} style={on ? { background: '#0f172a', color: '#fff' } : undefined}>{label}</button>
+    return <button key={k} onClick={() => { setTab(k); setQ('') }} className={cn('shrink-0 rounded-full px-3 py-1 text-[12px] font-medium ring-1 transition-colors', on ? 'ring-transparent' : 'text-gray-600 ring-black/10 hover:bg-gray-50')} style={on ? { background: '#0f172a', color: '#fff' } : undefined}>{label}</button>
   }
   const StarBtn = ({ id, hover }: { id: string; hover?: boolean }) => (
-    <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); star(id) }} aria-label={starred[id] ? 'Remove star' : 'Add star'} className={cn('justify-self-center rounded-full p-1 hover:bg-slate-200/60', hover && !starred[id] && !phone && 'opacity-0 group-hover:opacity-100')}>
-      <Star className={cn('size-3.5', starred[id] ? 'fill-amber-400 text-amber-400' : 'text-slate-400')} />
+    <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); star(id) }} aria-label={starred[id] ? 'Remove star' : 'Add star'} className={cn('justify-self-center rounded-full p-1 hover:bg-gray-200/60', hover && !starred[id] && !phone && 'opacity-0 group-hover:opacity-100')}>
+      <Star className={cn('size-3.5', starred[id] ? 'fill-warning-400 text-warning-400' : 'text-gray-400')} />
     </button>
   )
 
@@ -754,10 +754,10 @@ export function BookmarksView({ config, branding }: { config: PortalConfig; bran
     <div className={cn('mx-auto', phone ? 'px-4 pb-6 pt-1' : device === 'ipad' ? 'max-w-5xl px-8 py-6' : 'max-w-5xl px-8 py-7')}>
       {/* Toolbar */}
       <div className={cn('mb-5 flex gap-3', phone ? 'flex-col' : 'items-center')}>
-        <h2 className={cn('font-bold tracking-tight text-slate-900', phone ? 'text-[26px]' : 'text-[22px]')}>Bookmarks</h2>
-        <label className={cn('flex h-9 items-center gap-2 rounded-full bg-slate-100 px-3.5 text-slate-500', phone ? 'w-full' : 'ml-auto w-72')}>
+        <h2 className={cn('font-bold tracking-tight text-gray-900', phone ? 'text-[26px]' : 'text-[22px]')}>Bookmarks</h2>
+        <label className={cn('flex h-9 items-center gap-2 rounded-full bg-gray-100 px-3.5 text-gray-500', phone ? 'w-full' : 'ml-auto w-72')}>
           <Search className="size-4" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search bookmarks" className="w-full bg-transparent text-[13px] outline-none placeholder:text-slate-400" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search bookmarks" className="w-full bg-transparent text-[13px] outline-none placeholder:text-gray-400" />
         </label>
       </div>
       <div className="mb-5 flex items-center gap-2">
@@ -767,28 +767,28 @@ export function BookmarksView({ config, branding }: { config: PortalConfig; bran
           {groups.map((g) => chip(g, g))}
         </div>
         {!phone && (
-          <div className="ml-auto flex rounded-full bg-slate-100 p-0.5">
+          <div className="ml-auto flex rounded-full bg-gray-100 p-0.5">
             {([['list', List], ['grid', LayoutGrid]] as const).map(([k, I]) => (
-              <button key={k} onClick={() => setMode(k)} aria-label={`${k} view`} aria-pressed={mode === k} className={cn('rounded-full px-2.5 py-1', mode === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500')}><I className="size-4" /></button>
+              <button key={k} onClick={() => setMode(k)} aria-label={`${k} view`} aria-pressed={mode === k} className={cn('rounded-full px-2.5 py-1', mode === k ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500')}><I className="size-4" /></button>
             ))}
           </div>
         )}
       </div>
 
       {all.length === 0 ? (
-        <div className="rounded-2xl bg-slate-50 px-6 py-10 text-center text-slate-500"><div className="mb-3 flex justify-center"><LinksArt accent={accent} /></div>No bookmarks have been added yet.</div>
+        <div className="rounded-2xl bg-gray-50 px-6 py-10 text-center text-gray-500"><div className="mb-3 flex justify-center"><LinksArt accent={accent} /></div>No bookmarks have been added yet.</div>
       ) : (
         <>
           {atTop && pinned.length > 0 && (
             <section className="mb-7">
-              <h3 className="mb-2.5 text-[13px] font-semibold text-slate-700">Starred</h3>
+              <h3 className="mb-2.5 text-[13px] font-semibold text-gray-700">Starred</h3>
               <div className={cn('grid gap-3', phone ? '-mx-4 flex snap-x overflow-x-auto px-4' : device === 'ipad' ? 'grid-cols-3' : 'grid-cols-4')}>
                 {pinned.slice(0, 4).map((b) => (
                   <a key={b.id} href={b.url} target="_blank" rel="noreferrer" className={cn('group overflow-hidden rounded-2xl bg-white ring-1 ring-black/[0.07] transition-shadow hover:shadow-md', phone && 'w-[58%] shrink-0 snap-start')}>
                     <SiteThumb b={b} accent={accent} className="h-28" />
                     <div className="flex items-center gap-2 p-3">
-                      <span className="min-w-0 flex-1"><span className="block truncate font-medium text-slate-900">{b.name}</span><span className="block truncate text-[11px] text-slate-500">{hostOf(b.url)}</span></span>
-                      <ArrowUpRight className="size-4 shrink-0 text-slate-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                      <span className="min-w-0 flex-1"><span className="block truncate font-medium text-gray-900">{b.name}</span><span className="block truncate text-2xs text-gray-500">{hostOf(b.url)}</span></span>
+                      <ArrowUpRight className="size-4 shrink-0 text-gray-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                     </div>
                   </a>
                 ))}
@@ -797,14 +797,14 @@ export function BookmarksView({ config, branding }: { config: PortalConfig; bran
           )}
 
           {(query || tab !== 'all') ? (
-            <h3 className="mb-2.5 text-[13px] font-semibold text-slate-700">{query ? `Results for “${q.trim()}”` : tab === 'starred' ? 'Starred' : tab}</h3>
+            <h3 className="mb-2.5 text-[13px] font-semibold text-gray-700">{query ? `Results for “${q.trim()}”` : tab === 'starred' ? 'Starred' : tab}</h3>
           ) : (
-            <h3 className="mb-2.5 text-[13px] font-semibold text-slate-700">All bookmarks</h3>
+            <h3 className="mb-2.5 text-[13px] font-semibold text-gray-700">All bookmarks</h3>
           )}
 
           {shown.length === 0 ? (
-            <div className="rounded-2xl bg-slate-50 px-6 py-12 text-center text-slate-500">
-              {tab === 'starred' && !query ? <Star className="mx-auto mb-2 size-7 text-slate-300" /> : <Bookmark className="mx-auto mb-2 size-7 text-slate-300" />}
+            <div className="rounded-2xl bg-gray-50 px-6 py-12 text-center text-gray-500">
+              {tab === 'starred' && !query ? <Star className="mx-auto mb-2 size-7 text-gray-300" /> : <Bookmark className="mx-auto mb-2 size-7 text-gray-300" />}
               {query ? 'No bookmarks match your search.' : tab === 'starred' ? 'Star the sites you use most to keep them on top.' : 'Nothing in this section yet.'}
             </div>
           ) : mode === 'grid' && !phone ? (
@@ -813,9 +813,9 @@ export function BookmarksView({ config, branding }: { config: PortalConfig; bran
                 const Icon = bookmarkIcon(b.icon)
                 return (
                   <a key={b.id} href={b.url} target="_blank" rel="noreferrer" className="group relative overflow-hidden rounded-2xl bg-white ring-1 ring-black/[0.07] transition-shadow hover:shadow-md">
-                    <div className="flex items-center gap-2 px-3 pt-3"><Icon className="size-4 shrink-0 text-slate-500" /><span className="min-w-0 flex-1 truncate font-medium text-slate-900">{b.name}</span><StarBtn id={b.id} hover /></div>
+                    <div className="flex items-center gap-2 px-3 pt-3"><Icon className="size-4 shrink-0 text-gray-500" /><span className="min-w-0 flex-1 truncate font-medium text-gray-900">{b.name}</span><StarBtn id={b.id} hover /></div>
                     <SiteThumb b={b} accent={accent} className="mx-3 mt-2.5 h-28 rounded-lg" />
-                    <p className="truncate px-3 py-2.5 text-[11px] text-slate-500">{b.group} · {hostOf(b.url)}</p>
+                    <p className="truncate px-3 py-2.5 text-2xs text-gray-500">{b.group} · {hostOf(b.url)}</p>
                   </a>
                 )
               })}
@@ -823,24 +823,24 @@ export function BookmarksView({ config, branding }: { config: PortalConfig; bran
           ) : (
             <div className="overflow-hidden rounded-2xl ring-1 ring-black/[0.07]">
               {!phone && (
-                <div className={cn('grid gap-3 border-b border-slate-100 bg-slate-50/70 px-4 py-2 text-[11px] font-medium text-slate-500', cols)}>
+                <div className={cn('grid gap-3 border-b border-gray-100 bg-gray-50/70 px-4 py-2 text-2xs font-medium text-gray-500', cols)}>
                   <span>Name</span><span>Address</span><span>Section</span><span />
                 </div>
               )}
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-gray-100">
                 {shown.map((b) => {
                   const Icon = bookmarkIcon(b.icon)
                   return (
                     <li key={b.id}>
-                      <a href={b.url} target="_blank" rel="noreferrer" className={cn('group items-center gap-3 px-4 hover:bg-slate-50', phone ? 'flex py-3' : cn('grid py-2.5', cols))}>
+                      <a href={b.url} target="_blank" rel="noreferrer" className={cn('group items-center gap-3 px-4 hover:bg-gray-50', phone ? 'flex py-3' : cn('grid py-2.5', cols))}>
                         <span className="flex min-w-0 flex-1 items-center gap-3">
-                          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><Icon className="size-4" /></span>
+                          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-600"><Icon className="size-4" /></span>
                           <span className="min-w-0">
-                            <span className="block truncate font-medium text-slate-900">{b.name}</span>
-                            <span className="block truncate text-[11px] text-slate-500">{phone ? hostOf(b.url) : b.description}</span>
+                            <span className="block truncate font-medium text-gray-900">{b.name}</span>
+                            <span className="block truncate text-2xs text-gray-500">{phone ? hostOf(b.url) : b.description}</span>
                           </span>
                         </span>
-                        {!phone && <><span className="truncate text-[12px] text-slate-600">{hostOf(b.url)}</span><span className="truncate text-[12px] text-slate-600">{b.group}</span></>}
+                        {!phone && <><span className="truncate text-[12px] text-gray-600">{hostOf(b.url)}</span><span className="truncate text-[12px] text-gray-600">{b.group}</span></>}
                         <StarBtn id={b.id} hover />
                       </a>
                     </li>
@@ -884,7 +884,7 @@ export function RequestsHub({ config, branding, deviceId, preview, prefillApp, o
         ) : screen.k === 'new' ? (
           <div className={cn('mx-auto max-w-lg', phone ? 'px-4 pb-6' : 'pb-10')}>
             <div className={cn(phone ? 'pt-4' : 'pt-6', shellBack && 'hidden')}>
-              <button type="button" onClick={() => go({ k: 'list' })} className="inline-flex items-center gap-0.5 text-[13px] font-medium text-slate-600 hover:text-slate-900">
+              <button type="button" onClick={() => go({ k: 'list' })} className="inline-flex items-center gap-0.5 text-[13px] font-medium text-gray-600 hover:text-gray-900">
                 <ChevronRight className="size-4 rotate-180" /> Requests
               </button>
             </div>
@@ -920,8 +920,8 @@ function UserRequestDetail({ id, config, branding, preview, onRequestAgain, onGo
   const [, bump] = useState(0) // re-render when the shared install state changes
   if (!r)
     return (
-      <div className="px-8 py-12 text-center text-slate-500">
-        <p className="font-medium text-slate-700">This request was withdrawn.</p>
+      <div className="px-8 py-12 text-center text-gray-500">
+        <p className="font-medium text-gray-700">This request was withdrawn.</p>
         <button onClick={onGone} className="mt-2 font-medium" style={{ color: branding.accent }}>Back to my requests</button>
       </div>
     )
@@ -941,70 +941,70 @@ function UserRequestDetail({ id, config, branding, preview, onRequestAgain, onGo
         <AppLogo name={r.appName} size={phone ? 60 : 64} />
         <div className="min-w-0 flex-1">
           <h2 className={cn('truncate font-bold tracking-tight', phone ? 'text-[22px]' : 'text-[20px]')}>{r.appName}</h2>
-          <span className={cn('mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset', s.cls)}><s.icon className="size-3" /> {s.label}</span>
+          <span className={cn('mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-medium ring-1 ring-inset', s.cls)}><s.icon className="size-3" /> {s.label}</span>
         </div>
       </div>
 
       {/* Where it is */}
-      <ol className="rounded-2xl bg-slate-50 p-4 ring-1 ring-black/5">
+      <ol className="rounded-2xl bg-gray-50 p-4 ring-1 ring-black/5">
         {steps.map((st, i) => (
           <li key={st.t} className="relative flex gap-3 pb-4 last:pb-0">
-            {i < steps.length - 1 && <span className="absolute left-[9px] top-5 h-full w-0.5 bg-slate-200" />}
+            {i < steps.length - 1 && <span className="absolute left-[9px] top-5 h-full w-0.5 bg-gray-200" />}
             <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...SPRING, delay: i * 0.1 }}
-              className={cn('relative z-10 flex size-5 shrink-0 items-center justify-center rounded-full text-white', st.state === 'todo' && 'bg-white ring-2 ring-slate-300', st.state === 'denied' && 'bg-red-500', st.state === 'approved' && 'bg-emerald-500')}
+              className={cn('relative z-10 flex size-5 shrink-0 items-center justify-center rounded-full text-white', st.state === 'todo' && 'bg-white ring-2 ring-gray-300', st.state === 'denied' && 'bg-danger-500', st.state === 'approved' && 'bg-success-500')}
               style={st.state === 'done' || st.state === 'now' ? { background: branding.accent } : undefined}>
               {st.state === 'denied' ? <XCircle className="size-3" /> : st.state === 'todo' ? null : st.state === 'now' ? <motion.span className="size-1.5 rounded-full bg-white" animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.4, repeat: Infinity }} /> : <Check className="size-3" />}
             </motion.span>
-            <span><span className={cn('block font-medium', st.state === 'todo' ? 'text-slate-400' : 'text-slate-800')}>{st.t}</span><span className="block text-[12px] text-slate-500">{st.sub}</span></span>
+            <span><span className={cn('block font-medium', st.state === 'todo' ? 'text-gray-400' : 'text-gray-800')}>{st.t}</span><span className="block text-[12px] text-gray-500">{st.sub}</span></span>
           </li>
         ))}
       </ol>
 
       {/* What the school said + what to do next */}
       {r.status === 'approved' && (
-        <div className="rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200">
-          <p className="font-semibold text-emerald-900">Good news: {r.appName} is approved</p>
-          {r.adminNote && <p className="mt-1 text-[13px] text-emerald-900/80">School admin: “{r.adminNote}”</p>}
-          <p className="mt-2 text-[12px] text-emerald-900/70">{app ? 'It’s in App Catalog. Install it now or any time.' : 'Your school is adding it. It appears in App Catalog after your device’s next sync.'}</p>
+        <div className="rounded-2xl bg-success-50 p-4 ring-1 ring-success-200">
+          <p className="font-semibold text-success-900">Good news: {r.appName} is approved</p>
+          {r.adminNote && <p className="mt-1 text-[13px] text-success-900/80">School admin: “{r.adminNote}”</p>}
+          <p className="mt-2 text-[12px] text-success-900/70">{app ? 'It’s in App Catalog. Install it now or any time.' : 'Your school is adding it. It appears in App Catalog after your device’s next sync.'}</p>
           {app && (
             <div className="mt-3"><InstallButton state={installs.get(app.id) ?? 'idle'} accent={branding.accent} onClick={() => { installs.set(app.id, 'installing'); bump((n) => n + 1); setTimeout(() => { installs.set(app.id, 'installed'); bump((n) => n + 1) }, 1800) }} /></div>
           )}
         </div>
       )}
       {r.status === 'denied' && (
-        <div className="rounded-2xl bg-red-50 p-4 ring-1 ring-red-200">
-          <p className="font-semibold text-red-900">Not approved this time</p>
-          <p className="mt-1 text-[13px] text-red-900/80">School admin: “{r.adminNote || 'No reason given.'}”</p>
-          <button onClick={() => onRequestAgain(r.appName)} className="mt-3 rounded-lg bg-white px-3 py-1.5 text-[13px] font-medium text-red-800 ring-1 ring-red-200 hover:bg-red-100">Request again with more detail</button>
+        <div className="rounded-2xl bg-danger-50 p-4 ring-1 ring-danger-200">
+          <p className="font-semibold text-danger-900">Not approved this time</p>
+          <p className="mt-1 text-[13px] text-danger-900/80">School admin: “{r.adminNote || 'No reason given.'}”</p>
+          <button onClick={() => onRequestAgain(r.appName)} className="mt-3 rounded-lg bg-white px-3 py-1.5 text-[13px] font-medium text-danger-800 ring-1 ring-danger-200 hover:bg-danger-100">Request again with more detail</button>
         </div>
       )}
 
       {/* What they sent */}
       <div className="rounded-2xl ring-1 ring-black/[0.08]">
-        <p className="border-b border-slate-100 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-slate-400">Your answers</p>
-        <dl className="divide-y divide-slate-100">
+        <p className="border-b border-gray-100 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-gray-400">Your answers</p>
+        <dl className="divide-y divide-gray-100">
           {r.fieldsSnapshot.filter((f) => !f.audience || f.audience.includes(requester?.audience ?? 'student')).map((f) => {
             const v = r.answers[f.id]
             return (
               <div key={f.id} className="px-4 py-2.5">
-                <dt className="text-[12px] text-slate-500">{f.label}</dt>
-                <dd className="mt-0.5 whitespace-pre-wrap text-slate-800">{f.type === 'checkbox' ? (v ? 'Yes' : 'No') : v ? String(v) : <span className="text-slate-400">Not answered</span>}</dd>
+                <dt className="text-[12px] text-gray-500">{f.label}</dt>
+                <dd className="mt-0.5 whitespace-pre-wrap text-gray-800">{f.type === 'checkbox' ? (v ? 'Yes' : 'No') : v ? String(v) : <span className="text-gray-400">Not answered</span>}</dd>
               </div>
             )
           })}
         </dl>
-        <p className="border-t border-slate-100 px-4 py-2 text-[11px] text-slate-400">Reference {r.id}</p>
+        <p className="border-t border-gray-100 px-4 py-2 text-2xs text-gray-400">Reference {r.id}</p>
       </div>
 
       {r.status === 'pending' && (
         <div className={cn(phone && 'sticky bottom-3')}>
           {!confirm ? (
-            <button onClick={() => setConfirm(true)} className={cn('w-full rounded-xl font-medium text-red-600 ring-1 ring-red-200 hover:bg-red-50', phone ? 'h-12 bg-white text-[15px] shadow-lg' : 'py-2')}>Withdraw request</button>
+            <button onClick={() => setConfirm(true)} className={cn('w-full rounded-xl font-medium text-danger-600 ring-1 ring-danger-200 hover:bg-danger-50', phone ? 'h-12 bg-white text-[15px] shadow-lg' : 'py-2')}>Withdraw request</button>
           ) : (
-            <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 rounded-xl bg-white p-2 shadow-lg ring-1 ring-red-200">
-              <span className="flex-1 px-2 text-[13px] text-slate-700">Withdraw it? The school admin won’t see it.</span>
-              <button onClick={() => setConfirm(false)} className="rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate-600 hover:bg-slate-100">Keep</button>
-              <button onClick={() => { if (!preview) withdrawRequest(r.id, who); onGone() }} className="rounded-lg bg-red-600 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-red-700">Withdraw</button>
+            <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 rounded-xl bg-white p-2 shadow-lg ring-1 ring-danger-200">
+              <span className="flex-1 px-2 text-[13px] text-gray-700">Withdraw it? The school admin won’t see it.</span>
+              <button onClick={() => setConfirm(false)} className="rounded-lg px-3 py-1.5 text-[13px] font-medium text-gray-600 hover:bg-gray-100">Keep</button>
+              <button onClick={() => { if (!preview) withdrawRequest(r.id, who); onGone() }} className="rounded-lg bg-danger-600 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-danger-700">Withdraw</button>
             </motion.div>
           )}
         </div>
@@ -1017,7 +1017,7 @@ function BackLink({ color, onClick }: { color: string; onClick: () => void }) {
   const phone = useDevice() === 'phone'
   return (
     <div className={cn('mx-auto max-w-xl', phone ? 'px-4 pt-4' : 'px-8 pt-6')}>
-      <button type="button" onClick={onClick} data-color={color} className="inline-flex items-center gap-0.5 text-[13px] font-medium text-slate-600 hover:text-slate-900">
+      <button type="button" onClick={onClick} data-color={color} className="inline-flex items-center gap-0.5 text-[13px] font-medium text-gray-600 hover:text-gray-900">
         <ChevronRight className="size-4 rotate-180" /> Requests
       </button>
     </div>
@@ -1026,9 +1026,9 @@ function BackLink({ color, onClick }: { color: string; onClick: () => void }) {
 
 function MiniToggle({ mode, onChange }: { mode: 'list' | 'cards'; onChange: (m: 'list' | 'cards') => void }) {
   return (
-    <div className="flex shrink-0 rounded-lg bg-slate-100 p-0.5" role="radiogroup" aria-label="View">
+    <div className="flex shrink-0 rounded-lg bg-gray-100 p-0.5" role="radiogroup" aria-label="View">
       {([['list', List], ['cards', LayoutGrid]] as const).map(([k, I]) => (
-        <button key={k} type="button" role="radio" aria-checked={mode === k} aria-label={`${k} view`} onClick={() => onChange(k)} className={cn('flex size-7 items-center justify-center rounded-md transition-colors', mode === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800')}>
+        <button key={k} type="button" role="radio" aria-checked={mode === k} aria-label={`${k} view`} onClick={() => onChange(k)} className={cn('flex size-7 items-center justify-center rounded-md transition-colors', mode === k ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800')}>
           <I className="size-3.5" />
         </button>
       ))}
@@ -1037,7 +1037,7 @@ function MiniToggle({ mode, onChange }: { mode: 'list' | 'cards'; onChange: (m: 
 }
 
 function EdgeNote({ tone, title, body, action }: { tone: 'green' | 'amber' | 'slate'; title: string; body: string; action?: { label: string; onClick: () => void } }) {
-  const t = { green: 'bg-emerald-50 text-emerald-900 ring-emerald-200', amber: 'bg-amber-50 text-amber-900 ring-amber-200', slate: 'bg-slate-100 text-slate-700 ring-slate-200' }[tone]
+  const t = { green: 'bg-success-50 text-success-900 ring-success-200', amber: 'bg-warning-50 text-warning-900 ring-warning-200', slate: 'bg-gray-100 text-gray-700 ring-gray-200' }[tone]
   return (
     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
       <div className={cn('mt-1 flex items-start gap-2 rounded-lg px-3 py-2 text-[12px] ring-1', t)}>
@@ -1070,8 +1070,8 @@ function ToneIcon({ icon: I, tone, size = 36 }: { icon: LucideIcon; tone: string
 function HomeHead({ title, onMore }: { title: string; onMore?: () => void }) {
   return (
     <div className="mb-2 flex items-center justify-between px-1">
-      <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">{title}</h3>
-      {onMore && <button onClick={onMore} className="inline-flex items-center gap-0.5 text-[12px] font-medium text-slate-500 hover:text-slate-900">See all<ChevronRight className="size-3.5" /></button>}
+      <h3 className="text-2xs font-semibold uppercase tracking-[0.06em] text-gray-500">{title}</h3>
+      {onMore && <button onClick={onMore} className="inline-flex items-center gap-0.5 text-[12px] font-medium text-gray-500 hover:text-gray-900">See all<ChevronRight className="size-3.5" /></button>}
     </div>
   )
 }
@@ -1129,7 +1129,7 @@ export function HomeView({ config, branding, deviceId, onGo, onSync }: { config:
   return (
     <div className={cn('mx-auto', phone ? 'px-4 pb-10 pt-1' : ipad ? 'max-w-5xl px-8 pb-16 pt-5' : 'max-w-5xl px-8 pb-16 pt-7')}>
       <motion.div {...fade(0)}>
-        <p className="text-[12px] text-slate-500">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <p className="text-[12px] text-gray-500">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <h2 className={cn('font-bold tracking-tight', phone ? 'text-[28px] leading-tight' : ipad ? 'text-[28px]' : 'text-[24px]')}>{hello}, {first}</h2>
       </motion.div>
 
@@ -1138,11 +1138,11 @@ export function HomeView({ config, branding, deviceId, onGo, onSync }: { config:
         {phone ? (
           /* Phone: one row for status (sync is an icon button), then the facts as a settings-style list */
           <>
-            <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3" style={{ background: soft(accent, 7) }}>
+            <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-3" style={{ background: soft(accent, 7) }}>
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-black/[0.04]" style={{ color: accent }}><ShieldCheck className="size-[18px]" /></span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold leading-tight text-slate-900">Device enrolled</span>
-                <span className="block truncate text-[12px] text-slate-500">{syncing ? 'Syncing…' : me ? `Synced ${timeAgo(me.lastSync)}` : 'Not synced'}</span>
+                <span className="block text-[15px] font-bold leading-tight text-gray-900">Device enrolled</span>
+                <span className="block truncate text-[12px] text-gray-500">{syncing ? 'Syncing…' : me ? `Synced ${timeAgo(me.lastSync)}` : 'Not synced'}</span>
               </span>
               {onSync && (
                 <button onClick={sync} disabled={syncing} aria-label="Sync now" title="Sync now" className="flex size-9 shrink-0 items-center justify-center rounded-full text-white disabled:opacity-60" style={{ background: accent }}>
@@ -1151,46 +1151,46 @@ export function HomeView({ config, branding, deviceId, onGo, onSync }: { config:
               )}
             </div>
             {info.length > 0 && (
-              <dl className="divide-y divide-slate-100 px-4">
+              <dl className="divide-y divide-gray-100 px-4">
                 {info.map((r) => (
                   <div key={r.label} className="flex items-center justify-between gap-3 py-2.5">
-                    <dt className="shrink-0 text-slate-500">{r.label}</dt>
-                    <dd className="flex min-w-0 items-center gap-1.5 font-semibold text-slate-900">{r.good && <span className="size-1.5 shrink-0 rounded-full" style={{ background: accent }} />}<span className="truncate" title={r.value}>{r.value}</span></dd>
+                    <dt className="shrink-0 text-gray-500">{r.label}</dt>
+                    <dd className="flex min-w-0 items-center gap-1.5 font-semibold text-gray-900">{r.good && <span className="size-1.5 shrink-0 rounded-full" style={{ background: accent }} />}<span className="truncate" title={r.value}>{r.value}</span></dd>
                   </div>
                 ))}
               </dl>
             )}
-            <button onClick={() => onGo('device')} className="flex w-full items-center justify-between border-t border-slate-100 px-4 py-2.5 text-[13px] font-medium" style={{ color: accent }}>Device details<ChevronRight className="size-4" /></button>
+            <button onClick={() => onGo('device')} className="flex w-full items-center justify-between border-t border-gray-100 px-4 py-2.5 text-[13px] font-medium" style={{ color: accent }}>Device details<ChevronRight className="size-4" /></button>
           </>
         ) : (
           <>
-            <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-3.5" style={{ background: soft(accent, 7) }}>
+            <div className="flex items-center gap-3 border-b border-gray-100 px-5 py-3.5" style={{ background: soft(accent, 7) }}>
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-black/[0.04]" style={{ color: accent }}><ShieldCheck className="size-[18px]" /></span>
                 <span className="min-w-0">
-                  <span className="block text-[15px] font-bold leading-tight text-slate-900">Device enrolled</span>
-                  <span className="block truncate text-[12px] text-slate-500">Managed by your organization</span>
+                  <span className="block text-[15px] font-bold leading-tight text-gray-900">Device enrolled</span>
+                  <span className="block truncate text-[12px] text-gray-500">Managed by your organization</span>
                 </span>
               </div>
               <div className="flex shrink-0 items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 text-[12px] text-slate-500">
+                <span className="inline-flex items-center gap-1.5 text-[12px] text-gray-500">
                   <RefreshCw className={cn('size-3', syncing && 'animate-spin')} /> {syncing ? 'Syncing…' : me ? `Synced ${timeAgo(me.lastSync)}` : 'Not synced'}
                 </span>
                 {onSync && <button onClick={sync} disabled={syncing} className="rounded-lg px-2.5 py-1 text-[12px] font-semibold text-white hover:brightness-110 disabled:opacity-60" style={{ background: accent }}>Sync now</button>}
               </div>
             </div>
             {info.length > 0 && (
-              <div className="grid grid-cols-[repeat(4,minmax(0,1fr))_auto] divide-x divide-slate-100">
+              <div className="grid grid-cols-[repeat(4,minmax(0,1fr))_auto] divide-x divide-gray-100">
                 {info.map((r) => (
                   <div key={r.label} className="flex min-w-0 items-center gap-3 px-4 py-3.5">
                     <ToneIcon icon={r.icon} tone={r.tone} size={32} />
                     <span className="min-w-0">
-                      <span className="block text-[11px] text-slate-500">{r.label}</span>
-                      <span className="flex min-w-0 items-center gap-1.5 font-semibold text-slate-900">{r.good && <span className="size-1.5 shrink-0 rounded-full" style={{ background: accent }} />}<span className="truncate" title={r.value}>{r.value}</span></span>
+                      <span className="block text-2xs text-gray-500">{r.label}</span>
+                      <span className="flex min-w-0 items-center gap-1.5 font-semibold text-gray-900">{r.good && <span className="size-1.5 shrink-0 rounded-full" style={{ background: accent }} />}<span className="truncate" title={r.value}>{r.value}</span></span>
                     </span>
                   </div>
                 ))}
-                <button onClick={() => onGo('device')} className="flex items-center gap-0.5 px-4 text-[12px] font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-900">Details<ChevronRight className="size-3.5" /></button>
+                <button onClick={() => onGo('device')} className="flex items-center gap-0.5 px-4 text-[12px] font-medium text-gray-500 hover:bg-gray-50 hover:text-gray-900">Details<ChevronRight className="size-3.5" /></button>
               </div>
             )}
           </>
@@ -1201,17 +1201,17 @@ export function HomeView({ config, branding, deviceId, onGo, onSync }: { config:
       <motion.section {...fade(2)} className="mt-7">
         <HomeHead title="Needs your attention" />
         {acts.length === 0 ? (
-          <div className={cn(card, 'flex items-center gap-3 px-4 py-3.5 text-slate-500')}>
+          <div className={cn(card, 'flex items-center gap-3 px-4 py-3.5 text-gray-500')}>
             <ToneIcon icon={CheckCircle2} tone={accent} size={32} /> You’re all caught up.
           </div>
         ) : (
-          <div className={cn(card, 'divide-y divide-slate-100 overflow-hidden', !phone && acts.length > 1 && 'grid grid-cols-2 divide-y-0 [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-slate-100 [&>*:nth-child(even)]:border-l [&>*:nth-child(even)]:border-slate-100')}>
+          <div className={cn(card, 'divide-y divide-gray-100 overflow-hidden', !phone && acts.length > 1 && 'grid grid-cols-2 divide-y-0 [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-gray-100 [&>*:nth-child(even)]:border-l [&>*:nth-child(even)]:border-gray-100')}>
             {acts.map((u) => (
-              <button key={u.key} onClick={() => onGo(u.go)} className="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left hover:bg-slate-50">
+              <button key={u.key} onClick={() => onGo(u.go)} className="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left hover:bg-gray-50">
                 <ToneIcon icon={u.icon} tone={accent} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold text-slate-900">{u.title}</span>
-                  <span className="block truncate text-[12px] text-slate-500">{u.body}</span>
+                  <span className="block truncate font-semibold text-gray-900">{u.title}</span>
+                  <span className="block truncate text-[12px] text-gray-500">{u.body}</span>
                 </span>
                 <span className={cn('shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold', u.urgent && 'text-white')} style={u.urgent ? { background: accent } : { background: '#f1f5f9', color: '#0f172a' }}>{u.action}</span>
               </button>
@@ -1235,11 +1235,11 @@ function AppCard({ app, accent, state, onInstall, compact }: { app: CatalogApp; 
         <AppLogo name={app.name} size={compact ? 44 : 52} />
         <InstallButton state={state} accent={accent} onClick={onInstall} />
       </div>
-      <p className="mt-3 truncate text-[14px] font-semibold text-slate-900">{app.name}</p>
-      <p className="truncate text-[12px] text-slate-500">{app.publisher}</p>
-      {!compact && <p className="mt-2 line-clamp-2 min-h-[2.6em] text-[12px] leading-[1.3] text-slate-600">{app.description}</p>}
-      <div className="mt-auto flex items-center gap-1.5 pt-3 text-[11px] text-slate-400">
-        <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-medium text-slate-600">{app.category}</span>
+      <p className="mt-3 truncate text-[14px] font-semibold text-gray-900">{app.name}</p>
+      <p className="truncate text-[12px] text-gray-500">{app.publisher}</p>
+      {!compact && <p className="mt-2 line-clamp-2 min-h-[2.6em] text-[12px] leading-[1.3] text-gray-600">{app.description}</p>}
+      <div className="mt-auto flex items-center gap-1.5 pt-3 text-2xs text-gray-400">
+        <span className="rounded-md bg-gray-100 px-1.5 py-0.5 font-medium text-gray-600">{app.category}</span>
         {!compact && <span className="truncate">v{app.version}{app.size && app.size !== '—' ? ` · ${app.size}` : ''}</span>}
       </div>
     </div>

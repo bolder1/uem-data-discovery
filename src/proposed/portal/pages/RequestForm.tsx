@@ -32,33 +32,33 @@ export function RequestForm() {
       />
       <div className="grid gap-6 xl:grid-cols-[440px_minmax(0,1fr)]">
         <div className="space-y-4">
-          <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="space-y-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
             <Field label="Form title"><Input value={form.name} onChange={(e) => setForm({ name: e.target.value })} /></Field>
             <Field label="Intro text" hint="Shown above the questions."><Textarea rows={2} value={form.description} onChange={(e) => setForm({ description: e.target.value })} /></Field>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-              <p className="text-sm font-semibold text-slate-900">Questions <span className="font-normal text-slate-500">({form.fields.length})</span></p>
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-400" title="Custom questions come in a later release">
-                <Plus className="size-3.5" /> Add question <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">Coming later</span>
+          <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+              <p className="text-sm font-semibold text-gray-900">Questions <span className="font-normal text-gray-500">({form.fields.length})</span></p>
+              <span className="inline-flex items-center gap-1.5 text-xs text-gray-400" title="Custom questions come in a later release">
+                <Plus className="size-3.5" /> Add question <span className="rounded bg-gray-100 px-1.5 py-0.5 text-3xs font-medium text-gray-500">Coming later</span>
               </span>
             </div>
-            <div className="flex items-center gap-3 border-b border-slate-100 bg-slate-50 px-4 py-2.5 text-sm text-slate-500">
-              <ChevronDown className="size-4" /> <span className="flex-1">App <span className="text-slate-400">· picked from the app library</span></span> <span className="text-xs">Always required</span>
+            <div className="flex items-center gap-3 border-b border-gray-100 bg-gray-50 px-4 py-2.5 text-sm text-gray-500">
+              <ChevronDown className="size-4" /> <span className="flex-1">App <span className="text-gray-400">· picked from the app library</span></span> <span className="text-xs">Always required</span>
             </div>
             <ul>
               {form.fields.map((f) => {
                 const I = TYPES[f.type].icon
                 const open = selected === f.id
                 return (
-                  <li key={f.id} className={cn('border-b border-slate-100 last:border-0', open && 'bg-blue-50/40')}>
+                  <li key={f.id} className={cn('border-b border-gray-100 last:border-0', open && 'bg-brand-50/40')}>
                     <div className="flex items-center gap-2 px-4 py-2.5">
                       <button onClick={() => setSelected(open ? null : f.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                        <I className="size-4 shrink-0 text-slate-500" />
-                        <span className="truncate text-sm text-slate-800">{f.label}</span>
+                        <I className="size-4 shrink-0 text-gray-500" />
+                        <span className="truncate text-sm text-gray-800">{f.label}</span>
                         {f.audience?.length === 1 && <AudienceTag value={f.audience} />}
-                        {f.required && <span className="shrink-0 rounded bg-red-50 px-1.5 text-[11px] font-medium text-red-700">Required</span>}
+                        {f.required && <span className="shrink-0 rounded bg-danger-50 px-1.5 text-2xs font-medium text-danger-700">Required</span>}
                       </button>
                     </div>
                     {open && (
@@ -69,7 +69,7 @@ export function RequestForm() {
                         )}
                         {f.type === 'select' && <OptionsEditor options={f.options ?? []} onChange={(options) => setField(f.id, { options })} />}
                         <div className="flex items-center justify-between gap-2">
-                          <span className="flex items-center gap-1.5 text-sm text-slate-700">Ask <ProposedTag note="Not in the brief: ask a question only of teachers or only of students." /></span>
+                          <span className="flex items-center gap-1.5 text-sm text-gray-700">Ask <ProposedTag note="Not in the brief: ask a question only of teachers or only of students." /></span>
                           <AudiencePicker value={f.audience} onChange={(a) => setField(f.id, { audience: a })} />
                         </div>
                       </div>
@@ -97,9 +97,9 @@ function OptionsEditor({ options, onChange }: { options: string[]; onChange: (o:
     <Field label="Choices">
       <div className="flex flex-wrap gap-1.5">
         {options.map((o) => (
-          <span key={o} className="inline-flex items-center gap-1 rounded-md bg-slate-100 py-0.5 pl-2 pr-1 text-xs text-slate-700">
+          <span key={o} className="inline-flex items-center gap-1 rounded-md bg-gray-100 py-0.5 pl-2 pr-1 text-xs text-gray-700">
             {o}
-            <button onClick={() => onChange(options.filter((x) => x !== o))} aria-label={`Remove ${o}`} className="rounded p-0.5 hover:bg-slate-200"><X className="size-3" /></button>
+            <button onClick={() => onChange(options.filter((x) => x !== o))} aria-label={`Remove ${o}`} className="rounded p-0.5 hover:bg-gray-200"><X className="size-3" /></button>
           </span>
         ))}
       </div>

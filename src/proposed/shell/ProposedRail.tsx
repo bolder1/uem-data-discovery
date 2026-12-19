@@ -72,7 +72,7 @@ export function ProposedRailNav({
                     type="button"
                     onClick={() => toggle(section.id)}
                     aria-expanded={!folded}
-                    className="flex w-full items-center gap-1 rounded-md px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted transition-colors hover:text-foreground"
+                    className="flex w-full items-center gap-1 rounded-md px-3 pb-1 text-2xs font-semibold uppercase tracking-wider text-sidebar-muted transition-colors hover:text-foreground"
                   >
                     <span className="flex-1 text-left">{section.label}</span>
                     <ChevronDown className={cn('size-3.5 transition-transform', folded && '-rotate-90')} />
@@ -117,7 +117,7 @@ function RailRow({ row, active, onNavigate }: { row: NavRow; active: boolean; on
       <Icon className={cn('size-4 shrink-0', active ? 'text-brand' : 'text-sidebar-muted')} />
       <span className="flex-1 truncate">{row.label}</span>
       {row.soon && (
-        <span className="rounded-full border px-1.5 py-px text-[11px] font-medium text-muted-foreground">Soon</span>
+        <span className="rounded-full border px-1.5 py-px text-2xs font-medium text-muted-foreground">Soon</span>
       )}
     </Link>
   )

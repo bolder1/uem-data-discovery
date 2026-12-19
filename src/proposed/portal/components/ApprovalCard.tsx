@@ -37,8 +37,8 @@ export function ApprovalCard({ request: r }: { request: AppRequest }) {
   return (
     <motion.div layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 34 }} className="relative overflow-hidden">
       {/* What the swipe will do, revealed underneath */}
-      <motion.div style={{ opacity: approveOpacity }} className="absolute inset-0 flex items-center bg-blue-600 pl-6 text-sm font-medium text-white"><Check className="mr-2 size-5" /> Approve</motion.div>
-      <motion.div style={{ opacity: reviewOpacity }} className="absolute inset-0 flex items-center justify-end bg-slate-800 pr-6 text-sm font-medium text-white">Review <Eye className="ml-2 size-5" /></motion.div>
+      <motion.div style={{ opacity: approveOpacity }} className="absolute inset-0 flex items-center bg-brand-600 pl-6 text-sm font-medium text-white"><Check className="mr-2 size-5" /> Approve</motion.div>
+      <motion.div style={{ opacity: reviewOpacity }} className="absolute inset-0 flex items-center justify-end bg-gray-800 pr-6 text-sm font-medium text-white">Review <Eye className="ml-2 size-5" /></motion.div>
 
       <motion.div
         drag="x"
@@ -46,26 +46,26 @@ export function ApprovalCard({ request: r }: { request: AppRequest }) {
         dragElastic={0.6}
         style={{ x, touchAction: 'pan-y' }}
         onDragEnd={onDragEnd}
-        className="group relative flex flex-wrap items-center gap-x-4 gap-y-3 bg-white px-5 py-4 transition-colors hover:bg-slate-50/80"
+        className="group relative flex flex-wrap items-center gap-x-4 gap-y-3 bg-white px-5 py-4 transition-colors hover:bg-gray-50/80"
       >
         <AppLogo name={r.appName} size={40} />
         <div className="min-w-0 flex-1">
           <p className="flex items-baseline gap-2 text-sm">
-            <span className="font-semibold text-slate-900">{r.appName}</span>
-            <span className="text-xs text-slate-400">{r.inCatalog ? 'In catalog' : 'New app'}</span>
+            <span className="font-semibold text-gray-900">{r.appName}</span>
+            <span className="text-xs text-gray-400">{r.inCatalog ? 'In catalog' : 'New app'}</span>
           </p>
-          {reason && <p className="mt-0.5 line-clamp-2 text-sm text-slate-600 sm:line-clamp-1">{reason}</p>}
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500">
-            <span className="flex size-[18px] items-center justify-center rounded-full bg-slate-200 text-[9px] font-semibold text-slate-600">{initials}</span>
-            <span className="font-medium text-slate-700">{d?.user}</span>
-            <span className="text-slate-300">·</span>{role}
-            <span className="text-slate-300">·</span>{d?.name}
-            <span className="text-slate-300">·</span>{timeAgo(r.createdAt)}
+          {reason && <p className="mt-0.5 line-clamp-2 text-sm text-gray-600 sm:line-clamp-1">{reason}</p>}
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-gray-500">
+            <span className="flex size-[18px] items-center justify-center rounded-full bg-gray-200 text-[9px] font-semibold text-gray-600">{initials}</span>
+            <span className="font-medium text-gray-700">{d?.user}</span>
+            <span className="text-gray-300">·</span>{role}
+            <span className="text-gray-300">·</span>{d?.name}
+            <span className="text-gray-300">·</span>{timeAgo(r.createdAt)}
           </p>
         </div>
         {/* On phones the actions sit full-width under the text, in thumb reach */}
         <div className="flex shrink-0 gap-1.5 max-sm:w-full max-sm:[&>*]:h-10 max-sm:[&>*]:flex-1">
-          <Button variant="ghost" size="sm" className="text-slate-600" asChild><Link to={`/p/portal/approvals/${r.id}`}>Review</Link></Button>
+          <Button variant="ghost" size="sm" className="text-gray-600" asChild><Link to={`/p/portal/approvals/${r.id}`}>Review</Link></Button>
           <Button size="sm" onClick={approve}><Check /> Approve</Button>
         </div>
       </motion.div>

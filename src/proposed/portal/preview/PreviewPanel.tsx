@@ -45,9 +45,9 @@ const ROLES: Opt<Audience>[] = [
 
 export function Segmented<T extends string>({ value, onChange, options, id, dark }: { value: T; onChange: (v: T) => void; options: { key: T; label: string; icon?: typeof Laptop }[]; id: string; dark?: boolean }) {
   return (
-    <div className={cn('flex rounded-lg p-0.5 text-xs', dark ? 'bg-white/10' : 'bg-slate-100')}>
+    <div className={cn('flex rounded-lg p-0.5 text-xs', dark ? 'bg-white/10' : 'bg-gray-100')}>
       {options.map((o) => (
-        <button key={o.key} type="button" onClick={() => onChange(o.key)} aria-pressed={value === o.key} className={cn('relative flex items-center gap-1 rounded-md px-2 py-1 font-medium transition-colors', value === o.key ? (dark ? 'text-slate-900' : 'text-slate-900') : dark ? 'text-white/70 hover:text-white' : 'text-slate-500 hover:text-slate-800')}>
+        <button key={o.key} type="button" onClick={() => onChange(o.key)} aria-pressed={value === o.key} className={cn('relative flex items-center gap-1 rounded-md px-2 py-1 font-medium transition-colors', value === o.key ? (dark ? 'text-gray-900' : 'text-gray-900') : dark ? 'text-white/70 hover:text-white' : 'text-gray-500 hover:text-gray-800')}>
           {value === o.key && <motion.span layoutId={id} transition={{ type: 'spring', stiffness: 500, damping: 38 }} className="absolute inset-0 rounded-md bg-white shadow-sm" />}
           {o.icon && <o.icon className="relative size-3.5" />}
           <span className="relative">{o.label}</span>
@@ -106,8 +106,8 @@ export function PreviewPanel({ view, title = 'Live preview', startInForm, config
   // Role is secondary: a quiet "View as" menu rather than a headline toggle.
   const controls = (dark?: boolean) => (
     <DropdownMenu>
-      <DropdownMenuTrigger className={cn('inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs transition-colors', dark ? 'text-white/70 hover:bg-white/10 hover:text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800')}>
-        View as <span className={cn('font-medium', dark ? 'text-white' : 'text-slate-800')}>{role === 'student' ? 'student' : 'teacher'}</span>
+      <DropdownMenuTrigger className={cn('inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs transition-colors', dark ? 'text-white/70 hover:bg-white/10 hover:text-white' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-800')}>
+        View as <span className={cn('font-medium', dark ? 'text-white' : 'text-gray-800')}>{role === 'student' ? 'student' : 'teacher'}</span>
         <ChevronDown className="size-3.5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
@@ -122,31 +122,31 @@ export function PreviewPanel({ view, title = 'Live preview', startInForm, config
   )
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm xl:sticky xl:top-4 xl:self-start">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-2.5">
+    <div className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm xl:sticky xl:top-4 xl:self-start">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-4 py-2.5">
         <div className="flex items-center gap-2">
           <span className="relative flex size-2">
-            <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400 opacity-60" />
-            <span className="relative size-2 rounded-full bg-emerald-500" />
+            <span className="absolute inset-0 animate-ping rounded-full bg-success-400 opacity-60" />
+            <span className="relative size-2 rounded-full bg-success-500" />
           </span>
-          <p className="text-sm font-medium text-slate-800">{title}</p>
+          <p className="text-sm font-medium text-gray-800">{title}</p>
           <AnimatePresence>
             {pulse > 0 && (
-              <motion.span key={pulse} initial={{ opacity: 0, y: 4 }} animate={{ opacity: [0, 1, 1, 0], y: 0 }} transition={{ duration: 1.6, times: [0, 0.1, 0.7, 1] }} className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700">
+              <motion.span key={pulse} initial={{ opacity: 0, y: 4 }} animate={{ opacity: [0, 1, 1, 0], y: 0 }} transition={{ duration: 1.6, times: [0, 0.1, 0.7, 1] }} className="rounded-full bg-brand-50 px-2 py-0.5 text-2xs font-medium text-brand-700">
                 Updated
               </motion.span>
             )}
           </AnimatePresence>
         </div>
         <div className="flex items-center gap-1">
-          <button type="button" onClick={() => setExpanded(true)} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800" aria-label="Expand preview" title="Expand">
+          <button type="button" onClick={() => setExpanded(true)} className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-800" aria-label="Expand preview" title="Expand">
             <Maximize2 className="size-4" />
           </button>
         </div>
       </div>
 
       {/* Device rail */}
-      <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2">
+      <div className="flex items-center justify-between gap-2 border-b border-gray-100 px-4 py-2">
         <Segmented id="pv-platform" value={platform} onChange={setPlatform} options={PLATFORMS} />
         {controls()}
       </div>
@@ -156,8 +156,8 @@ export function PreviewPanel({ view, title = 'Live preview', startInForm, config
           <Stage platform={platform} role={role} config={shown} view={view} startInForm={startInForm} />
         </motion.div>
       </div>
-      <p className="px-4 py-2 text-xs text-slate-500">
-        <MousePointerClick className="mr-1 inline size-3.5 align-[-2px] text-slate-400" />It’s interactive. {hasUnpublished ? 'Includes changes you haven’t published yet.' : `Matches what devices have (version ${latest.version}).`}
+      <p className="px-4 py-2 text-xs text-gray-500">
+        <MousePointerClick className="mr-1 inline size-3.5 align-[-2px] text-gray-400" />It’s interactive. {hasUnpublished ? 'Includes changes you haven’t published yet.' : `Matches what devices have (version ${latest.version}).`}
       </p>
 
       <ExpandedPreview open={expanded} onOpenChange={setExpanded} config={shown} role={role} view={view} startInForm={startInForm} initial={platform} controls={controls(true)} />
@@ -172,7 +172,7 @@ function ExpandedPreview({ open, onOpenChange, config, role, view, startInForm, 
   useEffect(() => { if (open) setMode(initial) }, [open, initial])
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="flex h-[92vh] max-w-[96vw] flex-col gap-0 overflow-hidden border-0 bg-slate-900 p-0 sm:max-w-[96vw]">
+      <DialogContent showCloseButton={false} className="flex h-[92vh] max-w-[96vw] flex-col gap-0 overflow-hidden border-0 bg-gray-900 p-0 sm:max-w-[96vw]">
         <DialogTitle className="sr-only">Portal preview</DialogTitle>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-3">
           <div className="flex flex-wrap items-center gap-2">

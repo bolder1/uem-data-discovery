@@ -30,13 +30,13 @@ export function Devices() {
           <button
             key={p}
             onClick={() => setPlatform(p)}
-            className={cn('rounded-full px-3 py-1 text-sm font-medium transition-colors', platform === p ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50')}
+            className={cn('rounded-full px-3 py-1 text-sm font-medium transition-colors', platform === p ? 'bg-gray-900 text-white' : 'bg-white text-gray-600 ring-1 ring-gray-200 hover:bg-gray-50')}
           >
             {p === 'all' ? 'All' : p} <span className="tabular-nums opacity-70">{p === 'all' ? devices.length : devices.filter((d) => d.platform === p).length}</span>
           </button>
         ))}
       </div>
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         <Table>
           <TableHeader>
             <TableRow>
@@ -55,24 +55,24 @@ export function Devices() {
                 <TableRow key={d.id}>
                   <TableCell>
                     <div className="flex items-center gap-2.5">
-                      <span className="flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><PlatformIcon platform={d.platform} className="size-4" /></span>
+                      <span className="flex size-8 items-center justify-center rounded-lg bg-gray-100 text-gray-600"><PlatformIcon platform={d.platform} className="size-4" /></span>
                       <div>
-                        <p className="font-medium text-slate-900">{d.name}</p>
-                        <p className="text-xs text-slate-500">{d.model}</p>
+                        <p className="font-medium text-gray-900">{d.name}</p>
+                        <p className="text-xs text-gray-500">{d.model}</p>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <p className="text-slate-800">{d.user}</p>
-                    <p className="text-xs text-slate-500">{d.group}</p>
+                    <p className="text-gray-800">{d.user}</p>
+                    <p className="text-xs text-gray-500">{d.group}</p>
                   </TableCell>
-                  <TableCell className="tabular-nums text-slate-600">{d.platform} {d.osVersion}</TableCell>
+                  <TableCell className="tabular-nums text-gray-600">{d.platform} {d.osVersion}</TableCell>
                   <TableCell>
                     {current ? <StatusPill tone="green">Up to date · v{d.syncedVersion}</StatusPill> : <StatusPill tone="amber">v{d.syncedVersion}, waiting for v{latest.version}</StatusPill>}
                   </TableCell>
                   <TableCell>
-                    <span className="inline-flex items-center gap-1.5 text-slate-600">
-                      <span className={cn('size-1.5 rounded-full', d.online ? 'bg-emerald-500' : 'bg-slate-300')} />
+                    <span className="inline-flex items-center gap-1.5 text-gray-600">
+                      <span className={cn('size-1.5 rounded-full', d.online ? 'bg-success-500' : 'bg-gray-300')} />
                       {timeAgo(d.lastSync)}{!d.online && ' · offline'}
                     </span>
                   </TableCell>
@@ -85,7 +85,7 @@ export function Devices() {
           </TableBody>
         </Table>
       </div>
-      <p className="mt-3 text-xs text-slate-500">“Sync” simulates the MDM push. In the product, devices also check in on their own schedule.</p>
+      <p className="mt-3 text-xs text-gray-500">“Sync” simulates the MDM push. In the product, devices also check in on their own schedule.</p>
     </>
   )
 }

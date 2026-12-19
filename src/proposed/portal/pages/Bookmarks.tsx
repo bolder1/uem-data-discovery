@@ -39,7 +39,7 @@ export function Bookmarks() {
       {draft.bookmarks.length === 0 ? (
         <EmptyState icon={<BookmarkIcon className="size-5" />} art={<LinksArt />} title="No bookmarks" description="Add links to the timetable, library, homework or other school sites." action={<Button onClick={() => setEditing(BLANK)}><Plus /> Add bookmark</Button>} />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           <Table>
             <TableHeader>
               <TableRow>
@@ -54,22 +54,22 @@ export function Bookmarks() {
               {draft.bookmarks.map((b, i) => {
                 const Icon = bookmarkIcon(b.icon)
                 return (
-                <motion.tr key={b.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }} className="border-b transition-colors hover:bg-slate-50/60">
+                <motion.tr key={b.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }} className="border-b transition-colors hover:bg-gray-50/60">
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 text-white shadow-sm"><Icon className="size-4" /></span>
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-sm"><Icon className="size-4" /></span>
                       <div>
-                        <p className="font-medium text-slate-900">{b.name}</p>
-                        {b.description && <p className="text-xs text-slate-500">{b.description}</p>}
+                        <p className="font-medium text-gray-900">{b.name}</p>
+                        {b.description && <p className="text-xs text-gray-500">{b.description}</p>}
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <a href={b.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-blue-700 hover:underline">
+                    <a href={b.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-brand-700 hover:underline">
                       {hostOf(b.url)} <ExternalLink className="size-3" />
                     </a>
                   </TableCell>
-                  <TableCell className="text-slate-600">{b.group}</TableCell>
+                  <TableCell className="text-gray-600">{b.group}</TableCell>
                   <TableCell><AudienceTag value={b.audience} /></TableCell>
                   <TableCell className="text-center">
                     <DropdownMenu>
@@ -131,15 +131,15 @@ function BookmarkForm({ initial, groups, onClose, onSave }: { initial: Draft; gr
     <>
       <SheetHeader icon={<BookmarkIcon />} title={initial.id ? 'Edit bookmark' : 'Add a bookmark'} description="A link to a school site or resource, shown in the portal’s Bookmarks." />
       <SheetBody>
-        <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-4">
-          <p className="mb-3 text-[11px] font-medium uppercase tracking-wide text-slate-400">How it shows in the portal</p>
+        <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50/60 p-4">
+          <p className="mb-3 text-2xs font-medium uppercase tracking-wide text-gray-400">How it shows in the portal</p>
           <div className="flex items-center gap-3 rounded-xl bg-white p-3 ring-1 ring-black/5">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-slate-900 text-white"><Icon className="size-5" /></span>
+            <span className="flex size-10 items-center justify-center rounded-xl bg-gray-900 text-white"><Icon className="size-5" /></span>
             <div className="min-w-0 flex-1">
-              <p className={cn('truncate text-sm font-medium', b.name.trim() ? 'text-slate-900' : 'text-slate-400')}>{b.name.trim() || 'Bookmark name'}</p>
-              <p className="truncate text-xs text-slate-500">{b.description?.trim() || (isValidUrl(b.url) ? hostOf(b.url) : 'Short description')}</p>
+              <p className={cn('truncate text-sm font-medium', b.name.trim() ? 'text-gray-900' : 'text-gray-400')}>{b.name.trim() || 'Bookmark name'}</p>
+              <p className="truncate text-xs text-gray-500">{b.description?.trim() || (isValidUrl(b.url) ? hostOf(b.url) : 'Short description')}</p>
             </div>
-            <ExternalLink className="size-4 text-slate-300" />
+            <ExternalLink className="size-4 text-gray-300" />
           </div>
         </div>
 
@@ -147,7 +147,7 @@ function BookmarkForm({ initial, groups, onClose, onSave }: { initial: Draft; gr
           <Field label="Name" error={nameErr}><Input value={b.name} onChange={(e) => setB({ ...b, name: e.target.value })} aria-invalid={!!nameErr} placeholder="e.g. Timetable" autoFocus /></Field>
           <Field label="Web address" error={urlErr}>
             <div className="relative">
-              <Globe className="absolute left-2.5 top-2.5 size-4 text-slate-400" />
+              <Globe className="absolute left-2.5 top-2.5 size-4 text-gray-400" />
               <Input value={b.url} onChange={(e) => setB({ ...b, url: e.target.value })} aria-invalid={!!urlErr} className="pl-8" />
             </div>
           </Field>
@@ -158,7 +158,7 @@ function BookmarkForm({ initial, groups, onClose, onSave }: { initial: Draft; gr
           <div className="grid grid-cols-6 gap-2" role="radiogroup" aria-label="Bookmark icon">
             {Object.entries(BOOKMARK_ICONS).map(([k, { icon: I, label }]) => (
               <button key={k} type="button" role="radio" aria-checked={b.icon === k} title={label} onClick={() => setB({ ...b, icon: k })}
-                className={cn('flex aspect-square items-center justify-center rounded-xl border transition-all', b.icon === k ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 text-slate-500 hover:border-slate-300 hover:text-slate-800')}>
+                className={cn('flex aspect-square items-center justify-center rounded-xl border transition-all', b.icon === k ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 text-gray-500 hover:border-gray-300 hover:text-gray-800')}>
                 <I className="size-5" />
               </button>
             ))}
@@ -170,7 +170,7 @@ function BookmarkForm({ initial, groups, onClose, onSave }: { initial: Draft; gr
           {groups.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {groups.map((g) => (
-                <button key={g} type="button" onClick={() => setB({ ...b, group: g })} className={cn('rounded-full border px-2.5 py-0.5 text-xs transition-colors', b.group === g ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 text-slate-600 hover:bg-slate-50')}>{g}</button>
+                <button key={g} type="button" onClick={() => setB({ ...b, group: g })} className={cn('rounded-full border px-2.5 py-0.5 text-xs transition-colors', b.group === g ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 text-gray-600 hover:bg-gray-50')}>{g}</button>
               ))}
             </div>
           )}

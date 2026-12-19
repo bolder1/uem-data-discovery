@@ -29,9 +29,9 @@ export function Overview() {
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-slate-500">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{hello}, {user?.name.split(' ')[0]}</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="text-sm text-gray-500">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{hello}, {user?.name.split(' ')[0]}</h1>
+          <p className="mt-1 text-sm text-gray-500">
             {pending.length === 0 ? 'No requests waiting for you.' : `${pending.length} ${pending.length === 1 ? 'request is' : 'requests are'} waiting for your approval.`}
           </p>
         </div>
@@ -51,23 +51,23 @@ export function Overview() {
           <Panel title="Most requested apps" action={<ProposedTag note="Not in the brief: shows demand so you can add popular apps to the catalog." />}>
             <TopRequested />
           </Panel>
-          <Panel title="Portal at a glance" action={<Link to="/p/portal/sections" className="text-sm font-medium text-blue-700 hover:underline">Edit setup</Link>}>
+          <Panel title="Portal at a glance" action={<Link to="/p/portal/sections" className="text-sm font-medium text-brand-700 hover:underline">Edit setup</Link>}>
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-y border-slate-100 bg-slate-50/60 text-xs text-slate-500">
+                <tr className="border-y border-gray-100 bg-gray-50/60 text-xs text-gray-500">
                   <th className="px-4 py-2 text-left font-medium">Section</th>
                   <th className="px-4 py-2 text-left font-medium">Teachers</th>
                   <th className="px-4 py-2 text-left font-medium">Students</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-gray-100">
                 {(Object.keys(SECTION_META) as SectionKey[]).map((k) => (
                   <tr key={k}>
-                    <td className="px-4 py-2.5 font-medium text-slate-800">{SECTION_META[k].label}</td>
+                    <td className="px-4 py-2.5 font-medium text-gray-800">{SECTION_META[k].label}</td>
                     {(['teacher', 'student'] as const).map((a) => (
                       <td key={a} className="px-4 py-2.5">
-                        <span className={cn('inline-flex items-center gap-1.5 text-xs', draft.sections[k][a] ? 'text-emerald-700' : 'text-slate-400')}>
-                          <span className={cn('size-1.5 rounded-full', draft.sections[k][a] ? 'bg-emerald-500' : 'bg-slate-300')} />
+                        <span className={cn('inline-flex items-center gap-1.5 text-xs', draft.sections[k][a] ? 'text-success-700' : 'text-gray-400')}>
+                          <span className={cn('size-1.5 rounded-full', draft.sections[k][a] ? 'bg-success-500' : 'bg-gray-300')} />
                           {draft.sections[k][a] ? 'Visible' : 'Hidden'}
                         </span>
                       </td>
@@ -89,16 +89,16 @@ export function Overview() {
                 return (
                   <div key={p}>
                     <div className="mb-1 flex items-center justify-between text-sm">
-                      <span className="flex items-center gap-1.5 text-slate-700"><PlatformIcon platform={p} /> {p}</span>
-                      <span className="tabular-nums text-slate-500">{done}/{all.length} synced</span>
+                      <span className="flex items-center gap-1.5 text-gray-700"><PlatformIcon platform={p} /> {p}</span>
+                      <span className="tabular-nums text-gray-500">{done}/{all.length} synced</span>
                     </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-                      <motion.div className={cn('h-full rounded-full', pct === 100 ? 'bg-emerald-500' : 'bg-blue-600')} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.7, delay: 0.1 + i * 0.1, ease: 'easeOut' }} />
+                    <div className="h-1.5 overflow-hidden rounded-full bg-gray-100">
+                      <motion.div className={cn('h-full rounded-full', pct === 100 ? 'bg-success-500' : 'bg-brand-600')} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.7, delay: 0.1 + i * 0.1, ease: 'easeOut' }} />
                     </div>
                   </div>
                 )
               })}
-              <p className="pt-1 text-xs text-slate-500">Published {timeAgo(latest.publishedAt)} by {latest.publishedBy}: “{latest.note}”.</p>
+              <p className="pt-1 text-xs text-gray-500">Published {timeAgo(latest.publishedAt)} by {latest.publishedBy}: “{latest.note}”.</p>
             </div>
           </Panel>
 
@@ -106,10 +106,10 @@ export function Overview() {
             <ul className="space-y-3 px-4 py-4">
               {audit.slice(0, 6).map((a, i) => (
                 <motion.li key={a.id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }} className="flex gap-2.5 text-sm">
-                  <Clock className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+                  <Clock className="mt-0.5 size-3.5 shrink-0 text-gray-400" />
                   <div>
-                    <p className="text-slate-700">{a.action}</p>
-                    <p className="text-xs text-slate-400">{a.who} · {timeAgo(a.at)}</p>
+                    <p className="text-gray-700">{a.action}</p>
+                    <p className="text-xs text-gray-400">{a.who} · {timeAgo(a.at)}</p>
                   </div>
                 </motion.li>
               ))}
@@ -132,7 +132,7 @@ function TopRequested() {
   }
   const rows = [...counts.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 5)
   const max = Math.max(1, ...rows.map(([, c]) => c.n))
-  if (rows.length === 0) return <p className="px-4 py-6 text-sm text-slate-500">No requests yet.</p>
+  if (rows.length === 0) return <p className="px-4 py-6 text-sm text-gray-500">No requests yet.</p>
   return (
     <ul className="space-y-3 px-4 py-4">
       {rows.map(([name, c], i) => (
@@ -140,11 +140,11 @@ function TopRequested() {
           <AppLogo name={name} size={28} />
           <div className="min-w-0 flex-1">
             <div className="mb-1 flex items-center justify-between gap-2 text-sm">
-              <span className="truncate font-medium text-slate-800">{name}</span>
-              <span className="shrink-0 text-xs tabular-nums text-slate-500">{c.n} {c.n === 1 ? 'request' : 'requests'}{c.pending ? ` · ${c.pending} waiting` : ''}</span>
+              <span className="truncate font-medium text-gray-800">{name}</span>
+              <span className="shrink-0 text-xs tabular-nums text-gray-500">{c.n} {c.n === 1 ? 'request' : 'requests'}{c.pending ? ` · ${c.pending} waiting` : ''}</span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-              <motion.div className="h-full rounded-full bg-blue-500" initial={{ width: 0 }} animate={{ width: `${(c.n / max) * 100}%` }} transition={{ duration: 0.6, delay: i * 0.06, ease: 'easeOut' }} />
+            <div className="h-1.5 overflow-hidden rounded-full bg-gray-100">
+              <motion.div className="h-full rounded-full bg-brand-500" initial={{ width: 0 }} animate={{ width: `${(c.n / max) * 100}%` }} transition={{ duration: 0.6, delay: i * 0.06, ease: 'easeOut' }} />
             </div>
           </div>
         </li>
@@ -164,13 +164,13 @@ function CountUp({ to }: { to: number }) {
 
 function Stat({ label, value, suffix, sub, icon, to, tone }: { label: string; value: number; suffix?: string; sub: string; icon: React.ReactNode; to?: string; tone?: 'amber' | 'green' }) {
   const body = (
-    <motion.div whileHover={to ? { y: -2 } : undefined} className="h-full rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm transition-shadow hover:shadow sm:p-4">
-      <div className="flex items-center justify-between gap-2 text-slate-500 [&_svg]:size-4">
+    <motion.div whileHover={to ? { y: -2 } : undefined} className="h-full rounded-xl border border-gray-200 bg-white p-3.5 shadow-sm transition-shadow hover:shadow sm:p-4">
+      <div className="flex items-center justify-between gap-2 text-gray-500 [&_svg]:size-4">
         <span className="truncate text-xs sm:text-sm">{label}</span>
-        <span className={cn('shrink-0', tone === 'amber' && 'text-amber-500', tone === 'green' && 'text-emerald-500')}>{tone === 'amber' ? <AlertTriangle /> : icon}</span>
+        <span className={cn('shrink-0', tone === 'amber' && 'text-warning-500', tone === 'green' && 'text-success-500')}>{tone === 'amber' ? <AlertTriangle /> : icon}</span>
       </div>
-      <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900"><CountUp to={value} />{suffix && <span className="text-base font-medium text-slate-400">{suffix}</span>}</p>
-      <p className="mt-0.5 truncate text-xs text-slate-500">{sub}</p>
+      <p className="mt-2 text-2xl font-semibold tabular-nums text-gray-900"><CountUp to={value} />{suffix && <span className="text-base font-medium text-gray-400">{suffix}</span>}</p>
+      <p className="mt-0.5 truncate text-xs text-gray-500">{sub}</p>
     </motion.div>
   )
   return to ? <Link to={to}>{body}</Link> : body
@@ -178,9 +178,9 @@ function Stat({ label, value, suffix, sub, icon, to, tone }: { label: string; va
 
 export function Panel({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-        <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+    <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+        <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
         {action}
       </div>
       {children}

@@ -130,7 +130,7 @@ export function TemplatesPage() {
       </AlertDialog>
 
       {undo && (
-        <div role="status" className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-md bg-slate-900 py-2 pl-4 pr-2 text-sm text-white shadow-lg">
+        <div role="status" className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-md bg-gray-900 py-2 pl-4 pr-2 text-sm text-white shadow-lg">
           Added “{undo.name}” to your templates
           <Button size="sm" variant="ghost" className="text-white hover:bg-white/10 hover:text-white" onClick={() => { remove(undo.id); setUndo(null) }}>
             Undo

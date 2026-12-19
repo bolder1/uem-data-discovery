@@ -15,10 +15,10 @@ export function useViewMode(key: string): [ViewMode, (m: ViewMode) => void] {
 
 export function ViewToggle({ mode, onChange, className }: { mode: ViewMode; onChange: (m: ViewMode) => void; className?: string }) {
   return (
-    <div className={cn('flex rounded-lg bg-slate-100 p-0.5', className)} role="radiogroup" aria-label="View">
+    <div className={cn('flex rounded-lg bg-gray-100 p-0.5', className)} role="radiogroup" aria-label="View">
       {([['list', List, 'List'], ['cards', LayoutGrid, 'Cards']] as const).map(([k, I, l]) => (
         <button key={k} type="button" role="radio" aria-checked={mode === k} aria-label={`${l} view`} title={`${l} view`} onClick={() => onChange(k)}
-          className={cn('flex size-8 items-center justify-center rounded-md transition-colors', mode === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800')}>
+          className={cn('flex size-8 items-center justify-center rounded-md transition-colors', mode === k ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800')}>
           <I className="size-4" />
         </button>
       ))}

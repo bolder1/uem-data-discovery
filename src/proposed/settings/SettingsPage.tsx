@@ -217,7 +217,7 @@ function IntegrationRows() {
       </div>
       <Badge
         variant="outline"
-        className={i.status === 'Connected' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'text-muted-foreground'}
+        className={i.status === 'Connected' ? 'border-success-200 bg-success-50 text-success-700' : 'text-muted-foreground'}
       >
         {i.status}
       </Badge>

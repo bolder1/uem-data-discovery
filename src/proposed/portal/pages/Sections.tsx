@@ -26,9 +26,9 @@ export function Sections() {
         <div className="space-y-6">
           {/* Sections: the brief's on/off per section, with an optional per-role limit underneath. */}
           <section>
-            <h2 className="mb-1 text-sm font-semibold text-slate-900">Sections</h2>
-            <p className="mb-3 text-xs text-slate-500">Turn a section off and it disappears from the portal on every device.</p>
-            <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <h2 className="mb-1 text-sm font-semibold text-gray-900">Sections</h2>
+            <p className="mb-3 text-xs text-gray-500">Turn a section off and it disappears from the portal on every device.</p>
+            <div className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
               {keys.map((k) => {
                 const Icon = ICONS[k]
                 const s = draft.sections[k]
@@ -37,20 +37,20 @@ export function Sections() {
                 return (
                   <div key={k} className="px-4 py-4">
                     <div className="flex items-start gap-3">
-                      <Icon className={cn('mt-0.5 size-[18px] shrink-0 transition-colors', on ? 'text-slate-800' : 'text-slate-300')} />
+                      <Icon className={cn('mt-0.5 size-[18px] shrink-0 transition-colors', on ? 'text-gray-800' : 'text-gray-300')} />
                       <div className="min-w-0 flex-1">
-                        <p className={cn('text-sm font-medium transition-colors', on ? 'text-slate-900' : 'text-slate-400')}>{SECTION_META[k].label}</p>
-                        <p className="mt-0.5 text-xs text-slate-500">{SECTION_META[k].description}</p>
+                        <p className={cn('text-sm font-medium transition-colors', on ? 'text-gray-900' : 'text-gray-400')}>{SECTION_META[k].label}</p>
+                        <p className="mt-0.5 text-xs text-gray-500">{SECTION_META[k].description}</p>
                       </div>
                       <Switch checked={on} onCheckedChange={(v) => setBoth(k, v, v)} aria-label={`Show ${SECTION_META[k].label}`} />
                     </div>
                     <AnimatePresence initial={false}>
                       {on && (
                         <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
-                          <div className="ml-[30px] mt-2 flex items-center gap-2 text-xs text-slate-500">
+                          <div className="ml-[30px] mt-2 flex items-center gap-2 text-xs text-gray-500">
                             Open to
                             <Select value={who} onValueChange={(v) => setBoth(k, v !== 'student', v !== 'teacher')}>
-                              <SelectTrigger size="sm" className="h-7 w-auto gap-1.5 border-slate-200 px-2 text-xs text-slate-800 shadow-none"><SelectValue /></SelectTrigger>
+                              <SelectTrigger size="sm" className="h-7 w-auto gap-1.5 border-gray-200 px-2 text-xs text-gray-800 shadow-none"><SelectValue /></SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="all"><Users /> Everyone</SelectItem>
                                 <SelectItem value="teacher"><Presentation /> Teachers only</SelectItem>
@@ -67,11 +67,11 @@ export function Sections() {
               })}
             </div>
             {AUDIENCES.some((a) => visibleTo(a) === 0) && (
-              <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 ring-1 ring-amber-200">
+              <p className="mt-3 rounded-lg bg-warning-50 px-3 py-2 text-xs text-warning-800 ring-1 ring-warning-200">
                 {AUDIENCES.filter((a) => visibleTo(a) === 0).map((a) => ROLE[a].label).join(' and ')} will see an empty portal that says the school hasn’t turned anything on yet.
               </p>
             )}
-            <p className="mt-3 text-xs text-slate-500">You can also limit single apps, bookmarks and request-form questions to teachers or students on their own pages.</p>
+            <p className="mt-3 text-xs text-gray-500">You can also limit single apps, bookmarks and request-form questions to teachers or students on their own pages.</p>
           </section>
 
         </div>

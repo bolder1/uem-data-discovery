@@ -31,9 +31,9 @@ export function PublishBar() {
   return (
     <>
       <PageFooter>
-        <span className="size-2 rounded-full bg-amber-500" />
-        <p className="flex-1 text-sm text-slate-700">
-          <span className="font-medium text-slate-900">Unpublished changes.</span><span className="max-sm:hidden"> Devices keep version {latest.version} until you publish.</span>
+        <span className="size-2 rounded-full bg-warning-500" />
+        <p className="flex-1 text-sm text-gray-700">
+          <span className="font-medium text-gray-900">Unpublished changes.</span><span className="max-sm:hidden"> Devices keep version {latest.version} until you publish.</span>
         </p>
         <Button variant="ghost" size="sm" onClick={discardDraft}>Discard</Button>
         <Button size="sm" onClick={() => setOpen(true)}>
@@ -52,19 +52,19 @@ export function PublishBar() {
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-2 text-center">
               {(['macOS', 'iPadOS', 'iOS'] as const).map((p) => (
-                <div key={p} className="rounded-lg bg-slate-50 py-2">
-                  <p className="text-lg font-semibold tabular-nums text-slate-900">{counts[p] ?? 0}</p>
-                  <p className="text-xs text-slate-500">{p}</p>
+                <div key={p} className="rounded-lg bg-gray-50 py-2">
+                  <p className="text-lg font-semibold tabular-nums text-gray-900">{counts[p] ?? 0}</p>
+                  <p className="text-xs text-gray-500">{p}</p>
                 </div>
               ))}
             </div>
             <div>
-              <p className="mb-1.5 text-sm font-medium text-slate-800">Review changes <span className="font-normal text-slate-500">({changes.length})</span></p>
-              <ul className="max-h-48 divide-y divide-slate-100 overflow-y-auto rounded-lg ring-1 ring-slate-200">
+              <p className="mb-1.5 text-sm font-medium text-gray-800">Review changes <span className="font-normal text-gray-500">({changes.length})</span></p>
+              <ul className="max-h-48 divide-y divide-gray-100 overflow-y-auto rounded-lg ring-1 ring-gray-200">
                 {changes.map((c, i) => (
                   <li key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-3 px-3 py-2 text-xs">
-                    <span><span className="block text-slate-400">{c.area}</span><span className="text-slate-800">{c.what}</span></span>
-                    <span className="self-center text-slate-500"><span className="line-through decoration-slate-300">{c.before}</span> → <span className="font-medium text-slate-900">{c.after}</span></span>
+                    <span><span className="block text-gray-400">{c.area}</span><span className="text-gray-800">{c.what}</span></span>
+                    <span className="self-center text-gray-500"><span className="line-through decoration-gray-300">{c.before}</span> → <span className="font-medium text-gray-900">{c.after}</span></span>
                   </li>
                 ))}
               </ul>
