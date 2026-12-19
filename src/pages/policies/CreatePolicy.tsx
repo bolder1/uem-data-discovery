@@ -12,9 +12,11 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Switch } from '@/components/ui/switch'
-import { PageHeader, Stepper } from '@/components/common'
+import { Callout, ChangeList, Note, PageHeader, Stepper } from '@/components/common'
 import { PageFooter } from '@/components/layout/PageFooter'
 import { cn } from '@/lib/utils'
+import { useIsIdp } from '@/lib/look'
+import { fieldOf, stepIssue, type StepField } from '@/lib/policySteps'
 import { addPolicy, policyTypes, useAllPolicies } from '@/lib/allPolicies'
 import {
   ALL_DEVICES, ALL_USERS, contentTypes, deviceTargets, modeOptions, peopleTargets, policyKinds, policyTemplates,
@@ -132,6 +134,19 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 export function StepActions({ step, ready, onBack, onNext, onCreate }: {
   step: number; ready: boolean; onBack: () => void; onNext: () => void; onCreate: () => void
 }) {
+  const idp = useIsIdp()
+  // IDP look: Back is ghost, Next is never greyed out (an unfinished step says why under its question).
+  if (idp) return (
+    <>
+      <Button variant="ghost" asChild><Link to="/policies">Cancel</Link></Button>
+      <div className="ml-auto flex items-center gap-2">
+        {step > 0 && <Button variant="ghost" onClick={onBack}>Back</Button>}
+        {step < steps.length - 1
+          ? <Button onClick={onNext}>Next</Button>
+          : <Button onClick={onCreate}><Check className="size-4" />Create policy</Button>}
+      </div>
+    </>
+  )
   return (
     <>
       <Button variant="ghost" asChild><Link to="/policies">Cancel</Link></Button>
@@ -206,6 +221,22 @@ export function CreatePolicy() {
 
   const ready = [!!kind, name.trim().length > 0, all || include.length > 0, true][step]
 
+  // IDP look: Next always works; on an unfinished step it stays put and the reason shows under the question.
+  const idp = useIsIdp()
+  const [tried, setTried] = useState(false)
+  const goTo = (n: number) => {
+    setStep(n); setTried(false)
+    if (idp) document.querySelector('main')?.scrollTo({ top: 0 })
+  }
+  const next = () => {
+    if (!idp) return setStep(step + 1)
+    if (stepIssue(step, { kind: kind?.id, name, all, include })) setTried(true)
+    else goTo(step + 1)
+  }
+  const reason = idp && tried ? stepIssue(step, { kind: kind?.id, name, all, include }) : null
+  const reasonFor = (f: StepField) =>
+    reason && fieldOf(step) === f ? <p role="alert" className="text-sm font-medium text-danger-700">{reason}</p> : null
+
   const create = () => {
     if (!kind) return
     const id = `new-${Date.now().toString(36)}`
@@ -224,7 +255,9 @@ export function CreatePolicy() {
         title="Create policy"
         description="One flow for device, data, web and cloud rules."
       />
-      <Card className="px-6 py-4"><Stepper steps={steps} current={step} onStepClick={setStep} /></Card>
+      {idp
+        ? <Stepper steps={steps} current={step} onStepClick={goTo} />
+        : <Card className="px-6 py-4"><Stepper steps={steps} current={step} onStepClick={setStep} /></Card>}
 
       {step === 0 && (
         <div className="space-y-5">
@@ -236,6 +269,7 @@ export function CreatePolicy() {
               </button>
             ))}
           </div>
+          {reasonFor('kind')}
           {startWith === 'template' ? <TemplatePicker onPick={fromTemplate} /> : <KindPicker value={kind} onPick={pick} />}
         </div>
       )}
@@ -245,6 +279,7 @@ export function CreatePolicy() {
           <div className="space-y-2">
             <Label htmlFor="p-name">Name</Label>
             <Input id="p-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+            {reasonFor('name')}
           </div>
           <div className="space-y-2">
             <Label htmlFor="p-desc">Description <span className="font-normal text-muted-foreground">(optional)</span></Label>
@@ -294,6 +329,7 @@ export function CreatePolicy() {
             <TargetList title={people ? 'Include user groups' : 'Include device groups'} options={targets} picked={include} taken={exclude} onToggle={toggle(include, setInclude)} disabled={all} />
             <TargetList title="Exclude" options={targets} picked={exclude} taken={all ? [] : include} onToggle={toggle(exclude, setExclude)} />
           </div>
+          {reasonFor('assign')}
           <p className="text-sm text-muted-foreground" aria-live="polite">
             Reaches up to <span className="font-medium tabular-nums text-foreground">{reach}</span> {unit}
             {kind.platforms.length && !people ? ` on ${kind.platforms.join(' and ')}` : ''}.
@@ -301,7 +337,40 @@ export function CreatePolicy() {
         </Card>
       )}
 
-      {step === 3 && kind && (
+      {step === 3 && kind && idp && (
+        <div className="max-w-3xl space-y-5">
+          <ChangeList sections={[
+            { title: 'What it does', rows: [{ label: 'Type', value: `${kind.label} · ${kind.type}` }] },
+            { title: 'Settings', rows: [
+              { label: 'Name', value: name },
+              { label: 'Description', value: description.trim() },
+              { label: 'When it happens', value: `${mode}${mode === 'Monitor' ? ' — nothing is stopped yet' : ''}` },
+              ...(kind.contentAware ? [{ label: 'Content', value: matches.length ? matches.join(', ') : 'Any content' }] : []),
+              ...(kind.exception ? [{ label: 'Exception', value: exception ? kind.exception : '' }] : []),
+            ] },
+            { title: 'Assign', rows: [
+              { label: 'Assigned to', value: all ? (people ? 'All users' : 'All devices') : include.join(', ') },
+              { label: 'Excluded', value: exclude.join(', ') },
+              { label: 'Reach', value: `Up to ${reach} ${unit}` },
+            ] },
+          ]} />
+          {overlaps.length > 0 && (
+            <Note title={`Overlaps with ${overlaps.length === 1 ? '1 policy' : `${overlaps.length} policies`} for the same control`}>
+              <ul className="space-y-0.5">
+                {overlaps.map((p) => <li key={p.id}>{p.name} · {p.assignedTo.join(', ')}</li>)}
+              </ul>
+              <p className="text-xs">Where they disagree, the stricter setting wins.</p>
+            </Note>
+          )}
+          {mode !== 'Monitor' && (
+            <Callout tone="notice">
+              {mode === 'Block' ? 'Blocking' : 'Warning'} starts on the next check-in. To see the impact first, go back and choose Monitor.
+            </Callout>
+          )}
+        </div>
+      )}
+
+      {step === 3 && kind && !idp && (
         <Card className="max-w-3xl p-6">
           <dl className="divide-y">
             <Row label="Type">{kind.label} · {kind.type}</Row>
@@ -331,7 +400,7 @@ export function CreatePolicy() {
       )}
 
       <PageFooter>
-        <StepActions step={step} ready={ready} onBack={() => setStep(step - 1)} onNext={() => setStep(step + 1)} onCreate={create} />
+        <StepActions step={step} ready={ready} onBack={() => (idp ? goTo(step - 1) : setStep(step - 1))} onNext={next} onCreate={create} />
       </PageFooter>
     </div>
   )
