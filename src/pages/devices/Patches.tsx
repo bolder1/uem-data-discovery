@@ -8,9 +8,10 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { AuditStamp, EmptyState, PageHeader, StatusDot, SummaryCard } from '@/components/common'
+import { AuditStamp, EmptyState, FilterSelect, NoMatches, PageBar, PageHeader, Pager, PagerStack, RowMenu, StatusDot, SummaryCard } from '@/components/common'
+import { useIsIdp } from '@/lib/look'
+import { resetKeyOf, usePaging } from '@/lib/paging'
 import { cn } from '@/lib/utils'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { useEmptyTenant } from '@/lib/designVariant'
@@ -26,19 +27,8 @@ const SEVERITY_DOT: Record<PatchSeverity, string> = { Critical: 'bg-danger-600',
 const STATE_DOT: Record<PatchState, string> = { Missing: 'bg-gray-400', Scheduled: 'bg-warning-500', Deploying: 'bg-success-500' }
 const SHOWN_CVES = 2
 
-function FilterSelect({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="h-9 w-40" aria-label={label}><SelectValue /></SelectTrigger>
-      <SelectContent>
-        <SelectItem value={ANY}>{`Any ${label.toLowerCase()}`}</SelectItem>
-        {options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-      </SelectContent>
-    </Select>
-  )
-}
-
 export function Patches() {
+  const idp = useIsIdp()
   const newTenant = useEmptyTenant()
   const stored = usePatches()
   const all = newTenant ? [] : stored
@@ -55,11 +45,24 @@ export function Patches() {
     .sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || b.devices - a.devices)
   const filtered = rows.length !== all.length || !!q || get('severity') !== ANY || get('platform') !== ANY
 
+  const paging = usePaging(rows.length, { resetKey: resetKeyOf(get('q'), get('severity'), get('platform')) })
+  const shown = idp ? rows.slice(paging.start ? paging.start - 1 : 0, paging.end) : rows
+  const clear = () => setParams({}, { replace: true })
+
   const missing = all.filter((p) => p.state === 'Missing')
   const inFlight = all.length - missing.length
   const criticalCves = new Set(missing.filter((p) => p.severity === 'Critical').flatMap((p) => p.cves))
   const delta = patchedThisWeek - patchedLastWeek
   const lastAction = all.filter((p) => p.action).sort((a, b) => b.action!.at.localeCompare(a.action!.at))[0]
+
+  const severitySelect = (
+    <FilterSelect label="Severity" value={get('severity')} onChange={(v) => set('severity', v)} className="h-9 w-40"
+      options={patchSeverities.map((s) => ({ value: s, label: `${s} (${all.filter((p) => p.severity === s).length})` }))} />
+  )
+  const platformSelect = (
+    <FilterSelect label="Platform" value={get('platform')} onChange={(v) => set('platform', v)} className="h-9 w-40"
+      options={patchPlatforms.map((p) => ({ value: p, label: p }))} />
+  )
 
   return (
     <div className="space-y-6">
@@ -94,22 +97,34 @@ export function Patches() {
         </div>
       )}
 
+      {idp ? (
+        all.length > 0 && (
+          <PageBar left={<>
+            <div className="relative w-60">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input type="search" value={get('q')} onChange={(e) => set('q', e.target.value)} placeholder="Search updates" aria-label="Search patches" className="h-9 pl-9" />
+            </div>
+            {severitySelect}
+            {platformSelect}
+          </>} />
+        )
+      ) : (
       <div className={cn('flex flex-wrap items-center gap-2', !all.length && 'hidden')}>
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input type="search" value={get('q')} onChange={(e) => set('q', e.target.value)} placeholder="Search update, vendor or CVE" aria-label="Search patches" className="h-9 pl-9" />
         </div>
-        <FilterSelect label="Severity" value={get('severity')} onChange={(v) => set('severity', v)}
-          options={patchSeverities.map((s) => ({ value: s, label: `${s} (${all.filter((p) => p.severity === s).length})` }))} />
-        <FilterSelect label="Platform" value={get('platform')} onChange={(v) => set('platform', v)}
-          options={patchPlatforms.map((p) => ({ value: p, label: p }))} />
+        {severitySelect}
+        {platformSelect}
         {filtered && <Button variant="ghost" size="sm" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>}
         <span className="ml-auto text-sm text-muted-foreground tabular-nums">
           {filtered ? `${rows.length} of ${all.length} updates` : `${all.length} updates`}
         </span>
       </div>
+      )}
 
       {rows.length ? (
+        <PagerStack on={idp}>
         <Card className="gap-0 overflow-hidden py-0">
           <Table>
             <TableHeader>
@@ -121,11 +136,11 @@ export function Patches() {
                 <TableHead>Devices affected</TableHead>
                 <TableHead>Released</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="w-16 text-center">Actions</TableHead>
+                <TableHead className="w-16 text-center">{idp ? <span className="sr-only">Actions</span> : 'Actions'}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((p) => {
+              {shown.map((p) => {
                 const extra = p.cves.length - SHOWN_CVES
                 return (
                   <TableRow key={p.id}>
@@ -156,6 +171,12 @@ export function Patches() {
                       )}
                     </TableCell>
                     <TableCell className="text-center">
+                      {idp ? (
+                        <RowMenu label={`Actions for ${p.name}`} items={[
+                          { label: 'Deploy now', onSelect: () => deployPatch(p.id), disabled: p.state === 'Deploying' },
+                          { label: 'Schedule for next window (22:00)', onSelect: () => schedulePatch(p.id), disabled: p.state !== 'Missing' },
+                        ]} />
+                      ) : (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="ghost" size="icon" className="size-8" aria-label={`Actions for ${p.name}`}><MoreHorizontal className="size-4" /></Button>
@@ -169,6 +190,7 @@ export function Patches() {
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
+                      )}
                     </TableCell>
                   </TableRow>
                 )
@@ -176,9 +198,15 @@ export function Patches() {
             </TableBody>
           </Table>
         </Card>
+        {idp && (
+          <Pager page={paging.page} pages={paging.pages} size={paging.size} total={rows.length}
+            onPage={paging.setPage} onSize={(n) => { paging.setSize(n); paging.setPage(1) }} />
+        )}
+        </PagerStack>
       ) : newTenant ? (
         <EmptyState
           icon={Wrench}
+          compact={idp}
           title="No patch data yet"
           description="Missing OS and app updates show here once devices enroll and report their software, along with the vulnerabilities each update fixes."
           action={<Button asChild><Link to="/devices/enroll">Enroll devices</Link></Button>}
@@ -186,9 +214,12 @@ export function Patches() {
       ) : !all.length ? (
         <EmptyState
           icon={CheckCircle2}
+          compact={idp}
           title="Every device is up to date"
           description="New updates show here when vendors release them and devices report they are missing."
         />
+      ) : idp ? (
+        <NoMatches noun="updates" query={get('q')} filtered={get('severity') !== ANY || get('platform') !== ANY} onClear={clear} />
       ) : (
         <EmptyState
           icon={Search}

@@ -9,7 +9,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { PageHeader } from '@/components/common'
+import { NoMatches, PageBar, PageHeader, Pager as ListPager, PagerStack } from '@/components/common'
+import { IDP_FILTER_TILE, IDP_FILTER_TILE_ON, IDP_PILL, IDP_TILE_LABEL, IDP_TILE_VALUE } from '@/components/ui/look'
+import { useIsIdp } from '@/lib/look'
+import { resetKeyOf, usePaging } from '@/lib/paging'
 import { Pager } from '@/components/apps/Pager'
 import { cn } from '@/lib/utils'
 import { formatDateTime } from '@/lib/format'
@@ -21,6 +24,7 @@ type StateFilter = 'all' | 'attention' | 'open' | 'done'
 const PAGE = 15
 
 export function DeviceActivityPage() {
+  const idp = useIsIdp()
   const [params, setParams] = useSearchParams()
   const deviceId = params.get('device')
   const all = useMemo(() => fleetCommands(), [])
@@ -44,6 +48,11 @@ export function DeviceActivityPage() {
   const stat = (f: (e: (typeof all)[number]['event']) => boolean) => scoped.filter((x) => f(x.event)).length
   const device = deviceId ? all.find((x) => x.device.id === deviceId)?.device : null
   const reset = () => setPage(1)
+  // Under IDP the shared pager owns paging (25 rows by default); Current keeps its own 15-row pages.
+  const paging = usePaging(rows.length, { resetKey: resetKeyOf(deviceId ?? '', query, state, platform, by) })
+  const shown = idp ? rows.slice(paging.start ? paging.start - 1 : 0, paging.end) : rows.slice((page - 1) * PAGE, page * PAGE)
+  const narrowed = state !== 'all' || platform !== 'all' || by !== 'all'
+  const clearAll = () => { setQuery(''); setState('all'); setPlatform('all'); setBy('all'); reset() }
 
   const tiles: { id: StateFilter; label: string; n: number; tone?: string }[] = [
     { id: 'attention', label: 'Need follow-up', n: stat((e) => e.state === 'Failed' || isStuck(e)), tone: 'text-danger-600' },
@@ -51,6 +60,19 @@ export function DeviceActivityPage() {
     { id: 'done', label: 'Done', n: stat((e) => e.state === 'Done') },
     { id: 'all', label: 'All commands', n: scoped.length },
   ]
+
+  const platformSelect = (
+    <Select value={platform} onValueChange={(v) => { setPlatform(v as typeof platform); reset() }}>
+      <SelectTrigger className="h-9 w-36" aria-label="Platform"><SelectValue /></SelectTrigger>
+      <SelectContent><SelectItem value="all">All platforms</SelectItem><SelectItem value="ios">iOS</SelectItem><SelectItem value="macos">macOS</SelectItem></SelectContent>
+    </Select>
+  )
+  const bySelect = (
+    <Select value={by} onValueChange={(v) => { setBy(v); reset() }}>
+      <SelectTrigger className="h-9 w-40" aria-label="Sent by"><SelectValue /></SelectTrigger>
+      <SelectContent><SelectItem value="all">Anyone</SelectItem>{people.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
+    </Select>
+  )
 
   return (
     <div className="space-y-5">
@@ -70,28 +92,38 @@ export function DeviceActivityPage() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((t) => (
           <button key={t.id} type="button" aria-pressed={state === t.id} onClick={() => { setState(t.id); reset() }}
-            className={cn('rounded-lg border bg-card px-4 py-3 text-left transition-colors hover:border-brand/40', state === t.id && 'border-brand/40 bg-brand/5')}>
-            <p className="text-sm text-muted-foreground">{t.label}</p>
-            <p className={cn('text-2xl font-semibold tabular-nums', t.n > 0 && t.tone)}>{t.n}</p>
+            className={cn('rounded-lg border bg-card px-4 py-3 text-left transition-colors hover:border-brand/40', state === t.id && 'border-brand/40 bg-brand/5',
+              IDP_FILTER_TILE, state === t.id && IDP_FILTER_TILE_ON)}>
+            <p className={cn('text-sm text-muted-foreground', IDP_TILE_LABEL)}>{t.label}</p>
+            <p className={cn('text-2xl font-semibold tabular-nums', t.n > 0 && t.tone, IDP_TILE_VALUE)}>{t.n}</p>
           </button>
         ))}
       </div>
 
+      {idp ? (
+        <PageBar left={<>
+          <div className="relative w-60">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input type="search" value={query} onChange={(e) => { setQuery(e.target.value); reset() }} placeholder="Search activity" aria-label="Search activity" className="h-9 pl-9" />
+          </div>
+          {platformSelect}
+          {bySelect}
+        </>} />
+      ) : (
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input type="search" value={query} onChange={(e) => { setQuery(e.target.value); reset() }} placeholder="Search action, device or user" aria-label="Search activity" className="h-9 pl-9" />
         </div>
-        <Select value={platform} onValueChange={(v) => { setPlatform(v as typeof platform); reset() }}>
-          <SelectTrigger className="h-9 w-36" aria-label="Platform"><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value="all">All platforms</SelectItem><SelectItem value="ios">iOS</SelectItem><SelectItem value="macos">macOS</SelectItem></SelectContent>
-        </Select>
-        <Select value={by} onValueChange={(v) => { setBy(v); reset() }}>
-          <SelectTrigger className="h-9 w-40" aria-label="Sent by"><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value="all">Anyone</SelectItem>{people.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
-        </Select>
+        {platformSelect}
+        {bySelect}
       </div>
+      )}
 
+      {idp && !rows.length ? (
+        <NoMatches noun="commands" query={query} filtered={narrowed} onClear={clearAll} />
+      ) : (
+      <PagerStack on={idp}>
       <Card className="gap-0 overflow-hidden p-0">
         <Table>
           <TableHeader>
@@ -100,7 +132,7 @@ export function DeviceActivityPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.slice((page - 1) * PAGE, page * PAGE).map(({ event: e, device: d }) => {
+            {shown.map(({ event: e, device: d }) => {
               const st = stateLabel(e)
               const key = `${d.id}-${e.id}`
               return [
@@ -111,7 +143,7 @@ export function DeviceActivityPage() {
                     <Link to={`/devices/${d.id}`} onClick={(ev) => ev.stopPropagation()} className="hover:underline">{d.name}</Link>
                     <p className="font-mono text-xs text-muted-foreground">{d.serial}</p>
                   </TableCell>
-                  <TableCell><span className={cn('rounded border px-1.5 py-0.5 text-xs font-medium', st.cls)}>{st.text}</span></TableCell>
+                  <TableCell><span data-slot={idp ? 'pill' : undefined} className={cn('rounded border px-1.5 py-0.5 text-xs font-medium', st.cls, IDP_PILL)}>{st.text}</span></TableCell>
                   <TableCell className="text-muted-foreground">{e.by}</TableCell>
                 </TableRow>,
                 openRow === key && (
@@ -127,8 +159,14 @@ export function DeviceActivityPage() {
             {!rows.length && <TableRow><TableCell colSpan={5} className="py-10 text-muted-foreground">No commands match these filters.</TableCell></TableRow>}
           </TableBody>
         </Table>
-        <Pager page={page} size={PAGE} total={rows.length} onPage={setPage} />
+        {!idp && <Pager page={page} size={PAGE} total={rows.length} onPage={setPage} />}
       </Card>
+      {idp && (
+        <ListPager page={paging.page} pages={paging.pages} size={paging.size} total={rows.length}
+          onPage={paging.setPage} onSize={(n) => { paging.setSize(n); paging.setPage(1) }} />
+      )}
+      </PagerStack>
+      )}
     </div>
   )
 }
