@@ -32,3 +32,27 @@ describe('Device groups — Current look is pinned', () => {
   it('no matches', () => expect(currentMarkup(html('/?q=zzz'))).toMatchSnapshot())
   it('new tenant', () => expect(currentMarkup(html('/', { empty: true }))).toMatchSnapshot())
 })
+
+describe('Device groups — IDP look', () => {
+  it('puts search and Type in a PageBar, without the count or Clear filters', () => {
+    const h = html('/?type=Smart', { idp: true })
+    const bar = h.slice(h.indexOf('data-slot="page-bar"'), h.indexOf('<table'))
+    expect(bar).toMatch(/placeholder="Search groups" aria-label="Search device groups"/)
+    expect(bar).toMatch(/aria-label="Type"[^>]*class="[^"]*w-40|class="[^"]*w-40[^"]*"[^>]*aria-label="Type"/)
+    expect(bar).not.toMatch(/\d+ groups|Clear filters/)
+  })
+  it('uses the shared row menu, an sr-only action header and the pager', () => {
+    const h = html('/', { idp: true })
+    expect(h).toContain('lucide-ellipsis-vertical')
+    expect(h).not.toContain('lucide-ellipsis"')
+    expect(h).toMatch(/<th[^>]*text-center[^>]*><span class="sr-only">Actions<\/span><\/th>/)
+    expect(h).toContain('data-slot="pager"')
+  })
+  it('names the search when nothing matches', () =>
+    expect(html('/?q=zzz', { idp: true })).toMatch(/No groups match .zzz./))
+  it('keeps one Create group button in a compact empty state on a new tenant', () => {
+    const h = html('/', { idp: true, empty: true })
+    expect(h.match(/Create group/g)).toHaveLength(1)
+    expect(h).toMatch(/border-dashed[^"]*py-8/)
+  })
+})
