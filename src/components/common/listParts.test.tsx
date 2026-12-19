@@ -32,3 +32,21 @@ describe('Pager', () => {
     expect(h).toContain('aria-label="Next page"')
   })
 })
+
+describe('BulkBar', () => {
+  const actions = [{ label: 'Turn on', onClick: () => {} }, { label: 'Turn off', onClick: () => {} }, { label: 'Delete', onClick: () => {}, danger: true }]
+  it('renders nothing when nothing is selected', async () => {
+    const { BulkBar } = await import('@/components/common')
+    expect(renderToStaticMarkup(<BulkBar count={0} actions={actions} onClear={() => {}} />)).toBe('')
+  })
+  it('shows the count, the actions in order and a clear button', async () => {
+    const { BulkBar } = await import('@/components/common')
+    const h = renderToStaticMarkup(<BulkBar count={2} actions={actions} onClear={() => {}} />)
+    expect(h).toContain('role="region"')
+    expect(h).toContain('aria-label="Bulk actions"')
+    expect(h).toContain('2 selected')
+    expect(h.indexOf('Turn on')).toBeLessThan(h.indexOf('Turn off'))
+    expect(h.indexOf('Turn off')).toBeLessThan(h.indexOf('Delete'))
+    expect(h).toContain('aria-label="Clear selection"')
+  })
+})
