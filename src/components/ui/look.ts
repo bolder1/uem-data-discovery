@@ -11,3 +11,12 @@ export const IDP_INVALID = 'idp:aria-invalid:border-destructive idp:aria-invalid
 
 /** IDP text field / trigger: flat (no shadow), darker edge on hover, placeholder grey, halo on focus. */
 export const IDP_FIELD = `idp:shadow-none idp:hover:border-border-strong idp:placeholder:text-text-placeholder ${IDP_FOCUS} ${IDP_INVALID}`
+
+/** IDP stat tile that is also a filter button (a quiet label over the number). Add IDP_FILTER_TILE_ON when chosen. */
+export const IDP_FILTER_TILE = 'idp:flex-col idp:items-start idp:justify-start idp:gap-1 idp:rounded-xl idp:border-border idp:bg-card idp:px-5 idp:py-4 idp:hover:border-foreground/20'
+/** The chosen filter tile: brand edge and tint, kept on hover. */
+export const IDP_FILTER_TILE_ON = 'idp:border-brand idp:bg-brand-50 idp:hover:border-brand'
+/** A tile's label: 14px, tertiary grey. */
+export const IDP_TILE_LABEL = 'idp:text-sm idp:font-normal idp:text-text-tertiary'
+/** A tile's number: 28px, in the text colour whatever tone the Current look gives it. */
+export const IDP_TILE_VALUE = 'idp:text-[28px] idp:leading-tight idp:font-semibold idp:text-foreground'
