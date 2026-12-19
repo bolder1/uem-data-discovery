@@ -32,3 +32,12 @@ describe('applyLook', () => {
     expect(root.attrs.has('data-look')).toBe(false)
   })
 })
+
+describe('isIdp', () => {
+  it('is true only for the IDP look with the Proposed nav', async () => {
+    const { isIdp } = await import('./look')
+    expect(isIdp('idp', 'proposed')).toBe(true)
+    expect(isIdp('idp', 'current')).toBe(false)
+    expect(isIdp('current', 'proposed')).toBe(false)
+  })
+})
