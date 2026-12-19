@@ -5,13 +5,14 @@ import { cn } from '@/lib/utils'
 import { PageFooterSlot } from '@/components/layout/PageFooter'
 import { ProposedRail, ProposedRailNav, type HiddenSections } from './ProposedRail'
 import { ProposedTopbar } from './ProposedTopbar'
+import { SearchDialog } from '../search/SearchDialog'
 
 const NONE: HiddenSections = new Set()
 
 /** The Proposed console's frame: same geometry as Today's AppShell, its own rail and top bar. */
 export function ProposedShell() {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [, setSearchOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const wide = useMatches().some((m) => (m.handle as { wide?: boolean } | undefined)?.wide)
   const hidden = NONE
 
@@ -37,6 +38,7 @@ export function ProposedShell() {
         </main>
         <PageFooterSlot />
       </div>
+      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
   )
 }
