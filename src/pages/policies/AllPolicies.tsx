@@ -40,8 +40,9 @@ function FilterSelect({ label, value, options, onChange, className = 'h-9 w-44' 
   )
 }
 
-/** The six data cells of a policy row, shared by both looks. */
-function PolicyCells({ p }: { p: UnifiedPolicy }) {
+/** The six data cells of a policy row, shared by both looks. `wrap` lets long text cells take two lines (IDP: room for the checkbox and ⋯ columns). */
+function PolicyCells({ p, wrap }: { p: UnifiedPolicy; wrap?: boolean }) {
+  const muted = cn('text-muted-foreground', wrap && 'whitespace-normal')
   const status = statusOf(p)
   const extra = p.assignedTo.length - SHOWN_TARGETS
   return (
@@ -54,8 +55,8 @@ function PolicyCells({ p }: { p: UnifiedPolicy }) {
         )}
         {p.description && <p className="truncate text-xs text-muted-foreground">{p.description}</p>}
       </TableCell>
-      <TableCell className="text-muted-foreground">{p.type}</TableCell>
-      <TableCell className="text-muted-foreground">{p.platforms.join(', ')}</TableCell>
+      <TableCell className={muted}>{p.type}</TableCell>
+      <TableCell className={muted}>{p.platforms.join(', ')}</TableCell>
       <TableCell>
         {p.assignedTo.length ? (
           <div className="flex flex-wrap items-center gap-1">
@@ -71,7 +72,7 @@ function PolicyCells({ p }: { p: UnifiedPolicy }) {
       <TableCell>
         <span className="inline-flex items-center gap-1.5 text-xs font-medium"><StatusDot className={STATUS_DOT[status]} />{status}</span>
       </TableCell>
-      <TableCell className="text-muted-foreground">
+      <TableCell className={muted}>
         <p className="tabular-nums">{formatDateTime(p.updatedAt)}</p>
         <p className="text-xs">by {p.updatedBy}</p>
       </TableCell>
@@ -292,7 +293,7 @@ function IdpPolicyList({ all, rows, created }: { all: UnifiedPolicy[]; rows: Uni
                     <TableCell className="text-center">
                       <Checkbox aria-label={`Select ${p.name}`} checked={sel.isSelected(p.id)} onCheckedChange={() => sel.toggle(p.id)} />
                     </TableCell>
-                    <PolicyCells p={p} />
+                    <PolicyCells p={p} wrap />
                     <TableCell className="text-center">
                       <RowMenu label={`Actions for ${p.name}`} items={[
                         ...(p.editTo ? [{ label: 'Open', onSelect: () => navigate(p.editTo!) }] : []),

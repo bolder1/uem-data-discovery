@@ -46,6 +46,11 @@ describe('All policies — IDP look', () => {
     expect(h).toContain('1–25 of 30')
     expect(h).not.toMatch(/\d+ policies</)
   })
+  it('lets type, platforms and last changed wrap so the action column stays on screen', () => {
+    look.idp = true
+    const row = html().split('<tbody')[1].split('</tr>')[0]
+    expect(row.match(/<td[^>]*whitespace-normal/g)).toHaveLength(3)
+  })
   it('says what found nothing and offers to clear it', () => {
     look.idp = true
     const h = html('/policies?q=zzz&type=Web')
