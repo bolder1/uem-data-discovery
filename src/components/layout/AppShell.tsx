@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { Sidebar, SidebarNav } from './Sidebar'
 import { Topbar } from './Topbar'
 import { PageFooterSlot } from './PageFooter'
+import { PAGE_CLASS } from './shell-classes'
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -37,7 +38,7 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onMenuClick={() => setMobileOpen(true)} />
         <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-          <div className={cn('mx-auto flex w-full flex-1 flex-col px-4 py-7 sm:px-6', !wide && 'max-w-7xl')}>
+          <div className={cn(PAGE_CLASS, !wide && 'max-w-7xl')}>
             <Outlet />
           </div>
         </main>

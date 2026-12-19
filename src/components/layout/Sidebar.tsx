@@ -34,6 +34,7 @@ import {
 import { cn } from '@/lib/utils'
 import { useNavDesign } from '@/lib/designVariant'
 import { ProposedNav } from './ProposedNav'
+import { RAIL_BRAND_CLASS, RAIL_CLASS } from './shell-classes'
 import { progress, stepsFor } from '@/lib/gettingStarted'
 import { useGettingStarted } from '@/lib/useGettingStarted'
 
@@ -185,7 +186,7 @@ function NavRow({
 
 function Brand() {
   return (
-    <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-sidebar-border px-5">
+    <div className={RAIL_BRAND_CLASS}>
       <div className="flex size-9 items-center justify-center rounded-lg bg-brand text-brand-foreground">
         <ShieldHalf className="size-5" />
       </div>
@@ -376,7 +377,7 @@ function CurrentNav({ onNavigate }: { onNavigate?: () => void }) {
 /** Desktop rail (hidden below lg; the mobile drawer lives in AppShell). */
 export function Sidebar() {
   return (
-    <aside className="hidden h-svh w-[260px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
+    <aside className={RAIL_CLASS}>
       <SidebarNav />
     </aside>
   )

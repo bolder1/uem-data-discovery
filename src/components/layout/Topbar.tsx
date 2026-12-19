@@ -1,12 +1,13 @@
 import { Search, Bell, FileText, Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AccountMenu } from './AccountMenu'
+import { TOPBAR_CLASS } from './shell-classes'
 import { useDataDiscovery } from '@/store/DataDiscoveryContext'
 
 export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
   const { currentUser } = useDataDiscovery()
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-card/80 px-4 backdrop-blur sm:gap-4 sm:px-6">
+    <header className={TOPBAR_CLASS}>
       <button
         type="button"
         aria-label="Open navigation"
