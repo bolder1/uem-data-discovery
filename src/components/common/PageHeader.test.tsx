@@ -28,7 +28,7 @@ describe('PageHeader — Current look is pinned', () => {
 
 describe('backCrumb', () => {
   it('is the last crumb with a link, or nothing', async () => {
-    const { backCrumb } = await import('./PageHeader')
+    const { backCrumb } = await import('./crumbs')
     expect(backCrumb(undefined)).toBeUndefined()
     expect(backCrumb([])).toBeUndefined()
     expect(backCrumb(CASES['top level'])).toBeUndefined()

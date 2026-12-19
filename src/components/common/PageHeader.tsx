@@ -3,15 +3,11 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useIsIdp } from '@/lib/look'
+import { backCrumb } from './crumbs'
 
 export interface Crumb {
   label: string
   to?: string
-}
-
-/** IDP page head: the one crumb worth showing is the nearest parent you can go back to. */
-export function backCrumb(crumbs?: Crumb[]): Crumb | undefined {
-  return crumbs?.findLast((c) => c.to)
 }
 
 /** IDP look: back arrow, 20/700 title, grey caption (spec 05 §6, IDP PageHead). */
