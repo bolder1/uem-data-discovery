@@ -78,9 +78,12 @@ export function Stepper({
                   !done &&
                     !active &&
                     'border-border bg-card text-muted-foreground',
+                  // IDP look: 24px discs, grey except the current (blue) one, no halo.
+                  'idp:size-6 idp:border-transparent idp:text-[13px] idp:font-medium idp:ring-0',
+                  active ? 'idp:bg-primary idp:text-primary-foreground' : 'idp:bg-gray-400 idp:text-white',
                 )}
               >
-                {done ? <Check className="size-4" /> : i + 1}
+                {done ? <Check className="size-4 idp:size-3 idp:stroke-3" /> : i + 1}
               </span>
               <span
                 className={cn(
@@ -92,6 +95,7 @@ export function Stepper({
                   className={cn(
                     'whitespace-nowrap text-sm font-medium leading-tight',
                     active || done ? 'text-foreground' : 'text-muted-foreground',
+                    active ? 'idp:text-foreground idp:font-medium' : done ? 'idp:text-text-secondary idp:font-normal' : 'idp:text-muted-foreground idp:font-normal',
                   )}
                 >
                   {step.label}
@@ -109,6 +113,7 @@ export function Stepper({
                   'mx-3 h-px transition-colors',
                   scrollable ? 'w-8 shrink-0' : 'flex-1',
                   done ? 'bg-primary' : 'bg-border',
+                  'idp:bg-border',
                 )}
               />
             )}
