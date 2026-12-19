@@ -7,8 +7,8 @@ import type { StepDef, StepStatus } from '@/lib/gettingStarted'
 
 function StatusMark({ status, optional }: { status: StepStatus; optional?: boolean }) {
   const map = {
-    done: { Icon: CheckCircle2, label: 'Done', cls: 'text-emerald-600' },
-    attention: { Icon: AlertCircle, label: 'Required', cls: 'text-red-600' },
+    done: { Icon: CheckCircle2, label: 'Done', cls: 'text-success-600' },
+    attention: { Icon: AlertCircle, label: 'Required', cls: 'text-danger-600' },
     todo: { Icon: Circle, label: optional ? 'Optional' : 'To do', cls: 'text-muted-foreground' },
     locked: { Icon: Lock, label: 'Set up a platform first', cls: 'text-muted-foreground' },
   }[status]

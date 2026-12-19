@@ -92,7 +92,7 @@ export function CreateAutomation() {
             When {triggerLabel(trigger).toLowerCase()}{condition.trim() ? `, if ${condition.trim()}` : ''}, then {chosen.map((c) => actionLabel(c).toLowerCase()).join(' and ')}.
           </p>
           {risky.length > 0 && (
-            <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <p className="rounded-lg bg-warning-50 px-4 py-3 text-sm text-warning-900">
               {risky.map((r) => actionLabel(r)).join(' and ')} affects people directly. Consider leaving it off until you've watched it run on a pilot group.
             </p>
           )}

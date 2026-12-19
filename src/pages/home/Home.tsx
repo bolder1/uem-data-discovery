@@ -17,10 +17,10 @@ import { progress, statusOf, stepsFor } from '@/lib/gettingStarted'
 import { useGettingStarted } from '@/lib/useGettingStarted'
 
 const SEVERITY: Record<Severity, { label: string; dot: string }> = {
-  critical: { label: 'Critical', dot: 'bg-red-500' },
-  high: { label: 'High', dot: 'bg-orange-500' },
-  medium: { label: 'Medium', dot: 'bg-amber-500' },
-  low: { label: 'Low', dot: 'bg-slate-400' },
+  critical: { label: 'Critical', dot: 'bg-danger-500' },
+  high: { label: 'High', dot: 'bg-severity-high' },
+  medium: { label: 'Medium', dot: 'bg-warning-500' },
+  low: { label: 'Low', dot: 'bg-gray-400' },
 }
 
 const brandIcon = 'bg-brand/10 text-brand'
@@ -139,7 +139,7 @@ function SetupChecklist() {
       <ol className="space-y-1 px-3 py-3">
         {next.map(({ s, status }, n) => (
           <li key={s.id} className={cn('flex items-start gap-3 rounded-lg px-2 py-2', n === 0 && 'border border-brand/40 bg-brand/5')}>
-            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border bg-card text-[11px] font-semibold text-muted-foreground" aria-hidden>
+            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border bg-card text-2xs font-semibold text-muted-foreground" aria-hidden>
               {n + 1}
             </span>
             <div className="min-w-0 flex-1">
@@ -174,13 +174,13 @@ function PolicyDelivery() {
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <Link to={`/policies?q=${encodeURIComponent(p.name)}`} className="text-sm font-medium hover:text-brand hover:underline">{p.name}</Link>
                 <span className="text-xs tabular-nums text-muted-foreground">
-                  {p.applied} applied · {p.pending} pending · <span className={p.failed ? 'font-medium text-red-700' : undefined}>{p.failed} failed</span>
+                  {p.applied} applied · {p.pending} pending · <span className={p.failed ? 'font-medium text-danger-700' : undefined}>{p.failed} failed</span>
                 </span>
               </div>
               <div className="flex h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
-                <span className="bg-emerald-500" style={{ width: pct(p.applied) }} />
-                <span className="bg-amber-400" style={{ width: pct(p.pending) }} />
-                <span className="bg-red-500" style={{ width: pct(p.failed) }} />
+                <span className="bg-success-500" style={{ width: pct(p.applied) }} />
+                <span className="bg-warning-400" style={{ width: pct(p.pending) }} />
+                <span className="bg-danger-500" style={{ width: pct(p.failed) }} />
               </div>
               {p.failReason && <p className="text-xs text-muted-foreground">Why it failed: {p.failReason}</p>}
             </li>

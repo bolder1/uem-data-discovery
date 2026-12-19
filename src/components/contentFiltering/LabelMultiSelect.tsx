@@ -96,7 +96,7 @@ export function LabelMultiSelect({
                   <span className="flex min-w-0 items-center gap-2">
                     <span className="truncate text-foreground">{l.name}</span>
                     {l.isDefault && (
-                      <Badge variant="outline" className="shrink-0 text-[10px]">
+                      <Badge variant="outline" className="shrink-0 text-3xs">
                         Default
                       </Badge>
                     )}

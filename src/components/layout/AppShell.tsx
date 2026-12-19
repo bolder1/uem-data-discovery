@@ -26,7 +26,7 @@ export function AppShell() {
 
       {/* mobile drawer */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-[280px] gap-0 p-0">
+        <SheetContent side="left" className="w-[280px] gap-0 bg-sidebar p-0">
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <div className="flex h-full flex-col">
             <SidebarNav onNavigate={() => setMobileOpen(false)} />

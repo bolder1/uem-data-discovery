@@ -9,10 +9,11 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import {
-  useHeaderDesign, useNavDesign, useOnboardingVariant, useTenantData, useWelcomeVisual,
+  useHeaderDesign, useLook, useNavDesign, useOnboardingVariant, useTenantData, useWelcomeVisual,
   type HeaderDesign, type WelcomeVisual,
 } from '@/lib/designVariant'
 import { useRestartOnboarding } from '@/lib/useRestartOnboarding'
+import { useApplyLook } from '@/lib/look'
 
 function Segmented<T extends string>({ label, value, options, onChange }: {
   label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void
@@ -52,7 +53,7 @@ function Picker<T extends string>({ label, value, options, onChange }: {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
-      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{title}</h3>
+      <h3 className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</h3>
       {children}
     </section>
   )
@@ -76,6 +77,7 @@ const HEADERS: { value: HeaderDesign; label: string }[] = [
 function PrototypePanel() {
   const [open, setOpen] = useState(false)
   const [nav, setNav] = useNavDesign()
+  const [look, setLook] = useLook()
   const [data, setData] = useTenantData()
   const [flow, setFlow] = useOnboardingVariant()
   const [visual, setVisual] = useWelcomeVisual()
@@ -103,6 +105,10 @@ function PrototypePanel() {
           <Section title="Product">
             <Segmented label="Navigation" value={nav} onChange={setNav}
               options={[{ value: 'proposed', label: 'Proposed' }, { value: 'current', label: 'Current' }]} />
+            {nav === 'proposed' && (
+              <Segmented label="Look" value={look} onChange={setLook}
+                options={[{ value: 'current', label: 'Current' }, { value: 'idp', label: 'IDP' }]} />
+            )}
             <Segmented label="Tenant data" value={data} onChange={setData}
               options={[{ value: 'sample', label: 'Sample' }, { value: 'empty', label: 'New tenant' }]} />
             <Picker label="App page header" value={header} onChange={setHeader} options={HEADERS} />
@@ -129,6 +135,7 @@ function PrototypePanel() {
 
 /** Root route: every screen, plus the prototype panel on top. */
 export function PrototypeLayer() {
+  useApplyLook()
   return (
     <>
       <Outlet />

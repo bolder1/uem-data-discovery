@@ -132,7 +132,7 @@ export function BuilderHeader({ st, nav, saveLabel }: { st: ProfileDraft; nav?: 
             placeholder="Name this profile"
             aria-label="Profile name"
             className={cn('-ml-1.5 w-full max-w-xl truncate rounded-md bg-transparent px-1.5 text-2xl font-semibold tracking-tight outline-none hover:bg-secondary/70 focus:bg-secondary focus:ring-2 focus:ring-ring/40',
-              st.nameMissing && 'placeholder:text-amber-700/60')}
+              st.nameMissing && 'placeholder:text-warning-700/60')}
           />
           <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
             <span>{osLabel[st.draft.os]} configuration profile</span>
@@ -140,7 +140,7 @@ export function BuilderHeader({ st, nav, saveLabel }: { st: ProfileDraft; nav?: 
             <span>{st.live.length} {st.live.length === 1 ? 'setting' : 'settings'}</span>
             <span aria-hidden>·</span>
             <span>{st.reach.label}</span>
-            {st.nameMissing && <span className="text-amber-700">· Add a name to save</span>}
+            {st.nameMissing && <span className="text-warning-700">· Add a name to save</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -388,7 +388,7 @@ export function SettingsStep({ added, isLive, on, setOn, entries, setEntries }: 
         <div ref={listBox} className="relative min-h-0 flex-1 space-y-3 overflow-y-auto p-2">
           {groups.map(([c, keys]) => (
             <section key={c}>
-              <h3 className="px-3 pt-1 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{c}</h3>
+              <h3 className="px-3 pt-1 pb-1 text-2xs font-semibold tracking-wider text-muted-foreground uppercase">{c}</h3>
               <ul className="space-y-0.5">
                 {keys.map((k) => {
                   const p = byKey(k)
@@ -403,7 +403,7 @@ export function SettingsStep({ added, isLive, on, setOn, entries, setEntries }: 
                         <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-md', sel ? 'bg-card text-brand shadow-xs' : ok ? 'bg-brand/10 text-brand' : 'bg-secondary text-muted-foreground')}><Icon className="size-3.5" /></span>
                         <span className={cn('min-w-0 flex-1 truncate text-sm', sel && 'font-medium text-brand')}>{p.label}</span>
                         {ok && (
-                          <span className="shrink-0 rounded-full bg-brand/10 px-1.5 text-[11px] font-medium text-brand tabular-nums">
+                          <span className="shrink-0 rounded-full bg-brand/10 px-1.5 text-2xs font-medium text-brand tabular-nums">
                             {p.shape === 'list' ? n : 'On'}
                           </span>
                         )}

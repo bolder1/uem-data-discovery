@@ -22,8 +22,8 @@ import {
 const brandIcon = 'bg-brand/10 text-brand'
 const ANY = 'any'
 const SEVERITY_ORDER: Record<PatchSeverity, number> = { Critical: 0, High: 1, Medium: 2, Low: 3 }
-const SEVERITY_DOT: Record<PatchSeverity, string> = { Critical: 'bg-red-600', High: 'bg-orange-500', Medium: 'bg-amber-400', Low: 'bg-slate-400' }
-const STATE_DOT: Record<PatchState, string> = { Missing: 'bg-slate-400', Scheduled: 'bg-amber-500', Deploying: 'bg-emerald-500' }
+const SEVERITY_DOT: Record<PatchSeverity, string> = { Critical: 'bg-danger-600', High: 'bg-severity-high', Medium: 'bg-warning-400', Low: 'bg-gray-400' }
+const STATE_DOT: Record<PatchState, string> = { Missing: 'bg-gray-400', Scheduled: 'bg-warning-500', Deploying: 'bg-success-500' }
 const SHOWN_CVES = 2
 
 function FilterSelect({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {

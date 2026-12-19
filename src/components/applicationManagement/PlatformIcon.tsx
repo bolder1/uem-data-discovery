@@ -23,8 +23,8 @@ export const PLATFORM_META: Record<
   AppPlatform,
   { label: string; tint: string; Glyph: typeof WindowsGlyph }
 > = {
-  windows: { label: 'Windows', tint: 'bg-blue-50 text-blue-600', Glyph: WindowsGlyph },
-  macos: { label: 'macOS', tint: 'bg-slate-100 text-slate-700', Glyph: AppleGlyph },
+  windows: { label: 'Windows', tint: 'bg-brand-50 text-brand-600', Glyph: WindowsGlyph },
+  macos: { label: 'macOS', tint: 'bg-gray-100 text-gray-700', Glyph: AppleGlyph },
 }
 
 export const platformLabel = (platform: AppPlatform) => PLATFORM_META[platform].label

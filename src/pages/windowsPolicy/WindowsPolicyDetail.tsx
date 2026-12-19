@@ -210,7 +210,7 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
       <AuditStamp
         at={policy.audit.at}
         by={policy.audit.by}
-        className={cn('transition-shadow', flash && 'ring-2 ring-emerald-300')}
+        className={cn('transition-shadow', flash && 'ring-2 ring-success-300')}
       />
 
       <div className="space-y-4">
@@ -259,7 +259,7 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
               {notes.map((n) => {
                 const winner = policies.find((p) => p.id === n.policyId)
                 return (
-                  <p key={n.policyId} className="flex items-center gap-2 text-sm text-amber-700">
+                  <p key={n.policyId} className="flex items-center gap-2 text-sm text-warning-700">
                     <AlertTriangle className="size-4 shrink-0" />
                     <span>
                       Overridden by{' '}
@@ -272,7 +272,7 @@ function PolicyDetailPage({ policyId }: { policyId?: string }) {
                 )
               })}
               {cat.id === 'kiosk' && kioskProblem && !isOpen && (
-                <p className="flex items-center gap-2 text-sm text-amber-700">
+                <p className="flex items-center gap-2 text-sm text-warning-700">
                   <AlertTriangle className="size-4 shrink-0" />
                   {kioskProblem}
                 </p>

@@ -276,14 +276,14 @@ function StatusLine({ comingSoon, count }: { comingSoon?: boolean; count: number
   if (comingSoon)
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-        <span className={cn(dot, 'bg-amber-400')} />
+        <span className={cn(dot, 'bg-warning-400')} />
         Coming soon
       </span>
     )
   if (count > 0)
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600">
-        <span className={cn(dot, 'bg-emerald-500')} />
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success-600">
+        <span className={cn(dot, 'bg-success-500')} />
         {count} connected
       </span>
     )
@@ -457,7 +457,7 @@ function CatalogView({
               style={delay}
               className={cn(CARD_SURFACE, 'border-dashed bg-muted/40 shadow-none')}
             >
-              <span className="absolute right-2 top-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-700">
+              <span className="absolute right-2 top-2 rounded-full bg-warning-100 px-2 py-0.5 text-2xs font-medium text-warning-700">
                 Soon
               </span>
               {body}

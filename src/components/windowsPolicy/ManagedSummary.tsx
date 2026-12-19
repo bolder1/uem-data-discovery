@@ -9,8 +9,8 @@ import { cn } from '@/lib/utils'
 // Same quiet tones the editor's Allow / Block toggle uses, so a value reads the
 // same on Review as where it was set.
 const TONE: Record<string, { cls: string; icon: typeof Check }> = {
-  allow: { cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200', icon: Check },
-  block: { cls: 'bg-red-50 text-red-700 ring-red-200', icon: Ban },
+  allow: { cls: 'bg-success-50 text-success-700 ring-success-200', icon: Check },
+  block: { cls: 'bg-danger-50 text-danger-700 ring-danger-200', icon: Ban },
 }
 
 export function ManagedSummary({ category, values }: { category: CategoryDef; values: CategorySettings }) {

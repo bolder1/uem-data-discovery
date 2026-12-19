@@ -72,14 +72,14 @@ function LastLocation({ d, state }: { d: InventoryDevice; state: Live }) {
     <section className="overflow-hidden rounded-xl border bg-card shadow-sm">
       <div className="grid gap-4 border-b p-5 md:grid-cols-[1fr_auto]">
         <div className="flex min-w-0 gap-3">
-          <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-full', warn ? 'bg-red-50 text-red-600' : 'bg-brand/10 text-brand')}><MapPin className="size-5" /></span>
+          <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-full', warn ? 'bg-danger-50 text-danger-600' : 'bg-brand/10 text-brand')}><MapPin className="size-5" /></span>
           <div className="min-w-0 space-y-1">
             <p className="font-semibold">{last.place}</p>
             <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
               <span>{last.address}</span>
               <button type="button" aria-label="Copy address" className="mt-0.5 shrink-0 hover:text-foreground"
                 onClick={() => { navigator.clipboard?.writeText(last.address); setCopied(true); setTimeout(() => setCopied(false), 1200) }}>
-                {copied ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
+                {copied ? <Check className="size-3.5 text-success-600" /> : <Copy className="size-3.5" />}
               </button>
             </p>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -88,8 +88,8 @@ function LastLocation({ d, state }: { d: InventoryDevice; state: Live }) {
               <span>Via {state.source === 'Agent' ? `agent ${d.agentVersion}` : 'Lost Mode'}</span>
               <span className="font-mono">{last.lat.toFixed(5)}, {last.lng.toFixed(5)}</span>
             </p>
-            {warn && <p className="pt-1 text-sm text-red-700">{Math.round(km(last, fence))} km from {fence.name.replace(' campus', '')}, somewhere this device hasn't been in 30 days.</p>}
-            {state.permission === 'While using' && <p className="pt-1 text-xs text-amber-700">Location is only allowed while the agent app is open, so this may be old.</p>}
+            {warn && <p className="pt-1 text-sm text-danger-700">{Math.round(km(last, fence))} km from {fence.name.replace(' campus', '')}, somewhere this device hasn't been in 30 days.</p>}
+            {state.permission === 'While using' && <p className="pt-1 text-xs text-warning-700">Location is only allowed while the agent app is open, so this may be old.</p>}
           </div>
         </div>
         <div className="flex flex-col items-start gap-2 md:items-end">
@@ -99,7 +99,7 @@ function LastLocation({ d, state }: { d: InventoryDevice; state: Live }) {
           {view === 'satellite' && <label className="flex items-center gap-2 text-xs"><Checkbox checked={labels} onCheckedChange={(c) => setLabels(!!c)} />Labels</label>}
         </div>
       </div>
-      <div className={cn('relative h-[28rem]', view === 'globe' && 'flex items-center justify-center bg-gradient-to-b from-slate-50 to-white')}>
+      <div className={cn('relative h-[28rem]', view === 'globe' && 'flex items-center justify-center bg-gradient-to-b from-gray-50 to-white')}>
         {view === 'globe'
           ? <LocationGlobe point={last} warn={warn} />
           : <LocationMap look={view} labels={labels} last={last} path={[last]} fence={fence} focus={null} warn={warn} mode="points" />}
@@ -150,9 +150,9 @@ function LocationHistory({ state }: { state: Live }) {
                   <li key={s.id}>
                     <button type="button" onClick={() => openOnMap(s)} className="flex w-full items-center gap-4 px-5 py-2.5 text-left transition-colors hover:bg-muted/50">
                       <span className="w-16 shrink-0 text-sm tabular-nums text-muted-foreground">{time(s.at)}</span>
-                      <span className={cn('size-2 shrink-0 rounded-full', s.id === last.id ? 'bg-blue-600' : s.place === 'Unrecognised place' ? 'bg-red-500' : 'bg-slate-400')} aria-hidden />
+                      <span className={cn('size-2 shrink-0 rounded-full', s.id === last.id ? 'bg-brand-600' : s.place === 'Unrecognised place' ? 'bg-danger-500' : 'bg-gray-400')} aria-hidden />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">{s.place}{s.id === last.id && <span className="ml-2 text-xs font-normal text-blue-700">last seen</span>}</span>
+                        <span className="block truncate text-sm font-medium">{s.place}{s.id === last.id && <span className="ml-2 text-xs font-normal text-brand-700">last seen</span>}</span>
                         <span className="block truncate text-xs text-muted-foreground">{s.address}</span>
                       </span>
                       <span className="hidden text-xs text-muted-foreground sm:block">±{s.accuracyM} m</span>

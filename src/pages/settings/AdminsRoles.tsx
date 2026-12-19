@@ -24,7 +24,7 @@ import {
 } from '@/data/settings'
 
 const brandIcon = 'bg-brand/10 text-brand'
-const MFA_DOT: Record<MfaState, string> = { On: 'bg-emerald-500', 'Not set up': 'bg-amber-500' }
+const MFA_DOT: Record<MfaState, string> = { On: 'bg-success-500', 'Not set up': 'bg-warning-500' }
 type Stamp = { text: string; at: string } | null
 
 function ApprovalsCard({ initial }: { initial: Approval[] }) {

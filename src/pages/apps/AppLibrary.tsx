@@ -114,9 +114,9 @@ function ScopeCell({ app, onClick }: { app: LibraryApp; onClick: () => void }) {
   const n = reach(app)
   return (
     <button type="button" onClick={(e) => { e.stopPropagation(); onClick() }} className="group flex items-center gap-2.5 text-left">
-      {none && <AlertTriangle className="size-4 shrink-0 text-amber-600" />}
+      {none && <AlertTriangle className="size-4 shrink-0 text-warning-600" />}
       <span>
-        <span className={cn('block text-sm font-medium group-hover:underline', none && 'text-amber-700')}>{label}</span>
+        <span className={cn('block text-sm font-medium group-hover:underline', none && 'text-warning-700')}>{label}</span>
         {!none && <span className="block text-xs tabular-nums text-muted-foreground">{n} {n === 1 ? 'device' : 'devices'}</span>}
       </span>
     </button>
@@ -226,7 +226,7 @@ function InHouseTab({ builds, apps, setBuilds }: { builds: InHouseBuild[]; apps:
   return (
     <div className="space-y-4">
       {expiring.length > 0 && (
-        <div className="flex items-start gap-2.5 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="flex items-start gap-2.5 rounded-lg bg-warning-50 px-4 py-3 text-sm text-warning-900">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           <p>
             {expiring.map((b) => b.name).join(', ')} {expiring.length === 1 ? 'stops' : 'stop'} launching on devices when signing expires in{' '}
@@ -275,7 +275,7 @@ function InHouseTab({ builds, apps, setBuilds }: { builds: InHouseBuild[]; apps:
                   <TableCell className="text-sm">{b.bundleId ?? '—'}</TableCell>
                   <TableCell className="tabular-nums">{b.version ?? '—'}</TableCell>
                   <TableCell>{b.delivery ?? '—'}</TableCell>
-                  <TableCell className={cn('tabular-nums', days !== null && days <= 30 && 'font-medium text-amber-700')}>
+                  <TableCell className={cn('tabular-nums', days !== null && days <= 30 && 'font-medium text-warning-700')}>
                     {b.signingExpires ? new Date(b.signingExpires).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}
                     {days !== null && days <= 30 && <span className="block text-xs">in {days} days</span>}
                   </TableCell>
@@ -514,9 +514,9 @@ export function AppLibrary() {
                               <Link to={`/mdm/apple/app-library/${a.id}`} onClick={(e) => e.stopPropagation()}
                                 className="flex items-center gap-1.5 font-medium hover:underline focus-visible:underline focus-visible:outline-none">
                                 <Truncated text={a.name} />
-                                {n > 1 && <span className="shrink-0 rounded bg-muted px-1 text-[10px] font-semibold text-muted-foreground">#{n}</span>}
+                                {n > 1 && <span className="shrink-0 rounded bg-muted px-1 text-3xs font-semibold text-muted-foreground">#{n}</span>}
                               </Link>
-                              <Truncated text={a.bundleId} className="font-mono text-[11px] text-muted-foreground" />
+                              <Truncated text={a.bundleId} className="font-mono text-2xs text-muted-foreground" />
                             </div>
                           </div>
                         </TableCell>

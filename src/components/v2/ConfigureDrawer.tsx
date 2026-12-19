@@ -344,7 +344,7 @@ function FormField({
     <div className="space-y-1.5">
       <Label className="text-sm">
         {label}
-        {required && <span className="text-red-500"> *</span>}
+        {required && <span className="text-danger-500"> *</span>}
       </Label>
       {children}
     </div>

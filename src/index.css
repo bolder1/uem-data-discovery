@@ -61,6 +61,26 @@
   --sidebar-accent: 214 95% 96%;
   --sidebar-accent-foreground: 221 83% 41%;
   --sidebar-border: 214 32% 91%;
+  --sidebar-hover: 210 40% 96%; /* = --secondary */
+  --sidebar-strong: 222 47% 11%; /* = --foreground */
+
+  /* Look tokens (plan 05). Under Current each one holds the exact value it replaced. */
+  --success-50: oklch(97.9% 0.021 166.113); --success-100: oklch(95% 0.052 163.051); --success-200: oklch(90.5% 0.093 164.15); --success-300: oklch(84.5% 0.143 164.978); --success-400: oklch(76.5% 0.177 163.223); --success-500: oklch(69.6% 0.17 162.48); --success-600: oklch(59.6% 0.145 163.225); --success-700: oklch(50.8% 0.118 165.612); --success-800: oklch(43.2% 0.095 166.913); --success-900: oklch(37.8% 0.077 168.94); --success-950: oklch(26.2% 0.051 172.552);
+  --warning-50: oklch(98.7% 0.022 95.277); --warning-100: oklch(96.2% 0.059 95.617); --warning-200: oklch(92.4% 0.12 95.746); --warning-300: oklch(87.9% 0.169 91.605); --warning-400: oklch(82.8% 0.189 84.429); --warning-500: oklch(76.9% 0.188 70.08); --warning-600: oklch(66.6% 0.179 58.318); --warning-700: oklch(55.5% 0.163 48.998); --warning-800: oklch(47.3% 0.137 46.201); --warning-900: oklch(41.4% 0.112 45.904); --warning-950: oklch(27.9% 0.077 45.635);
+  --danger-50: oklch(97.1% 0.013 17.38); --danger-100: oklch(93.6% 0.032 17.717); --danger-200: oklch(88.5% 0.062 18.334); --danger-300: oklch(80.8% 0.114 19.571); --danger-400: oklch(70.4% 0.191 22.216); --danger-500: oklch(63.7% 0.237 25.331); --danger-600: oklch(57.7% 0.245 27.325); --danger-700: oklch(50.5% 0.213 27.518); --danger-800: oklch(44.4% 0.177 26.899); --danger-900: oklch(39.6% 0.141 25.723); --danger-950: oklch(25.8% 0.092 26.042);
+  --gray-50: oklch(98.4% 0.003 247.858); --gray-100: oklch(96.8% 0.007 247.896); --gray-200: oklch(92.9% 0.013 255.508); --gray-300: oklch(86.9% 0.022 252.894); --gray-400: oklch(70.4% 0.04 256.788); --gray-500: oklch(55.4% 0.046 257.417); --gray-600: oklch(44.6% 0.043 257.281); --gray-700: oklch(37.2% 0.044 257.287); --gray-800: oklch(27.9% 0.041 260.031); --gray-900: oklch(20.8% 0.042 265.755); --gray-950: oklch(12.9% 0.042 264.695);
+  --brand-50: oklch(97% 0.014 254.604); --brand-100: oklch(93.2% 0.032 255.585); --brand-200: oklch(88.2% 0.059 254.128); --brand-300: oklch(80.9% 0.105 251.813); --brand-400: oklch(70.7% 0.165 254.624); --brand-500: oklch(62.3% 0.214 259.815); --brand-600: oklch(54.6% 0.245 262.881); --brand-700: oklch(48.8% 0.243 264.376); --brand-800: oklch(42.4% 0.199 265.638); --brand-900: oklch(37.9% 0.146 265.522); --brand-950: oklch(28.2% 0.091 267.935);
+  --severity-high: oklch(70.5% 0.213 47.604);
+  --selected: hsl(214 95% 96%); --selected-border: hsl(214 32% 91%); --selected-foreground: hsl(221 83% 41%);
+  --surface-inset: hsl(210 40% 96%);
+  --brand-hover: oklch(48.8% 0.243 264.376); --brand-active: oklch(42.4% 0.199 265.638);
+  --text-tertiary: hsl(215 16% 47%); --text-placeholder: hsl(215 16% 47%);
+  --border-subtle: hsl(214 32% 91%); --border-strong: hsl(214 32% 91%);
+  --focus-halo: hsl(221 83% 53% / 0.5);
+  --look-font: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --fs-2xs: 11px; --fs-3xs: 10px;
+  --ctl-sm: 2rem; --ctl: 2.25rem; --ctl-lg: 2.5rem; --row-h: 3rem; --head-h: 2.5rem;
+  --dur-fast: 150ms; --dur-normal: 200ms; --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @theme inline {
@@ -102,13 +122,103 @@
   --color-sidebar-accent: hsl(var(--sidebar-accent));
   --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
   --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-hover: hsl(var(--sidebar-hover));
+  --color-sidebar-strong: hsl(var(--sidebar-strong));
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Look tokens */
+  --color-success-50: var(--success-50); --color-success-100: var(--success-100); --color-success-200: var(--success-200); --color-success-300: var(--success-300); --color-success-400: var(--success-400); --color-success-500: var(--success-500); --color-success-600: var(--success-600); --color-success-700: var(--success-700); --color-success-800: var(--success-800); --color-success-900: var(--success-900); --color-success-950: var(--success-950);
+  --color-warning-50: var(--warning-50); --color-warning-100: var(--warning-100); --color-warning-200: var(--warning-200); --color-warning-300: var(--warning-300); --color-warning-400: var(--warning-400); --color-warning-500: var(--warning-500); --color-warning-600: var(--warning-600); --color-warning-700: var(--warning-700); --color-warning-800: var(--warning-800); --color-warning-900: var(--warning-900); --color-warning-950: var(--warning-950);
+  --color-danger-50: var(--danger-50); --color-danger-100: var(--danger-100); --color-danger-200: var(--danger-200); --color-danger-300: var(--danger-300); --color-danger-400: var(--danger-400); --color-danger-500: var(--danger-500); --color-danger-600: var(--danger-600); --color-danger-700: var(--danger-700); --color-danger-800: var(--danger-800); --color-danger-900: var(--danger-900); --color-danger-950: var(--danger-950);
+  --color-gray-50: var(--gray-50); --color-gray-100: var(--gray-100); --color-gray-200: var(--gray-200); --color-gray-300: var(--gray-300); --color-gray-400: var(--gray-400); --color-gray-500: var(--gray-500); --color-gray-600: var(--gray-600); --color-gray-700: var(--gray-700); --color-gray-800: var(--gray-800); --color-gray-900: var(--gray-900); --color-gray-950: var(--gray-950);
+  --color-brand-50: var(--brand-50); --color-brand-100: var(--brand-100); --color-brand-200: var(--brand-200); --color-brand-300: var(--brand-300); --color-brand-400: var(--brand-400); --color-brand-500: var(--brand-500); --color-brand-600: var(--brand-600); --color-brand-700: var(--brand-700); --color-brand-800: var(--brand-800); --color-brand-900: var(--brand-900); --color-brand-950: var(--brand-950);
+  --color-severity-high: var(--severity-high);
+  --color-selected: var(--selected); --color-selected-border: var(--selected-border); --color-selected-foreground: var(--selected-foreground);
+  --color-surface-inset: var(--surface-inset); --color-brand-hover: var(--brand-hover); --color-brand-active: var(--brand-active);
+  --color-text-tertiary: var(--text-tertiary); --color-text-placeholder: var(--text-placeholder);
+  --color-border-subtle: var(--border-subtle); --color-border-strong: var(--border-strong);
+  /* Named sizes with no line-height companion: like text-[11px], they set font-size only. */
+  --text-2xs: var(--fs-2xs); --text-3xs: var(--fs-3xs);
+  --spacing-ctl-sm: var(--ctl-sm); --spacing-ctl: var(--ctl); --spacing-ctl-lg: var(--ctl-lg); --spacing-row: var(--row-h); --spacing-head: var(--head-h);
+
+  --font-sans: var(--look-font);
+}
+
+/*
+  The IDP Policy Engine look (plan 05 §5.2), switched on by data-look="idp" on <html>.
+  Existing shadcn tokens take HSL triplets; look tokens take full colours.
+  Values marked (builder's call) are derived and were checked in the browser.
+*/
+[data-look='idp'] {
+  --background: 0 0% 100%;
+  --foreground: 210 10.8% 14.5%;
+  --card: 0 0% 100%;
+  --card-foreground: 210 10.8% 14.5%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 210 10.8% 14.5%;
+  --primary: 221 83.2% 53.3%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 16.7% 97.6%;
+  --secondary-foreground: 210 10.8% 14.5%;
+  --muted: 210 16.7% 97.6%;
+  --muted-foreground: 210 8.8% 31.4%;
+  --accent: 210 16.7% 95.3%;
+  --accent-foreground: 210 10.8% 14.5%;
+  --destructive: 354 70.5% 53.5%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 210 13.8% 88.6%;
+  --input: 210 13.8% 88.6%;
+  --ring: 221 83.2% 53.3%;
+  --brand: 221 83.2% 53.3%;
+  --brand-foreground: 0 0% 100%;
+  --success: 152 68.8% 31.4%;
+  --warning: 45 100% 41.4%;
+  --danger: 354 70.5% 53.5%;
+  --chart-1: 221 83.2% 53.3%;
+  --chart-2: 213 93.9% 67.8%;
+  --chart-3: 212 96.4% 78.4%;
+  --chart-4: 208 7.3% 45.7%;
+  --chart-5: 210 14% 83.1%;
+  --sidebar: 208 30.2% 16.9%;
+  --sidebar-muted: 0 0% 79.6%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-foreground: 0 0% 100% / 0.88;
+  --sidebar-accent: 0 0% 0% / 0.4;
+  --sidebar-border: 0 0% 100% / 0.08;
+  --sidebar-hover: 0 0% 0% / 0.22;
+  --sidebar-strong: 0 0% 100%;
+  --radius: 8px;
+
+  /* success: tint / border (builder's call) / dot / text */
+  --success-50: #e8f5ee; --success-100: #e8f5ee; --success-200: color-mix(in srgb, #146c43 25%, white); --success-300: color-mix(in srgb, #146c43 25%, white); --success-400: #198754; --success-500: #198754; --success-600: #146c43; --success-700: #146c43; --success-800: #146c43; --success-900: #146c43; --success-950: #146c43;
+  /* warning: tint / border (builder's call) / dot / text */
+  --warning-50: #fff6e0; --warning-100: #fff6e0; --warning-200: color-mix(in srgb, #7a5a00 25%, white); --warning-300: color-mix(in srgb, #7a5a00 25%, white); --warning-400: #d39e00; --warning-500: #d39e00; --warning-600: #7a5a00; --warning-700: #7a5a00; --warning-800: #7a5a00; --warning-900: #7a5a00; --warning-950: #7a5a00;
+  /* danger: tint / border (builder's call) / dot / text */
+  --danger-50: #fcebec; --danger-100: #fcebec; --danger-200: color-mix(in srgb, #b02a37 25%, white); --danger-300: color-mix(in srgb, #b02a37 25%, white); --danger-400: #dc3545; --danger-500: #dc3545; --danger-600: #b02a37; --danger-700: #b02a37; --danger-800: #b02a37; --danger-900: #b02a37; --danger-950: #b02a37;
+  --gray-50: #f8f9fa; --gray-100: #f1f3f5; --gray-200: #dee2e6; --gray-300: #ced4da; --gray-400: #adb5bd; --gray-500: #6c757d; --gray-600: #495057; --gray-700: #495057; --gray-800: #343a40; --gray-900: #212529; --gray-950: #212529;
+  /* brand ramp: no override — the IDP blue is Tailwind's blue. */
+  --severity-high: #fd7e14; /* builder's call: kept distinct from Critical and Medium */
+  --selected: #eff6ff; --selected-border: #bfdbfe; --selected-foreground: #1d4ed8;
+  --surface-inset: #f1f3f5; --brand-hover: #1d4ed8; --brand-active: #1e40af;
+  --text-tertiary: #5c636a; --text-placeholder: #6c757d;
+  --border-subtle: #eef0f2; --border-strong: #ced4da;
+  --focus-halo: rgba(37, 99, 235, 0.2);
+  --look-font: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --fs-2xs: 12px; --fs-3xs: 12px;
+  --ctl-sm: 34px; --ctl: 40px; --ctl-lg: 46px; --row-h: 52px; --head-h: 44px;
+  --dur-fast: 120ms; --dur-normal: 200ms; --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  /* Extra hues are dropped: file-type and category tiles go neutral. */
+  --color-violet-50: #f1f3f5; --color-violet-600: #495057;
+  --color-teal-50: #f1f3f5; --color-teal-600: #495057;
+  --color-cyan-50: #f1f3f5; --color-cyan-600: #495057;
+  --color-fuchsia-50: #f1f3f5; --color-fuchsia-600: #495057;
+  --color-rose-50: #f1f3f5; --color-rose-600: #495057;
+  --color-orange-50: #f1f3f5; --color-orange-600: #495057;
 }
 
 @layer base {

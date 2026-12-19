@@ -41,7 +41,7 @@ export function GroupAddedCell({
   product?: boolean
 }) {
   if (count <= 0) {
-    return <span className={product ? 'text-slate-400' : 'text-muted-foreground'}>—</span>
+    return <span className={product ? 'text-gray-400' : 'text-muted-foreground'}>—</span>
   }
   const groups = groupsFor(count, appId)
   return (
@@ -50,7 +50,7 @@ export function GroupAddedCell({
         <span
           className={cn(
             'cursor-default font-medium underline decoration-dotted decoration-muted-foreground/50 underline-offset-2',
-            product ? 'text-slate-800' : 'text-foreground',
+            product ? 'text-gray-800' : 'text-foreground',
           )}
         >
           {count.toLocaleString()}

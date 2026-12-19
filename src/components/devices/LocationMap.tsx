@@ -74,7 +74,7 @@ export function LocationMap({ look, last, path, fence, focus, warn, labels = tru
       ordered.forEach((p, i) => {
         if (p.id === last.id) return
         L.marker([p.lat, p.lng], {
-          icon: L.divIcon({ className: '', iconSize: [20, 20], html: `<span class="flex size-5 items-center justify-center rounded-full border-2 border-white bg-slate-700 text-[10px] font-semibold text-white shadow">${i + 1}</span>` }),
+          icon: L.divIcon({ className: '', iconSize: [20, 20], html: `<span class="flex size-5 items-center justify-center rounded-full border-2 border-white bg-gray-700 text-3xs font-semibold text-white shadow">${i + 1}</span>` }),
         }).bindTooltip(`${p.place} · ${time(p.at)}`, { direction: 'top', offset: [0, -8] }).addTo(g)
       })
     } else {
@@ -88,7 +88,7 @@ export function LocationMap({ look, last, path, fence, focus, warn, labels = tru
           .bindTooltip(`${place} · ${visits.length} visit${visits.length > 1 ? 's' : ''} · last ${time(p.at)}`, { direction: 'top' }).addTo(g)
       })
     }
-    const tone = warn ? 'bg-red-500' : 'bg-blue-600'
+    const tone = warn ? 'bg-danger-500' : 'bg-brand-600'
     L.circle([last.lat, last.lng], { radius: Math.max(last.accuracyM * 5, 60), color: warn ? '#ef4444' : '#2563eb', weight: 0, fillOpacity: 0.15 }).addTo(g)
     if (path.some((p) => p.id === last.id)) {
       L.marker([last.lat, last.lng], {

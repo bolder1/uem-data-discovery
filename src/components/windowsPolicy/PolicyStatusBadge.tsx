@@ -2,9 +2,9 @@ import { StatusDot } from '@/components/common'
 import type { PolicyStatus } from '@/data/windowsPolicySchema'
 
 const META: Record<PolicyStatus, { label: string; dot: string }> = {
-  active: { label: 'Active', dot: 'bg-emerald-500' },
-  off: { label: 'Off', dot: 'bg-slate-300' },
-  notAssigned: { label: 'Not assigned', dot: 'bg-amber-500' },
+  active: { label: 'Active', dot: 'bg-success-500' },
+  off: { label: 'Off', dot: 'bg-gray-300' },
+  notAssigned: { label: 'Not assigned', dot: 'bg-warning-500' },
 }
 
 /** Policy status as dot + label (DESIGN.md: never colour alone). */

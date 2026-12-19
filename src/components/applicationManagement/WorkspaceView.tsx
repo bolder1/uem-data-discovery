@@ -266,13 +266,13 @@ function AppCard({
           <div className="flex items-center gap-2">
             <p className="truncate text-sm font-semibold text-foreground">{app.name}</p>
             {fresh && (
-              <span className="rounded-full bg-brand/10 px-1.5 py-0.5 text-[10px] font-medium text-brand">
+              <span className="rounded-full bg-brand/10 px-1.5 py-0.5 text-3xs font-medium text-brand">
                 New
               </span>
             )}
           </div>
           <p className="truncate text-xs text-muted-foreground">{app.publisher}</p>
-          <div className="mt-2 flex items-center gap-2.5 text-[11px] text-muted-foreground">
+          <div className="mt-2 flex items-center gap-2.5 text-2xs text-muted-foreground">
             <span className="tabular-nums">v{head?.version ?? '—'}</span>
             <span className="text-border">•</span>
             <span className="tabular-nums">{head ? formatBytes(head.sizeBytes) : '—'}</span>
@@ -284,12 +284,12 @@ function AppCard({
           </div>
         </div>
         {policies > 0 ? (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-2xs font-medium text-muted-foreground">
             <ShieldCheck className="size-3" />
             {policies}
           </span>
         ) : (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-warning-500/30 bg-warning-500/10 px-2 py-0.5 text-2xs font-medium text-warning-600 dark:text-warning-400">
             <ShieldAlert className="size-3" />
             None
           </span>
@@ -417,7 +417,7 @@ function DetailPanel({
                 <ShieldCheck className="size-3.5 text-muted-foreground" />
                 {name}
                 {i === 0 && (
-                  <span className="rounded bg-brand/10 px-1 text-[10px] text-brand">Active</span>
+                  <span className="rounded bg-brand/10 px-1 text-3xs text-brand">Active</span>
                 )}
               </span>
             ))}
@@ -444,7 +444,7 @@ function DetailPanel({
                     App Version {v.version}
                   </span>
                   {i === 0 && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 text-2xs font-medium text-brand">
                       <Check className="size-3" />
                       Current
                     </span>
@@ -453,7 +453,7 @@ function DetailPanel({
                     {formatBytes(v.sizeBytes)}
                   </span>
                 </div>
-                <div className="mt-1 flex items-center gap-3 text-[11px] text-muted-foreground">
+                <div className="mt-1 flex items-center gap-3 text-2xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1">
                     <Calendar className="size-3" />
                     {formatDate(v.uploadedAt)}
@@ -504,7 +504,7 @@ function Fact({
 }) {
   return (
     <div className="bg-card px-4 py-3">
-      <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+      <p className="flex items-center gap-1.5 text-2xs text-muted-foreground">
         <Icon className="size-3.5" />
         {label}
       </p>
@@ -525,7 +525,7 @@ function Section({
   return (
     <div className="border-t px-6 py-4">
       <div className="mb-2.5 flex items-center justify-between">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <h3 className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
           {title}
         </h3>
         {action}
@@ -576,7 +576,7 @@ function FilterChip({
 
 function Count({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded bg-black/5 px-1.5 text-[11px] tabular-nums dark:bg-white/10">
+    <span className="rounded bg-black/5 px-1.5 text-2xs tabular-nums dark:bg-white/10">
       {children}
     </span>
   )

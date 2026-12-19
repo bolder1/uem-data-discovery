@@ -116,7 +116,7 @@ function Group({ group, active, onNavigate }: { group: NavGroup; active?: string
         to={group.to!}
         onClick={onNavigate}
         aria-current={holdsActive ? 'page' : undefined}
-        className={cn(rowBase, holdsActive ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-secondary')}
+        className={cn(rowBase, holdsActive ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-sidebar-hover')}
       >
         <Icon className={cn('size-4 shrink-0', !holdsActive && 'text-sidebar-muted')} />
         <span className="truncate">{group.label}</span>
@@ -130,7 +130,7 @@ function Group({ group, active, onNavigate }: { group: NavGroup; active?: string
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className={cn(rowBase, holdsActive ? 'font-medium text-foreground' : 'text-sidebar-foreground hover:bg-secondary')}
+        className={cn(rowBase, holdsActive ? 'font-medium text-sidebar-strong' : 'text-sidebar-foreground hover:bg-sidebar-hover')}
       >
         <Icon className={cn('size-4 shrink-0', holdsActive ? 'text-brand' : 'text-sidebar-muted')} />
         <span className="flex-1 truncate text-left">{group.label}</span>
@@ -148,7 +148,7 @@ function Group({ group, active, onNavigate }: { group: NavGroup; active?: string
                 className={cn(
                   rowBase,
                   'py-1.5 pl-9',
-                  c.to === active ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-secondary',
+                  c.to === active ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-sidebar-hover',
                 )}
               >
                 <span className="truncate">{c.label}</span>
@@ -156,7 +156,7 @@ function Group({ group, active, onNavigate }: { group: NavGroup; active?: string
             ) : (
               <div key={c.label} title="Not built in this prototype yet" className={cn(rowBase, 'cursor-default py-1.5 pl-9 text-sidebar-muted')}>
                 <span className="flex-1 truncate">{c.label}</span>
-                <span className="rounded border border-sidebar-border px-1 text-[10px] font-medium uppercase">Soon</span>
+                <span className="rounded border border-sidebar-border px-1 text-3xs font-medium uppercase">Soon</span>
               </div>
             ),
           )}

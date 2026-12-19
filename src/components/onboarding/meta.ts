@@ -16,9 +16,9 @@ export const PRIORITY_ICON: Record<Priority, LucideIcon> = {
 }
 
 const STATUS = {
-  pending: { dot: 'bg-amber-500', label: 'Waiting for approval' },
-  approved: { dot: 'bg-emerald-500', label: 'Approved' },
-  rejected: { dot: 'bg-slate-400', label: 'Rejected' },
+  pending: { dot: 'bg-warning-500', label: 'Waiting for approval' },
+  approved: { dot: 'bg-success-500', label: 'Approved' },
+  rejected: { dot: 'bg-gray-400', label: 'Rejected' },
 } as const
 
 export const requestStatus = (r: EnrollRequest) => STATUS[r.status]

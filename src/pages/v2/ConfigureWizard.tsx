@@ -207,7 +207,7 @@ export function ConfigureWizard() {
     return (
       <div className="mx-auto max-w-2xl space-y-6 py-6">
         <Card className="items-center gap-0 p-10 text-center">
-          <div className="mb-4 flex size-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+          <div className="mb-4 flex size-14 items-center justify-center rounded-full bg-success-50 text-success-600">
             <CheckCircle2 className="size-7" />
           </div>
           <h2 className="text-xl font-semibold text-foreground">
@@ -417,7 +417,7 @@ export function ConfigureWizard() {
                 className={cn(
                   'mb-4 flex size-14 items-center justify-center rounded-full transition-colors',
                   test === 'success'
-                    ? 'bg-emerald-50 text-emerald-600'
+                    ? 'bg-success-50 text-success-600'
                     : test === 'error'
                       ? 'bg-destructive/10 text-destructive'
                       : 'bg-secondary text-muted-foreground',
@@ -559,7 +559,7 @@ export function ConfigureWizard() {
                 <Review label="Secret" value="Stored & masked" />
               </div>
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Check className="size-3.5 text-emerald-600" />
+                <Check className="size-3.5 text-success-600" />
                 The secret is encrypted at rest. Saving this connection is recorded
                 in the audit log.
               </p>
@@ -606,7 +606,7 @@ function Field({
     <div className="space-y-1.5">
       <Label className="text-sm">
         {label}
-        {required && <span className="text-red-500"> *</span>}
+        {required && <span className="text-danger-500"> *</span>}
       </Label>
       {children}
     </div>

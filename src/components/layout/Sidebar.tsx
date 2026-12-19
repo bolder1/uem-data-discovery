@@ -54,7 +54,7 @@ function GettingStartedLeft() {
   const left = total - done
   if (left <= 0) return null
   return (
-    <span className="ml-auto rounded-full bg-secondary px-1.5 text-[11px] font-medium tabular-nums text-muted-foreground" aria-label={`${left} steps left`}>
+    <span className="ml-auto rounded-full bg-secondary px-1.5 text-2xs font-medium tabular-nums text-muted-foreground" aria-label={`${left} steps left`}>
       {left}
     </span>
   )
@@ -156,7 +156,7 @@ function NavRow({
       >
         <Icon className="size-4 shrink-0 text-sidebar-muted" />
         <span className="flex-1 truncate">{item.label}</span>
-        <span className="rounded border border-sidebar-border px-1 text-[10px] font-medium uppercase text-sidebar-muted">
+        <span className="rounded border border-sidebar-border px-1 text-3xs font-medium uppercase text-sidebar-muted">
           Soon
         </span>
       </div>
@@ -190,8 +190,8 @@ function Brand() {
         <ShieldHalf className="size-5" />
       </div>
       <div className="leading-tight">
-        <p className="text-sm font-semibold text-foreground">miniOrange</p>
-        <p className="text-xs text-muted-foreground">Endpoint Defence</p>
+        <p className="text-sm font-semibold text-sidebar-strong">miniOrange</p>
+        <p className="text-xs text-sidebar-muted">Endpoint Defence</p>
       </div>
     </div>
   )
@@ -229,7 +229,7 @@ function CurrentNav({ onNavigate }: { onNavigate?: () => void }) {
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
         {sections.map((section) => (
           <div key={section.title} className="space-y-1">
-            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted">
+            <p className="px-3 pb-1 text-2xs font-semibold uppercase tracking-wider text-sidebar-muted">
               {section.title}
             </p>
             {section.items.map((item) => (

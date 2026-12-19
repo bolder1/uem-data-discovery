@@ -118,7 +118,7 @@ export function AgentDeployment() {
                         <TableCell className="tabular-nums">{v.devices}</TableCell>
                         <TableCell>
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium">
-                            <StatusDot className={current ? 'bg-emerald-500' : 'bg-amber-500'} />{current ? 'Current' : 'Outdated'}
+                            <StatusDot className={current ? 'bg-success-500' : 'bg-warning-500'} />{current ? 'Current' : 'Outdated'}
                           </span>
                         </TableCell>
                       </TableRow>

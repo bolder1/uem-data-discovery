@@ -29,6 +29,11 @@ export const navDesigns = ['proposed', 'current'] as const
 export type NavDesign = (typeof navDesigns)[number]
 export const useNavDesign = () => useStored<NavDesign>('uem-nav-design', navDesigns, 'proposed')
 
+/** UEM revamp: today's look, or the IDP Policy Engine look (blue brand). Applies only with the Proposed nav. */
+export const looks = ['current', 'idp'] as const
+export type Look = (typeof looks)[number]
+export const useLook = () => useStored<Look>('uem-look', looks, 'current')
+
 /** Prototype only: show the sample tenant, or a brand-new one with nothing set up (to review empty states). */
 export const tenantDatas = ['sample', 'empty'] as const
 export type TenantData = (typeof tenantDatas)[number]

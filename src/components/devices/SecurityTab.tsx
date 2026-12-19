@@ -15,17 +15,17 @@ import {
 } from '@/data/deviceSecurity'
 
 const SEVERITY_DOT: Record<IncidentSeverity, string> = {
-  Critical: 'bg-red-500', High: 'bg-orange-500', Medium: 'bg-amber-500', Low: 'bg-slate-400',
+  Critical: 'bg-danger-500', High: 'bg-severity-high', Medium: 'bg-warning-500', Low: 'bg-gray-400',
 }
 // Only Block and Warn are states worth colour; the rest stay neutral.
 const MODE_PILL: Record<PolicyMode, string> = {
-  Block: 'bg-red-50 text-red-700 border-red-200',
-  Warn: 'bg-amber-50 text-amber-700 border-amber-200',
-  Monitor: 'bg-slate-50 text-slate-700 border-slate-200',
-  Off: 'bg-slate-50 text-slate-500 border-slate-200',
+  Block: 'bg-danger-50 text-danger-700 border-danger-200',
+  Warn: 'bg-warning-50 text-warning-700 border-warning-200',
+  Monitor: 'bg-gray-50 text-gray-700 border-gray-200',
+  Off: 'bg-gray-50 text-gray-500 border-gray-200',
 }
 const APP_DOT: Record<DeviceCloudApp['status'], string> = {
-  Sanctioned: 'bg-emerald-500', 'Not reviewed': 'bg-amber-500', Blocked: 'bg-red-500',
+  Sanctioned: 'bg-success-500', 'Not reviewed': 'bg-warning-500', Blocked: 'bg-danger-500',
 }
 
 function Section({ title, meta, children, className }: { title: string; meta?: string; children: React.ReactNode; className?: string }) {
@@ -52,7 +52,7 @@ export function SecurityTab({ d }: { d: InventoryDevice }) {
   return (
     <div className="space-y-5">
       {!d.agentVersion && (
-        <div role="status" className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div role="status" className="flex items-start gap-3 rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-900">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           <p>
             <span className="font-medium">The miniOrange agent isn't installed.</span> Rules this device enforces itself, like USB,
@@ -113,7 +113,7 @@ export function SecurityTab({ d }: { d: InventoryDevice }) {
                   <p className="text-xs text-muted-foreground">{p.type} · via {p.via}</p>
                 </div>
                 {!d.agentVersion && needsAgent(p) ? (
-                  <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-500">Not enforced</span>
+                  <span className="rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-xs font-medium text-gray-500">Not enforced</span>
                 ) : (
                   <span className={cn('rounded-full border px-2 py-0.5 text-xs font-medium', MODE_PILL[p.mode])}>{p.mode}</span>
                 )}

@@ -22,8 +22,8 @@ export interface SettingContext {
 // Allow and Block carry meaning, so each gets its own quiet colour; any other
 // choice (Show/Hide, Include/Exclude…) is just selected, in neutral.
 const TOGGLE_TONE: Record<string, { on: string; icon: typeof Check }> = {
-  allow: { on: 'bg-emerald-50 font-medium text-emerald-700 ring-1 ring-emerald-200', icon: Check },
-  block: { on: 'bg-red-50 font-medium text-red-700 ring-1 ring-red-200', icon: Ban },
+  allow: { on: 'bg-success-50 font-medium text-success-700 ring-1 ring-success-200', icon: Check },
+  block: { on: 'bg-danger-50 font-medium text-danger-700 ring-1 ring-danger-200', icon: Ban },
 }
 
 const ASR_RULES = [
@@ -62,10 +62,10 @@ export function SettingRow({
             {setting.required && <span className="ml-0.5 text-destructive">*</span>}
           </label>
           {setting.minOs === 11 && (
-            <span className="rounded border px-1.5 py-px text-[11px] text-muted-foreground">Windows 11</span>
+            <span className="rounded border px-1.5 py-px text-2xs text-muted-foreground">Windows 11</span>
           )}
           {configured && (
-            <span className="rounded-full bg-secondary px-2 py-px text-[11px] font-medium text-secondary-foreground">
+            <span className="rounded-full bg-secondary px-2 py-px text-2xs font-medium text-secondary-foreground">
               Configured
             </span>
           )}
@@ -73,7 +73,7 @@ export function SettingRow({
             <Button
               variant="ghost"
               size="sm"
-              className="ml-auto h-7 px-2 text-xs text-muted-foreground hover:bg-red-50 hover:text-red-600"
+              className="ml-auto h-7 px-2 text-xs text-muted-foreground hover:bg-danger-50 hover:text-danger-600"
               onClick={() => onChange(undefined)}
               aria-label={`Clear ${setting.label}`}
             >
@@ -103,7 +103,7 @@ export function SettingRow({
         </div>
         {error && <p className="text-xs text-destructive">{error}</p>}
         {configured && setting.warning && (
-          <p className="flex items-start gap-1.5 text-xs text-amber-700">
+          <p className="flex items-start gap-1.5 text-xs text-warning-700">
             <AlertTriangle className="mt-px size-3.5 shrink-0" />
             {setting.warning}
           </p>
@@ -463,7 +463,7 @@ function RemoveApp({ app, onRemove, className }: { app: WindowsApp; onRemove: (i
     <Button
       variant="ghost"
       size="icon"
-      className={cn('size-8 shrink-0 text-muted-foreground hover:bg-red-50 hover:text-red-600', className)}
+      className={cn('size-8 shrink-0 text-muted-foreground hover:bg-danger-50 hover:text-danger-600', className)}
       onClick={() => onRemove(app.id)}
       aria-label={`Remove ${app.name}`}
     >
@@ -474,7 +474,7 @@ function RemoveApp({ app, onRemove, className }: { app: WindowsApp; onRemove: (i
 
 function SourceTag({ source, className }: { source: WindowsApp['source']; className?: string }) {
   return (
-    <span className={cn('inline-block shrink-0 rounded border px-1.5 py-px text-[11px] font-medium text-muted-foreground', className)}>
+    <span className={cn('inline-block shrink-0 rounded border px-1.5 py-px text-2xs font-medium text-muted-foreground', className)}>
       {source === 'Store' ? 'Microsoft Store' : 'MSI package'}
     </span>
   )

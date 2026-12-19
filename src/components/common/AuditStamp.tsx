@@ -15,7 +15,7 @@ export function AuditStamp({
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-2 rounded-md bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-700',
+        'inline-flex items-center gap-2 rounded-md bg-success-50 px-2.5 py-1.5 text-xs text-success-700',
         className,
       )}
     >

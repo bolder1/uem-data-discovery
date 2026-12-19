@@ -32,7 +32,7 @@ function switchState(a: DeviceAction, d: InventoryDevice, events: ActivityEvent[
 function SwitchMark({ on, pending }: SwitchState) {
   return (
     <span aria-hidden className={cn('relative inline-flex h-3.5 w-6 shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none',
-      on ? 'bg-emerald-500' : 'bg-slate-300', pending && 'animate-pulse')}>
+      on ? 'bg-success-500' : 'bg-gray-300', pending && 'animate-pulse')}>
       <span className={cn('absolute top-0.5 left-0.5 size-2.5 rounded-full bg-white shadow-sm transition-transform duration-200 motion-reduce:transition-none', on && 'translate-x-2.5')} />
     </span>
   )
@@ -55,8 +55,8 @@ function ActionCard({ a, enabled, reason, sw, onStart }: {
         <button type="button" aria-disabled={!live} aria-pressed={state ? sw!.on : undefined} aria-label={state ? `${a.label}: ${state}` : undefined}
           onClick={() => live && onStart(a)}
           className={cn('flex h-12 items-center gap-2.5 rounded-lg border bg-card px-3.5 text-left shadow-xs transition-colors',
-            !enabled ? 'cursor-not-allowed opacity-55' : busy ? 'cursor-progress' : a.danger ? 'hover:border-red-300 hover:bg-red-50/60' : 'hover:border-brand/40 hover:bg-brand/5')}>
-          <a.icon className={cn('size-4 shrink-0', !enabled ? 'text-muted-foreground' : a.danger ? 'text-red-600' : 'text-brand')} />
+            !enabled ? 'cursor-not-allowed opacity-55' : busy ? 'cursor-progress' : a.danger ? 'hover:border-danger-300 hover:bg-danger-50/60' : 'hover:border-brand/40 hover:bg-brand/5')}>
+          <a.icon className={cn('size-4 shrink-0', !enabled ? 'text-muted-foreground' : a.danger ? 'text-danger-600' : 'text-brand')} />
           <span className="line-clamp-2 min-w-0 flex-1 text-sm font-medium leading-tight">{a.label}</span>
           {state && <SwitchMark {...sw!} />}
         </button>

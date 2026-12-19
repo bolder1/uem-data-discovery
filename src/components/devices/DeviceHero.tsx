@@ -18,7 +18,7 @@ function Vital({ label, value, sub, tone, children }: { label: string; value: Re
   return (
     <div className="min-w-0 px-5 py-4">
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className={cn('mt-1 truncate text-base font-semibold tabular-nums', tone === 'bad' && 'text-red-600', tone === 'warn' && 'text-amber-700')}>{value}</p>
+      <p className={cn('mt-1 truncate text-base font-semibold tabular-nums', tone === 'bad' && 'text-danger-600', tone === 'warn' && 'text-warning-700')}>{value}</p>
       {children}
       {sub && <p className="mt-1 truncate text-xs text-muted-foreground">{sub}</p>}
     </div>
@@ -47,7 +47,7 @@ export function DeviceHero({ d }: { d: InventoryDevice }) {
   return (
     <Card className="gap-0 overflow-hidden p-0">
       {d.lostMode && (
-        <div className="flex items-center gap-2 border-b border-red-200 bg-red-50 px-6 py-2 text-sm text-red-800">
+        <div className="flex items-center gap-2 border-b border-danger-200 bg-danger-50 px-6 py-2 text-sm text-danger-800">
           <MapPin className="size-4" /><span className="font-medium">Lost Mode is on.</span> The device is locked and showing a contact message.
         </div>
       )}
@@ -60,8 +60,8 @@ export function DeviceHero({ d }: { d: InventoryDevice }) {
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="truncate text-2xl font-semibold tracking-tight">{d.name}</h1>
             <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium',
-              fresh === 'bad' ? 'border-red-200 bg-red-50 text-red-700' : fresh === 'stale' ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700')}>
-              <StatusDot className={fresh === 'bad' ? 'bg-red-500' : fresh === 'stale' ? 'bg-amber-500' : 'bg-emerald-500'} />
+              fresh === 'bad' ? 'border-danger-200 bg-danger-50 text-danger-700' : fresh === 'stale' ? 'border-warning-200 bg-warning-50 text-warning-700' : 'border-success-200 bg-success-50 text-success-700')}>
+              <StatusDot className={fresh === 'bad' ? 'bg-danger-500' : fresh === 'stale' ? 'bg-warning-500' : 'bg-success-500'} />
               {fresh === 'bad' ? `Inactive · silent ${Math.floor(days)} days` : `Active · checked in ${checkInLabel(d)}`}
             </span>
           </div>

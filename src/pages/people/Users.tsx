@@ -184,7 +184,7 @@ export function Users() {
                     <TableCell className="text-muted-foreground">{p.department}</TableCell>
                     <TableCell className="tabular-nums">{p.deviceIds.length}</TableCell>
                     <TableCell className="tabular-nums">
-                      {open ? <span className="inline-flex items-center gap-1.5"><StatusDot className="bg-amber-500" />{open}</span> : <span className="text-muted-foreground">0</span>}
+                      {open ? <span className="inline-flex items-center gap-1.5"><StatusDot className="bg-warning-500" />{open}</span> : <span className="text-muted-foreground">0</span>}
                     </TableCell>
                     <TableCell className="max-w-56 truncate text-muted-foreground">{groups.length ? groups.join(', ') : '—'}</TableCell>
                     <TableCell><SourceLabel source={p.source} /></TableCell>

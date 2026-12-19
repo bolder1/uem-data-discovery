@@ -186,7 +186,7 @@ export function ClassificationWizard({
             <div className="space-y-5">
               <div className="space-y-1.5">
                 <FieldLabel>
-                  Name<span className="text-red-500"> *</span>
+                  Name<span className="text-danger-500"> *</span>
                 </FieldLabel>
                 <Input
                   placeholder="e.g. Project Falcon Docs"
@@ -197,7 +197,7 @@ export function ClassificationWizard({
               </div>
               <div className="space-y-1.5">
                 <FieldLabel>
-                  Description<span className="text-red-500"> *</span>
+                  Description<span className="text-danger-500"> *</span>
                 </FieldLabel>
                 <Textarea
                   placeholder="What this classification identifies and why it matters."
@@ -500,7 +500,7 @@ function RuleRow({
           <Check className="size-3" strokeWidth={3} />
         </span>
         <span className="min-w-0 flex-1 truncate text-sm text-foreground">{rule.name}</span>
-        <Badge variant={badge === 'Default' ? 'outline' : 'secondary'} className="shrink-0 text-[10px]">
+        <Badge variant={badge === 'Default' ? 'outline' : 'secondary'} className="shrink-0 text-3xs">
           {badge}
         </Badge>
       </button>
@@ -586,7 +586,7 @@ function CustomRuleComposer({
 
       <div className="space-y-1.5">
         <FieldLabel>
-          Rule name<span className="text-red-500"> *</span>
+          Rule name<span className="text-danger-500"> *</span>
         </FieldLabel>
         <Input
           placeholder="e.g. Internal project codename"

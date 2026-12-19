@@ -122,7 +122,7 @@ export function OnboardingSheet({ profile, onClose }: { profile: OnboardingProfi
 
         <SheetFooter className="flex-row items-center justify-end gap-2 border-t px-6 py-3">
           {last && problem && (
-            <span className="mr-auto flex items-center gap-1.5 text-sm text-amber-700"><AlertCircle className="size-4" />{problem}</span>
+            <span className="mr-auto flex items-center gap-1.5 text-sm text-warning-700"><AlertCircle className="size-4" />{problem}</span>
           )}
           <Button variant="outline" onClick={requestClose}><X className="size-4" />Cancel</Button>
           {last ? (
@@ -154,7 +154,7 @@ function Check2({ label, checked, onChange, badge }: { label: string; checked: b
     <label className="flex cursor-pointer items-center gap-2.5 text-sm">
       <Checkbox checked={checked} onCheckedChange={(v) => onChange(v === true)} />
       <span>{label}</span>
-      {badge && <span className="rounded border px-1.5 text-[11px] text-muted-foreground">{badge}</span>}
+      {badge && <span className="rounded border px-1.5 text-2xs text-muted-foreground">{badge}</span>}
     </label>
   )
 }

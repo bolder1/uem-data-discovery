@@ -188,7 +188,7 @@ export function CreateDeviceGroup() {
             <div className="space-y-2">
               <Label htmlFor="g-name">Name</Label>
               <Input id="g-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="e.g. Finance laptops" aria-invalid={nameTaken || undefined} />
-              {nameTaken && <p className="text-xs text-red-600">A group with this name already exists.</p>}
+              {nameTaken && <p className="text-xs text-danger-600">A group with this name already exists.</p>}
             </div>
             <div className="space-y-2">
               <Label htmlFor="g-desc">Description <span className="font-normal text-muted-foreground">(optional)</span></Label>

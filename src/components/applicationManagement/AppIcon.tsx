@@ -59,7 +59,7 @@ export function AppIcon({
             bare
             className={cn(
               s.glyph,
-              app.platform === 'windows' ? 'text-blue-600' : 'text-slate-700',
+              app.platform === 'windows' ? 'text-brand-600' : 'text-gray-700',
             )}
           />
         </span>

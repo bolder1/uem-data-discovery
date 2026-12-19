@@ -30,7 +30,7 @@ export function PoliciesCell({
         className={cn(
           'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
           product
-            ? 'border-[#1a56db] text-[#1a56db] hover:bg-blue-50'
+            ? 'border-[#1a56db] text-[#1a56db] hover:bg-brand-50'
             : 'border-brand/40 text-brand hover:bg-brand/5',
         )}
       >

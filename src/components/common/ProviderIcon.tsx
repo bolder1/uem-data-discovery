@@ -45,10 +45,10 @@ const ICONS: Record<string, LucideIcon> = {
 }
 
 const TINT: Record<ProviderCategory, string> = {
-  'Cloud Storage': 'bg-blue-50 text-blue-600',
+  'Cloud Storage': 'bg-brand-50 text-brand-600',
   Database: 'bg-violet-50 text-violet-600',
-  SaaS: 'bg-amber-50 text-amber-600',
-  Endpoint: 'bg-emerald-50 text-emerald-600',
+  SaaS: 'bg-warning-50 text-warning-600',
+  Endpoint: 'bg-success-50 text-success-600',
 }
 
 // Restore the category colour when the parent `group` is hovered/focused.
@@ -56,12 +56,12 @@ const TINT: Record<ProviderCategory, string> = {
 // them — runtime-built `group-hover:${cls}` strings would be purged.
 const TINT_HOVER: Record<ProviderCategory, string> = {
   'Cloud Storage':
-    'group-hover:bg-blue-50 group-hover:text-blue-600 group-focus-visible:bg-blue-50 group-focus-visible:text-blue-600',
+    'group-hover:bg-brand-50 group-hover:text-brand-600 group-focus-visible:bg-brand-50 group-focus-visible:text-brand-600',
   Database:
     'group-hover:bg-violet-50 group-hover:text-violet-600 group-focus-visible:bg-violet-50 group-focus-visible:text-violet-600',
-  SaaS: 'group-hover:bg-amber-50 group-hover:text-amber-600 group-focus-visible:bg-amber-50 group-focus-visible:text-amber-600',
+  SaaS: 'group-hover:bg-warning-50 group-hover:text-warning-600 group-focus-visible:bg-warning-50 group-focus-visible:text-warning-600',
   Endpoint:
-    'group-hover:bg-emerald-50 group-hover:text-emerald-600 group-focus-visible:bg-emerald-50 group-focus-visible:text-emerald-600',
+    'group-hover:bg-success-50 group-hover:text-success-600 group-focus-visible:bg-success-50 group-focus-visible:text-success-600',
 }
 
 const SIZES = {

@@ -35,7 +35,7 @@ function CopyValue({ value, mono }: { value: string; mono?: boolean }) {
     <button type="button" title="Copy" onClick={() => { navigator.clipboard?.writeText(value); setCopied(true); setTimeout(() => setCopied(false), 1200) }}
       className={cn('group inline-flex max-w-full items-center gap-1.5 text-left', mono && 'font-mono text-xs')}>
       <span className="truncate">{value}</span>
-      {copied ? <Check className="size-3.5 shrink-0 text-emerald-600" /> : <Copy className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />}
+      {copied ? <Check className="size-3.5 shrink-0 text-success-600" /> : <Copy className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />}
     </button>
   )
 }
@@ -54,8 +54,8 @@ function Value({ r, onReveal }: { r: DetailRow; onReveal: () => void }) {
       </span>
     )
   }
-  if (r.tone === 'warn') return <span className="inline-flex items-center gap-1.5 font-medium text-amber-800"><CircleAlert className="size-3.5 text-amber-600" />{r.value}</span>
-  if (r.tone === 'good') return <span className="inline-flex items-center gap-1.5 text-emerald-700"><CircleCheck className="size-3.5 text-emerald-600" />{r.value}</span>
+  if (r.tone === 'warn') return <span className="inline-flex items-center gap-1.5 font-medium text-warning-800"><CircleAlert className="size-3.5 text-warning-600" />{r.value}</span>
+  if (r.tone === 'good') return <span className="inline-flex items-center gap-1.5 text-success-700"><CircleCheck className="size-3.5 text-success-600" />{r.value}</span>
   return <CopyValue value={r.value} mono={r.mono} />
 }
 
@@ -157,16 +157,16 @@ function Overview({ cats, to, onReveal }: { cats: DetailCategory[]; to: To; onRe
     <div className="space-y-4">
       <Heading title="Overview" description="Key facts about this device at a glance" />
       {flagged.length > 0 && (
-        <section className={cn(card, 'border-amber-200')}>
-          <h4 className="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-5 py-2.5 text-sm font-semibold text-amber-900">
-            <CircleAlert className="size-4 text-amber-600" />Needs attention<NeedsPill n={flagged.length} />
+        <section className={cn(card, 'border-warning-200')}>
+          <h4 className="flex items-center gap-2 border-b border-warning-200 bg-warning-50 px-5 py-2.5 text-sm font-semibold text-warning-900">
+            <CircleAlert className="size-4 text-warning-600" />Needs attention<NeedsPill n={flagged.length} />
           </h4>
           <ul className="divide-y">
             {flagged.map(({ r, c }) => (
               <li key={`${c.id}-${r.label}`}>
                 <Link to={to(c.id)} className="grid grid-cols-[minmax(8rem,38%)_minmax(0,1fr)_auto] items-center gap-4 px-5 py-2.5 text-sm transition-colors hover:bg-muted/40">
                   <span className="text-muted-foreground">{r.label}</span>
-                  <span className="font-medium text-amber-800">{r.value}</span>
+                  <span className="font-medium text-warning-800">{r.value}</span>
                   <span className="text-xs text-primary">{c.title} ›</span>
                 </Link>
               </li>
@@ -199,7 +199,7 @@ export function SystemDetailsTab({ d, cats, toast, onRefresh }: {
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a property — serial, IMEI, MAC…" aria-label="Find a property" className="h-9 pl-9" />
         </div>
-        <span className={cn('text-xs', isOffline(d) ? 'font-medium text-red-600' : 'text-muted-foreground')}>
+        <span className={cn('text-xs', isOffline(d) ? 'font-medium text-danger-600' : 'text-muted-foreground')}>
           {isOffline(d) ? 'Last known state from' : 'Last synced'} {relTime(d.lastCheckIn)}
         </span>
         <Button variant="outline" size="sm" onClick={onRefresh}><RefreshCw className="size-3.5" />Refresh</Button>

@@ -66,7 +66,7 @@ export function DraftSetup({ app, onDeploy }: { app: LibraryApp; onDeploy: () =>
             return (
               <li key={s.key} className={cn('flex items-center gap-4 px-5 py-4', isNext && 'bg-primary/5')}>
                 <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
-                  s.done ? 'bg-emerald-600 text-white' : isNext ? 'bg-primary text-primary-foreground' : 'border text-muted-foreground')}>
+                  s.done ? 'bg-success-600 text-white' : isNext ? 'bg-primary text-primary-foreground' : 'border text-muted-foreground')}>
                   {s.done ? <Check className="size-4" /> : i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -93,7 +93,7 @@ export function DraftSetup({ app, onDeploy }: { app: LibraryApp; onDeploy: () =>
               <p className={cn('font-medium', next && 'text-muted-foreground')}>Deploy</p>
               <p className="text-sm text-muted-foreground">{next ? 'Set scope first' : deploy.row}</p>
               {!next && deploy.shortBy > 0 && (
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-amber-800">
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-warning-800">
                   <AlertTriangle className="size-4 shrink-0" />{deploy.gets} of {reaches} get a license
                 </p>
               )}

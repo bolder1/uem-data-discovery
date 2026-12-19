@@ -18,8 +18,8 @@ import { connectors, decideApp, useCloudApps, type AppDecision, type AppRisk } f
 const brandIcon = 'bg-brand/10 text-brand'
 const ANY = 'any'
 const RISK_ORDER: Record<AppRisk, number> = { Critical: 0, High: 1, Medium: 2, Low: 3 }
-const RISK_DOT: Record<AppRisk, string> = { Critical: 'bg-red-600', High: 'bg-orange-500', Medium: 'bg-amber-400', Low: 'bg-emerald-500' }
-const DECISION_DOT: Record<AppDecision, string> = { Sanctioned: 'bg-emerald-500', 'Not reviewed': 'bg-slate-400', Blocked: 'bg-red-600' }
+const RISK_DOT: Record<AppRisk, string> = { Critical: 'bg-danger-600', High: 'bg-severity-high', Medium: 'bg-warning-400', Low: 'bg-success-500' }
+const DECISION_DOT: Record<AppDecision, string> = { Sanctioned: 'bg-success-500', 'Not reviewed': 'bg-gray-400', Blocked: 'bg-danger-600' }
 const decisionTabs: (AppDecision | typeof ANY)[] = [ANY, 'Not reviewed', 'Sanctioned', 'Blocked']
 
 const size = (mb: number) => (mb >= 1000 ? `${(mb / 1000).toFixed(1)} GB` : `${mb} MB`)
@@ -174,7 +174,7 @@ export function CloudAppsOverview() {
                   <p className="text-xs text-muted-foreground">{c.detail}</p>
                 </div>
                 {c.connected
-                  ? <span className="inline-flex items-center gap-1.5 text-xs font-medium"><StatusDot className="bg-emerald-500" />Connected</span>
+                  ? <span className="inline-flex items-center gap-1.5 text-xs font-medium"><StatusDot className="bg-success-500" />Connected</span>
                   : <Button variant="outline" size="sm" disabled>Connect</Button>}
               </li>
             ))}
