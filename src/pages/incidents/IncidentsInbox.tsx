@@ -17,7 +17,7 @@ import { IDP_PILL } from '@/components/ui/look'
 import { useIsIdp } from '@/lib/look'
 import { resetKeyOf, usePaging } from '@/lib/paging'
 import { useSelection } from '@/lib/selection'
-import { INCIDENT_PANEL_CLASS, STATUS_ANY, STATUS_OPEN, STATUS_TABS, setIncidentStatus, type StatusFilter } from '@/lib/incidentInbox'
+import { INCIDENT_PANEL_CLASS, STATUS_ANY, STATUS_OPEN, STATUS_TABS, bulkActions, setIncidentStatus, type StatusFilter } from '@/lib/incidentInbox'
 import { cn } from '@/lib/utils'
 import { useEmptyTenant } from '@/lib/designVariant'
 import { relTime } from '@/data/deviceActivity'
@@ -130,10 +130,12 @@ function IdpIncidentList({ incidents, rows, onStatus, children }: {
   if (selView !== viewKey) { setSelView(viewKey); sel.clear() }
   const [notice, setNotice] = useState('')
 
-  const move = (ids: string[], s: IncidentStatus) => {
+  // A row action leaves the rest of the selection alone; a bulk action clears it.
+  const move = (ids: string[], s: IncidentStatus, { clear = false } = {}) => {
     onStatus(ids, s)
     setNotice(`${ids.length === 1 ? ids[0] : pluralIncidents(ids.length)} ${DONE_WORDS[s]}.`)
-    sel.clear()
+    if (clear) sel.clear()
+    else ids.filter(sel.isSelected).forEach(sel.toggle)
   }
 
   return (
@@ -234,10 +236,8 @@ function IdpIncidentList({ incidents, rows, onStatus, children }: {
         <NoMatches noun="incidents" query={query} filtered={filtered} onClear={() => clear(NARROWING)} />
       )}
 
-      <BulkBar count={sel.selected.length} onClear={sel.clear} actions={[
-        { label: 'Start investigating', onClick: () => move(sel.selected, 'Investigating') },
-        { label: 'Mark resolved', onClick: () => move(sel.selected, 'Resolved') },
-      ]} />
+      <BulkBar count={sel.selected.length} onClear={sel.clear}
+        actions={bulkActions(pageRows.filter((i) => sel.isSelected(i.id))).map((a) => ({ label: a.label, onClick: () => move(a.ids, a.status, { clear: true }) }))} />
 
       {children}
     </div>

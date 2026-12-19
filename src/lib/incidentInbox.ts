@@ -22,3 +22,16 @@ export function setIncidentStatus(list: Incident[], ids: string[], status: Incid
   const pick = new Set(ids)
   return list.map((i) => (pick.has(i.id) ? { ...i, status } : i))
 }
+
+/** Status moves the inbox offers, matching the row menu: each applies only to incidents in a `from` status. */
+const MOVES: { label: string; status: IncidentStatus; from: IncidentStatus[] }[] = [
+  { label: 'Start investigating', status: 'Investigating', from: ['New'] },
+  { label: 'Mark resolved', status: 'Resolved', from: ['New', 'Investigating'] },
+  { label: 'Reopen', status: 'New', from: ['Resolved'] },
+]
+
+/** The bulk actions that would change at least one selected incident, each with only the ids it changes. */
+export function bulkActions(selected: Incident[]): { label: string; status: IncidentStatus; ids: string[] }[] {
+  return MOVES.map((m) => ({ label: m.label, status: m.status, ids: selected.filter((i) => m.from.includes(i.status)).map((i) => i.id) }))
+    .filter((a) => a.ids.length > 0)
+}
