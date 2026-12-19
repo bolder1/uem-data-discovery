@@ -1,0 +1,29 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`pills and badges — Current look is pinned > AppStatusBadge 1`] = `"inline-flex items-center gap-1.5 text-xs font-medium rounded-full border px-2 py-0.5 bg-success-50 text-success-700 border-success-200"`;
+
+exports[`pills and badges — Current look is pinned > Badge default 1`] = `"inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-primary text-primary-foreground [a&amp;]:hover:bg-primary/90"`;
+
+exports[`pills and badges — Current look is pinned > Badge destructive 1`] = `"inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-destructive text-white focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40 [a&amp;]:hover:bg-destructive/90"`;
+
+exports[`pills and badges — Current look is pinned > Badge ghost 1`] = `"inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 [a&amp;]:hover:bg-accent [a&amp;]:hover:text-accent-foreground"`;
+
+exports[`pills and badges — Current look is pinned > Badge link 1`] = `"inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 text-primary underline-offset-4 [a&amp;]:hover:underline"`;
+
+exports[`pills and badges — Current look is pinned > Badge outline 1`] = `"inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 border-border text-foreground [a&amp;]:hover:bg-accent [a&amp;]:hover:text-accent-foreground"`;
+
+exports[`pills and badges — Current look is pinned > Badge secondary 1`] = `"inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-secondary text-secondary-foreground [a&amp;]:hover:bg-secondary/90"`;
+
+exports[`pills and badges — Current look is pinned > ConnectionStatusBadge pill 1`] = `"inline-flex items-center gap-1.5 text-xs font-medium rounded-full border px-2 py-0.5 bg-success-50 text-success-700 border-success-200"`;
+
+exports[`pills and badges — Current look is pinned > ExposurePill private 1`] = `"inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600"`;
+
+exports[`pills and badges — Current look is pinned > ExposurePill public 1`] = `"inline-flex items-center gap-1.5 rounded-full border border-warning-200 bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-700"`;
+
+exports[`pills and badges — Current look is pinned > ScanStatusBadge pill 1`] = `"inline-flex items-center gap-1.5 text-xs font-medium rounded-full border px-2 py-0.5 bg-success-50 text-success-700 border-success-200"`;
+
+exports[`pills and badges — Current look is pinned > apps StatusPill green 1`] = `"inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium bg-success-50 text-success-700 border-success-200"`;
+
+exports[`pills and badges — Current look is pinned > finding StatusPill acknowledged 1`] = `"inline-flex items-center gap-1 rounded-full bg-success-50 px-2 py-0.5 text-xs font-medium text-success-700"`;
+
+exports[`pills and badges — Current look is pinned > finding StatusPill open 1`] = `"inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground"`;
