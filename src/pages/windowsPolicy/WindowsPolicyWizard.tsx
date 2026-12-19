@@ -5,7 +5,7 @@
 // There is no "What to manage" step: every category is listed in Configure,
 // and a category is part of the policy once anything in it is set.
 import { useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link, useBlocker, useNavigate } from 'react-router-dom'
+import { Link, useBlocker, useNavigate } from '@/lib/router'
 import {
   AlertTriangle,
   ArrowLeft,

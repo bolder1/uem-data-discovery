@@ -2,7 +2,7 @@
 // (what it is, how it's doing, "View all" for the rest), then tabs. Tabs are
 // read-only; the button beside them edits the open tab in a side panel.
 import { useEffect, useMemo, useState } from 'react'
-import { useBlocker, useSearchParams } from 'react-router-dom'
+import { useBlocker, useSearchParams } from '@/lib/router'
 import {
   AlertTriangle,
   Building2,

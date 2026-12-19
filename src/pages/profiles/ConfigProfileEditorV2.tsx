@@ -7,7 +7,7 @@
 //    an On / entry-count badge, so what the profile changes shows at a glance.
 //  • 3 Assign — Included / Excluded tabs over a table of targets.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from '@/lib/router'
 import {
   ArrowLeft, ArrowRight, Check, Plus, Search, FileStack, Building2, MonitorSmartphone,
   Network, Settings2, Info, Trash2, ChevronLeft, ChevronRight,

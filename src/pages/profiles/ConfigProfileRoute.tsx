@@ -1,5 +1,5 @@
 // The configuration profile page (the builder: Details → Settings → Assign).
-import { useParams } from 'react-router-dom'
+import { useParams } from '@/lib/router'
 import { ConfigProfileEditorV2 } from './ConfigProfileEditorV2'
 
 export function ConfigProfileRoute() {

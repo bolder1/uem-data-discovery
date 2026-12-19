@@ -2,7 +2,11 @@ import {
   createBrowserRouter,
   RouterProvider,
   Navigate,
+  type RouteObject,
 } from 'react-router-dom'
+import { ConsoleNavigate, RootRedirect } from '@/proposed/shell/redirects'
+import { ProposedShell } from '@/proposed/shell/ProposedShell'
+import { proposedRoutes } from '@/proposed/routes'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { DataDiscoveryProvider } from '@/store/DataDiscoveryContext'
 import { ContentFilteringProvider } from '@/store/ContentFilteringContext'
@@ -35,58 +39,68 @@ import { DevicesList } from '@/pages/devices/DevicesList'
 import { DeviceDetail } from '@/pages/devices/DeviceDetail'
 import { DeviceActivityPage } from '@/pages/devices/DeviceActivityPage'
 
+/** Pages both consoles draw. Proposed mounts the same pages under /p. */
+const sharedRoutes = (): RouteObject[] => [
+  {
+    path: 'data-discovery',
+    children: [
+      { index: true, element: <Dashboard /> },
+      { path: 'sources', element: <SourcesCatalog /> },
+      { path: 'sources/:provider', element: <ProviderDetail /> },
+      { path: 'sources/:provider/configure', element: <ConfigureWizard /> },
+      { path: 'policies', element: <PoliciesList /> },
+      { path: 'policies/new', element: <PoliciesList /> },
+      { path: 'policies/:policyId', element: <PolicyDetail /> },
+      { path: 'scans', element: <ScanJobs /> },
+      { path: 'results', element: <Results /> },
+    ],
+  },
+  {
+    path: 'content-filtering',
+    children: [
+      { index: true, element: <Navigate to="classification" replace /> },
+      { path: 'classification', element: <ClassificationList /> },
+      { path: 'rule-dictionary', element: <RuleDictionaryList /> },
+    ],
+  },
+  {
+    path: 'application-management',
+    children: [
+      { index: true, element: <ApplicationManagement /> },
+      // Old address of the policies page; drawers still link here.
+      { path: 'policies', element: <ConsoleNavigate to="/mdm/windows/policies" /> },
+    ],
+  },
+  { path: 'mdm/windows/policies', element: <WindowsPoliciesList /> },
+  { path: 'mdm/windows/policies/new', element: <WindowsPolicyWizard />, handle: { wide: true } },
+  { path: 'mdm/windows/policies/:policyId', element: <WindowsPolicyDetail /> },
+  { path: 'mdm/apple/profiles', element: <ProfilesList /> },
+  { path: 'mdm/apple/profiles/new', element: <ConfigProfileRoute />, handle: { wide: true } },
+  { path: 'mdm/apple/profiles/:profileId', element: <ConfigProfileRoute />, handle: { wide: true } },
+  { path: 'mdm/apple/app-library', element: <AppLibrary /> },
+  { path: 'mdm/apple/app-library/:appId', element: <AppSetupPage /> },
+  { path: 'mdm/categories', element: <CategoriesPage /> },
+  // `wide` lets a page use the whole window instead of the 1280px reading width.
+  { path: 'devices', element: <DevicesList />, handle: { wide: true } },
+  { path: 'devices/activity', element: <DeviceActivityPage />, handle: { wide: true } },
+  { path: 'devices/:deviceId', element: <DeviceDetail />, handle: { wide: true } },
+]
+
 const router = createBrowserRouter([
   {
     element: <AppShell />,
     children: [
-      { index: true, element: <Navigate to="/data-discovery" replace /> },
-      {
-        path: 'data-discovery',
-        children: [
-          { index: true, element: <Dashboard /> },
-          { path: 'sources', element: <SourcesCatalog /> },
-          { path: 'sources/:provider', element: <ProviderDetail /> },
-          { path: 'sources/:provider/configure', element: <ConfigureWizard /> },
-          { path: 'policies', element: <PoliciesList /> },
-          { path: 'policies/new', element: <PoliciesList /> },
-          { path: 'policies/:policyId', element: <PolicyDetail /> },
-          { path: 'scans', element: <ScanJobs /> },
-          { path: 'results', element: <Results /> },
-        ],
-      },
-      {
-        path: 'content-filtering',
-        children: [
-          { index: true, element: <Navigate to="classification" replace /> },
-          { path: 'classification', element: <ClassificationList /> },
-          { path: 'rule-dictionary', element: <RuleDictionaryList /> },
-        ],
-      },
-      {
-        path: 'application-management',
-        children: [
-          { index: true, element: <ApplicationManagement /> },
-          // Old address of the policies page; drawers still link here.
-          { path: 'policies', element: <Navigate to="/mdm/windows/policies" replace /> },
-        ],
-      },
-      { path: 'mdm/windows/policies', element: <WindowsPoliciesList /> },
-      { path: 'mdm/windows/policies/new', element: <WindowsPolicyWizard />, handle: { wide: true } },
-      { path: 'mdm/windows/policies/:policyId', element: <WindowsPolicyDetail /> },
-      { path: 'mdm/apple/profiles', element: <ProfilesList /> },
-      { path: 'mdm/apple/profiles/new', element: <ConfigProfileRoute />, handle: { wide: true } },
-      { path: 'mdm/apple/profiles/:profileId', element: <ConfigProfileRoute />, handle: { wide: true } },
-      { path: 'mdm/apple/app-library', element: <AppLibrary /> },
-      { path: 'mdm/apple/app-library/:appId', element: <AppSetupPage /> },
-      { path: 'mdm/categories', element: <CategoriesPage /> },
-      // `wide` lets a page use the whole window instead of the 1280px reading width.
-      { path: 'devices', element: <DevicesList />, handle: { wide: true } },
-      { path: 'devices/activity', element: <DeviceActivityPage />, handle: { wide: true } },
-      { path: 'devices/:deviceId', element: <DeviceDetail />, handle: { wide: true } },
+      { index: true, element: <RootRedirect /> },
+      ...sharedRoutes(),
       { path: 'module/:slug', element: <Placeholder /> },
-      { path: '*', element: <Navigate to="/data-discovery" replace /> },
     ],
   },
+  {
+    path: 'p',
+    element: <ProposedShell />,
+    children: proposedRoutes(sharedRoutes()),
+  },
+  { path: '*', element: <Navigate to="/data-discovery" replace /> },
 ])
 
 export default function App() {

@@ -2,7 +2,7 @@
 // one card per configured category. Cards edit in place and save on their own;
 // only one card can be open at a time.
 import { useState } from 'react'
-import { Link, useBlocker, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useBlocker, useLocation, useNavigate, useParams } from '@/lib/router'
 import { AlertTriangle, Copy, FileQuestion, MinusCircle, MoreVertical, Pencil, Plus, Power, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'

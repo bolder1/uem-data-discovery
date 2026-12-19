@@ -3,7 +3,7 @@
 //  - Onboarding profiles: Edit opens a side sheet (OnboardingSheet).
 // OS tab, type and search all live in the URL so back/links keep the view.
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from '@/lib/router'
 import { FileCog, MoreVertical, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'

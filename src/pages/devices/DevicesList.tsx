@@ -3,7 +3,7 @@
 // with its gaps closed: one column model for both platforms, health and last
 // check-in on every row, and row menus that only offer what the device can do.
 import { useMemo, useState, type ReactNode } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from '@/lib/router'
 import {
   ChevronDown, Columns3, Download, History, Laptop, ListFilter, MapPin, MoreVertical, Plus, RefreshCw, Search, Smartphone, Tablet, X,
 } from 'lucide-react'

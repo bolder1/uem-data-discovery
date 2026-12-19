@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, useBlocker, useNavigate, useParams } from 'react-router-dom'
+import { Link, useBlocker, useNavigate, useParams } from '@/lib/router'
 import {
   ArrowLeft,
   ArrowRight,

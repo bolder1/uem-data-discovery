@@ -3,7 +3,7 @@
 // facts an admin checks most and anything that needs fixing. The open category
 // lives in the URL (`?section=`), so a link or a reload lands on the same view.
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from '@/lib/router'
 import {
   Activity, BatteryMedium, Bluetooth, BrickWall, Bug, Building2, Cable, CalendarClock, ChartColumn, Check, CircleAlert, CircleCheck, CloudUpload,
   Copy, Cpu, CreditCard, Eye, EyeOff, FileCog, FingerprintPattern, Globe, HardDrive, Hash, Info, Key, KeyRound, KeySquare, LayoutGrid, Layers,
