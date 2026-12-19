@@ -12,7 +12,8 @@ vi.mock('@/lib/designVariant', async (orig) => ({
   useEmptyTenant: () => env.empty,
   useOnboardingVariant: () => ['a', () => {}],
 }))
-vi.mock('@/lib/useOnboarding', () => ({ useOnboarding: () => parseOnboarding(null) }))
+// The new tenant has answered Welcome and is part-way through setup, so Home shows its one next step.
+vi.mock('@/lib/useOnboarding', () => ({ useOnboarding: () => ({ ...parseOnboarding(null), welcome: env.empty ? 'answered' : 'skipped' }) }))
 vi.mock('@/lib/useGettingStarted', () => ({
   useGettingStarted: () => ({ state: { platforms: env.platforms, done: [] }, setPlatforms() {}, markDone() {}, reset() {} }),
 }))
