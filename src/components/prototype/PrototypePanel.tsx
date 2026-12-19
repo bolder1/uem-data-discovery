@@ -9,11 +9,12 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import {
-  useHeaderDesign, useLook, useNavDesign, useOnboardingVariant, useTenantData, useWelcomeVisual,
+  useHeaderDesign, useLook, useSidebarTone, type SidebarTone, useNavDesign, useOnboardingVariant, useTenantData, useWelcomeVisual,
   type HeaderDesign, type WelcomeVisual,
 } from '@/lib/designVariant'
 import { useRestartOnboarding } from '@/lib/useRestartOnboarding'
 import { useApplyLook } from '@/lib/look'
+import { useApplySidebarTone } from '@/lib/sidebarTone'
 
 function Segmented<T extends string>({ label, value, options, onChange }: {
   label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void
@@ -28,6 +29,32 @@ function Segmented<T extends string>({ label, value, options, onChange }: {
               value === o.value ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
             {o.label}
           </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const SIDEBAR_TONES: { value: SidebarTone; label: string; swatch: string }[] = [
+  { value: 'slate', label: 'Slate (today)', swatch: '#1e2b38' },
+  { value: 'navy', label: 'Navy', swatch: '#121b31' },
+  { value: 'midnight', label: 'Midnight blue', swatch: '#172554' },
+  { value: 'ink', label: 'Ink', swatch: '#181a1f' },
+  { value: 'white', label: 'White', swatch: '#ffffff' },
+  { value: 'mist', label: 'Mist', swatch: '#f6f7f9' },
+]
+
+function Swatches({ label, value, onChange }: { label: string; value: SidebarTone; onChange: (v: SidebarTone) => void }) {
+  const current = SIDEBAR_TONES.find((t) => t.value === value)
+  return (
+    <div className="space-y-1.5">
+      <p className="text-xs text-muted-foreground">{label} <span className="text-foreground">· {current?.label}</span></p>
+      <div role="radiogroup" aria-label={label} className="flex gap-2">
+        {SIDEBAR_TONES.map((t) => (
+          <button key={t.value} type="button" role="radio" aria-checked={value === t.value} aria-label={t.label} title={t.label}
+            onClick={() => onChange(t.value)} style={{ backgroundColor: t.swatch }}
+            className={cn('size-8 rounded-md border border-border transition-shadow',
+              value === t.value && 'ring-2 ring-primary ring-offset-2 ring-offset-background')} />
         ))}
       </div>
     </div>
@@ -78,6 +105,7 @@ function PrototypePanel() {
   const [open, setOpen] = useState(false)
   const [nav, setNav] = useNavDesign()
   const [look, setLook] = useLook()
+  const [tone, setTone] = useSidebarTone()
   const [data, setData] = useTenantData()
   const [flow, setFlow] = useOnboardingVariant()
   const [visual, setVisual] = useWelcomeVisual()
@@ -109,6 +137,7 @@ function PrototypePanel() {
               <Segmented label="Look" value={look} onChange={setLook}
                 options={[{ value: 'current', label: 'Current' }, { value: 'idp', label: 'IDP' }]} />
             )}
+            {nav === 'proposed' && look === 'idp' && <Swatches label="Sidebar colour" value={tone} onChange={setTone} />}
             <Segmented label="Tenant data" value={data} onChange={setData}
               options={[{ value: 'sample', label: 'Sample' }, { value: 'empty', label: 'New tenant' }]} />
             <Picker label="App page header" value={header} onChange={setHeader} options={HEADERS} />
@@ -136,6 +165,7 @@ function PrototypePanel() {
 /** Root route: every screen, plus the prototype panel on top. */
 export function PrototypeLayer() {
   useApplyLook()
+  useApplySidebarTone()
   return (
     <>
       <Outlet />
