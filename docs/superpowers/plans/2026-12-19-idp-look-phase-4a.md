@@ -58,14 +58,11 @@
 
 ---
 
-### Task 1: Darker step discs
+### Task 1: Darker step discs — done in the revamp worktree, skip
 
-**Files:**
-- Modify: `src/components/common/Stepper.tsx`
-- Test: `Stepper.test.tsx`
+The parent session made this change in the revamp worktree: `idp:bg-gray-400` becomes `idp:bg-gray-500` in `Stepper.tsx` and `Stepper.test.tsx`, measuring 4.69:1. It is uncommitted, awaiting the owner's OK.
 
-- [ ] **RED:** in the IDP disc test, change the expected class to `idp:bg-gray-500`. Assert that `idp:bg-gray-400` is gone.
-- [ ] **GREEN**, then commit.
+**Do not touch these two files on this branch.** Do not merge into the revamp worktree, and do not reset those files there, until the parent session confirms the change is committed.
 
 ### Task 2: SummaryCard as the IDP stat tile
 
