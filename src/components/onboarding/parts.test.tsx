@@ -17,3 +17,18 @@ describe('Request rows — Current look is pinned', () => {
   it('approved', () => expect(currentMarkup(row(approved))).toMatchSnapshot())
   it('Prototype button', () => expect(currentMarkup(simulate())).toMatchSnapshot())
 })
+
+describe('Request rows — IDP look', () => {
+  it('is a 52px row with quiet 13px meta', () => {
+    const h = row(pending, true)
+    expect(h).toMatch(/^<div class="[^"]*idp:min-h-13 idp:py-2/)
+    expect(h.match(/idp:text-\[13px\] idp:text-text-tertiary/g)).toHaveLength(2)
+  })
+  it('makes Approve the outline button and Reject ghost, so the page keeps one solid button', () => {
+    const h = row(pending, true)
+    expect(h).toMatch(/data-variant="ghost"[^>]*>Reject</)
+    expect(h).toMatch(/data-variant="outline"[^>]*>Approve</)
+    expect(h).not.toContain('data-variant="default"')
+  })
+  it('gives the Prototype button the IDP corner', () => expect(simulate(true)).toContain('idp:rounded-md idp:text-[13px]'))
+})
