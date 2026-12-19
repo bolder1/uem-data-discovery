@@ -6,6 +6,8 @@ import {
   findTemplate,
   MINIORANGE_TEMPLATES,
   loadTemplates,
+  serializeTemplates,
+  writeTemplates,
   templateSummary,
   templateToDraft,
 } from '@/data/policyTemplates'
@@ -60,5 +62,34 @@ describe('policy templates', () => {
     expect(findTemplate('win-kiosk', [mine])?.name).toBe('Kiosk')
     expect(findTemplate('nope', [mine])).toBeUndefined()
     expect(findTemplate(null, [mine])).toBeUndefined()
+  })
+
+  it('drops settings the schema no longer has, and templates left with nothing', () => {
+    const raw = JSON.stringify({
+      v: 1,
+      templates: [
+        { id: 'w1', name: 'Mixed', platform: 'windows', category: 'Security', summary: '', source: 'yours', windows: { bitlocker: { encrypt: 'on' }, retired: { x: 1 } } },
+        { id: 'w2', name: 'Stale', platform: 'windows', category: 'Security', summary: '', source: 'yours', windows: { retired: { x: 1 } } },
+        { id: 'a1', name: 'Stale Apple', platform: 'apple', category: 'General', summary: '', source: 'yours', apple: ['gone'] },
+        { id: 'a2', name: 'Blank', platform: 'apple', category: 'General', summary: '', source: 'yours', apple: [] },
+      ],
+    })
+    const out = loadTemplates(raw)
+    expect(out.map((t) => t.id)).toEqual(['w1', 'a2'])
+    expect(Object.keys(out[0].windows ?? {})).toEqual(['bitlocker'])
+    expect(() => out.map(templateSummary)).not.toThrow()
+  })
+
+  it('keeps every shipped template whole through a save and load', () => {
+    const yours = MINIORANGE_TEMPLATES.map((t) => ({ ...t, source: 'yours' as const }))
+    expect(loadTemplates(serializeTemplates(yours))).toEqual(yours)
+  })
+
+  it('reports a blocked or full storage instead of throwing', () => {
+    const blocked = { setItem: () => { throw new Error('QuotaExceededError') } }
+    expect(writeTemplates([], blocked)).toBe(false)
+    const kept: Record<string, string> = {}
+    expect(writeTemplates([], { setItem: (k: string, v: string) => { kept[k] = v } })).toBe(true)
+    expect(Object.keys(kept)).toEqual(['uem.templates'])
   })
 })

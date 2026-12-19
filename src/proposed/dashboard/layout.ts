@@ -68,13 +68,22 @@ export function removeWidget(dash: Dashboard, widgetId: string): Dashboard {
 }
 
 /** Takes a widget out, leaving the grid tidy. Returns the widget and the grid without it. */
-function lift(dash: Dashboard, widgetId: string): { d: Dashboard; w: WidgetInstance; rowId: string } | null {
+/**
+ * Takes a widget out. `colGone` / `rowGone` give the index of the column or row that emptied and
+ * was removed, so a drop slot counted before the drag can be shifted past the gap.
+ */
+function lift(
+  dash: Dashboard,
+  widgetId: string,
+): { d: Dashboard; w: WidgetInstance; rowId: string; colGone: number | null; rowGone: number | null } | null {
   const d = clone(dash)
   const at = locate(d, widgetId)
   if (!at) return null
-  const rowId = d.rows[at.ri].id
-  const [w] = d.rows[at.ri].columns[at.ci].widgets.splice(at.wi, 1)
-  return { d: tidy(d), w, rowId }
+  const row = d.rows[at.ri]
+  const [w] = row.columns[at.ci].widgets.splice(at.wi, 1)
+  const colGone = row.columns[at.ci].widgets.length === 0 ? at.ci : null
+  const rowGone = colGone !== null && row.columns.length === 1 ? at.ri : null
+  return { d: tidy(d), w, rowId: row.id, colGone, rowGone }
 }
 
 /** Puts a widget into a row as its own column at `index`, or in a new row there if it can't fit. */
@@ -145,13 +154,17 @@ export function dropWidget(dash: Dashboard, widgetId: string, target: DropTarget
   }
   const lifted = lift(dash, widgetId)
   if (!lifted) return dash
-  const { d, w } = lifted
+  const { d, w, colGone, rowGone } = lifted
+  // Slots are counted before the drag: one past the removed column or row moves back by one.
   if ('newRowAt' in target) {
-    d.rows.splice(Math.max(0, Math.min(target.newRowAt, d.rows.length)), 0, { id: uid('r'), columns: [newColumn(w, widgetDef(w.type).defaultSpan)] })
+    const at = rowGone !== null && rowGone < target.newRowAt ? target.newRowAt - 1 : target.newRowAt
+    d.rows.splice(Math.max(0, Math.min(at, d.rows.length)), 0, { id: uid('r'), columns: [newColumn(w, widgetDef(w.type).defaultSpan)] })
     return d
   }
   const ri = d.rows.findIndex((r) => r.id === target.rowId)
-  if (ri < 0 || !placeInRow(d, w, ri, target.index, false)) return dash
+  const sameRow = lifted.rowId === target.rowId
+  const index = sameRow && colGone !== null && colGone < target.index ? target.index - 1 : target.index
+  if (ri < 0 || !placeInRow(d, w, ri, index, false)) return dash
   return d
 }
 

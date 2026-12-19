@@ -37,8 +37,7 @@ html[data-appearance].dark {
   --sidebar-accent-foreground: 210 40% 96%;
   --sidebar-border: 217 26% 18%;
 
-  /* Pages that use Tailwind's slate and white directly follow the dark canvas too. */
-  --color-white: hsl(222 40% 11%);
+  /* Pages that use Tailwind's slate scale directly follow the dark canvas too. */
   --color-slate-50: oklch(0.21 0.03 265);
   --color-slate-100: oklch(0.25 0.03 265);
   --color-slate-200: oklch(0.31 0.03 265);
@@ -50,6 +49,18 @@ html[data-appearance].dark {
   --color-slate-800: oklch(0.9 0.01 265);
   --color-slate-900: oklch(0.95 0.01 265);
   --color-slate-950: oklch(0.98 0 0);
+}
+
+/* White surfaces turn dark. White text stays white: it sits on coloured fills (delete buttons, avatars).
+   In the utilities layer with :where() on the root, so these weigh the same as .bg-white and a
+   hover: background still wins. */
+@layer utilities {
+  :where(html[data-appearance].dark) .bg-white {
+    background-color: hsl(var(--card));
+  }
+  :where(html[data-appearance].dark) .bg-white\/70 {
+    background-color: hsl(var(--card) / 0.7);
+  }
 }
 
 /* --- Sidebar tint ---------------------------------------------------------------------------- */

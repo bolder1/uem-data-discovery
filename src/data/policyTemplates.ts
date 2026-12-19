@@ -1,5 +1,6 @@
 import { Building2, FileStack, MonitorSmartphone, Network } from 'lucide-react'
-import { categoryById, type CategoryId, type WindowsPolicy } from '@/data/windowsPolicySchema'
+import { CATEGORIES, categoryById, type CategoryId, type WindowsPolicy } from '@/data/windowsPolicySchema'
+import { payloads } from '@/data/profiles'
 import type { PolicyDraft } from '@/lib/windowsPolicy'
 
 /** A starting point for a Windows policy or an Apple profile. */
@@ -112,18 +113,53 @@ export function loadTemplates(raw: string | null): PolicyTemplate[] {
   try {
     const parsed = JSON.parse(raw) as { v?: number; templates?: unknown }
     if (parsed?.v !== 1 || !Array.isArray(parsed.templates)) return []
-    return parsed.templates.filter(
-      (t): t is PolicyTemplate =>
-        !!t && typeof t === 'object' && typeof (t as PolicyTemplate).id === 'string' &&
-        typeof (t as PolicyTemplate).name === 'string' &&
-        ((t as PolicyTemplate).platform === 'windows' || (t as PolicyTemplate).platform === 'apple'),
-    )
+    return parsed.templates
+      .filter(
+        (t): t is PolicyTemplate =>
+          !!t && typeof t === 'object' && typeof (t as PolicyTemplate).id === 'string' &&
+          typeof (t as PolicyTemplate).name === 'string' &&
+          ((t as PolicyTemplate).platform === 'windows' || (t as PolicyTemplate).platform === 'apple'),
+      )
+      .flatMap((t) => {
+        const clean = keepKnownSettings(t)
+        return clean ? [clean] : []
+      })
   } catch {
     return []
   }
 }
 
+const WINDOWS_IDS = new Set<string>(CATEGORIES.map((c) => c.id))
+const APPLE_KEYS = new Set<string>(payloads.map((p) => p.key))
+
+/**
+ * Keeps only the settings the current schema knows. A template that had settings and is left with
+ * none is dropped; one saved empty on purpose (Blank) stays.
+ */
+function keepKnownSettings(t: PolicyTemplate): PolicyTemplate | null {
+  if (t.platform === 'windows') {
+    const before = t.windows && typeof t.windows === 'object' ? Object.entries(t.windows) : []
+    const kept = before.filter(([id]) => WINDOWS_IDS.has(id))
+    if (before.length > 0 && kept.length === 0) return null
+    return { ...t, windows: Object.fromEntries(kept) as PolicyTemplate['windows'] }
+  }
+  const before = Array.isArray(t.apple) ? t.apple : []
+  const kept = before.filter((k) => typeof k === 'string' && APPLE_KEYS.has(k))
+  if (before.length > 0 && kept.length === 0) return null
+  return { ...t, apple: kept }
+}
+
 export const serializeTemplates = (templates: PolicyTemplate[]) => JSON.stringify({ v: 1, templates })
+
+/** Saves the admin's templates. Returns false when storage is blocked or full, instead of throwing. */
+export function writeTemplates(templates: PolicyTemplate[], storage: Pick<Storage, 'setItem'> = localStorage): boolean {
+  try {
+    storage.setItem(TEMPLATES_KEY, serializeTemplates(templates))
+    return true
+  } catch {
+    return false
+  }
+}
 
 /** The admin's own templates saved in this browser. */
 export const savedTemplates = () =>

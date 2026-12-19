@@ -9,6 +9,7 @@ import {
   loadAppearance,
   type AppliedRoot,
 } from './appearance'
+import css from './appearance.css?raw'
 
 /** Just enough of an element for apply/clear: classList, dataset, style properties. */
 function fakeRoot(): AppliedRoot & { props: Map<string, string>; classes: Set<string> } {
@@ -84,3 +85,16 @@ describe('formatDate', () => {
     expect(formatDate(d, { ...D, dateFormat: 'MM/dd/yyyy', timeZone: 'UTC' })).toBe('12/19/2026')
   })
 })
+
+describe('dark stylesheet', () => {
+  it('is read as text, so the checks below are not run against an empty string', () => {
+    expect(css).toContain('html[data-appearance].dark')
+  })
+  it('keeps white text white, so labels on red, blue and green fills stay readable', () => {
+    expect(css).not.toMatch(/--color-white\s*:/)
+  })
+  it('still turns white surfaces dark', () => {
+    expect(css).toMatch(/:where\(html\[data-appearance\]\.dark\) \.bg-white\s*\{[^}]*background-color:\s*hsl\(var\(--card\)\)/)
+  })
+})
+

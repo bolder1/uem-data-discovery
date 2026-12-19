@@ -102,6 +102,29 @@ describe('resizeColumn', () => {
   })
 })
 
+describe('dropWidget reorders within a row', () => {
+  const abc = () =>
+    dash([{ id: 'r1', columns: [col('a', 3, 'compliance-rate'), col('b', 3, 'os-currency'), col('c', 3, 'pending-updates')] }])
+  const order = (d: Dashboard) => d.rows[0].columns.map((c) => c.widgets[0].type)
+  it('lands between the two neighbours it was dropped between', () => {
+    // Slot 2 sits between B and C, counted before the drag.
+    expect(order(dropWidget(abc(), 'a-w0', { rowId: 'r1', index: 2 }))).toEqual(['os-currency', 'compliance-rate', 'pending-updates'])
+  })
+  it('stays put when dropped on its own edge', () => {
+    expect(order(dropWidget(abc(), 'a-w0', { rowId: 'r1', index: 1 }))).toEqual(['compliance-rate', 'os-currency', 'pending-updates'])
+  })
+  it('lands in a new row at the slot it was dropped on when its own row empties above', () => {
+    const d = dash([
+      { id: 'r1', columns: [col('a', 4, 'compliance-rate')] },
+      { id: 'r2', columns: [col('b', 4, 'os-currency')] },
+      { id: 'r3', columns: [col('c', 4, 'pending-updates')] },
+    ])
+    // Slot 2 sits between r2 and r3, counted before the drag.
+    const out = dropWidget(d, 'a-w0', { newRowAt: 2 })
+    expect(out.rows.map((r) => r.columns[0].widgets[0].type)).toEqual(['os-currency', 'compliance-rate', 'pending-updates'])
+  })
+})
+
 describe('dropWidget', () => {
   it('refuses a column that already holds three', () => {
     const d = dash([
