@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fieldOf, stepIssue, type PolicyDraft } from './policySteps'
+import { fieldOf, savedDescription, stepFlow, stepIssue, type PolicyDraft } from './policySteps'
 
 const done: PolicyDraft = { kind: 'usb-storage', name: 'Finance USB storage', all: false, include: ['Finance laptops'] }
 const sentence = expect.stringMatching(/^[A-Z].{8,}[.]$/)
@@ -30,5 +30,28 @@ describe('stepIssue', () => {
 describe('fieldOf', () => {
   it('names the field each reason sits under', () => {
     expect([0, 1, 2, 3].map(fieldOf)).toEqual(['kind', 'name', 'assign', null])
+  })
+})
+
+describe('stepFlow (IDP Next / step clicks)', () => {
+  const empty: PolicyDraft = { name: '', all: false, include: [] }
+  it('a failed Next stays on the step, marks it tried and counts the attempt', () => {
+    const s = stepFlow({ step: 1, tried: false, attempt: 0 }, { type: 'next', draft: empty })
+    expect(s).toEqual({ step: 1, tried: true, attempt: 1 })
+    expect(stepFlow(s, { type: 'next', draft: empty }).attempt).toBe(2)
+  })
+  it('a Next on a finished step moves on with no reason showing', () => {
+    expect(stepFlow({ step: 1, tried: true, attempt: 3 }, { type: 'next', draft: { ...empty, name: 'Finance USB' } }))
+      .toEqual({ step: 2, tried: false, attempt: 3 })
+  })
+  it('going to any step (step header, Back, a template) clears the reason', () => {
+    expect(stepFlow({ step: 0, tried: true, attempt: 1 }, { type: 'goTo', step: 1 })).toEqual({ step: 1, tried: false, attempt: 1 })
+  })
+})
+
+describe('savedDescription', () => {
+  it('is what gets saved: the typed text, or the summary when left empty', () => {
+    expect(savedDescription('  Mine  ', 'Summary')).toEqual({ text: 'Mine', isDefault: false })
+    expect(savedDescription('   ', 'Summary')).toEqual({ text: 'Summary', isDefault: true })
   })
 })

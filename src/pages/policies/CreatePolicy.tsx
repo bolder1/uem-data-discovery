@@ -16,7 +16,7 @@ import { Callout, ChangeList, Note, PageHeader, Stepper } from '@/components/com
 import { PageFooter } from '@/components/layout/PageFooter'
 import { cn } from '@/lib/utils'
 import { useIsIdp } from '@/lib/look'
-import { fieldOf, stepIssue, type StepField } from '@/lib/policySteps'
+import { fieldOf, savedDescription, stepFlow, stepIssue, type StepField, type StepFlowAction } from '@/lib/policySteps'
 import { addPolicy, policyTypes, useAllPolicies } from '@/lib/allPolicies'
 import {
   ALL_DEVICES, ALL_USERS, contentTypes, deviceTargets, modeOptions, peopleTargets, policyKinds, policyTemplates,
@@ -187,13 +187,23 @@ export function CreatePolicy() {
   const toggle = (list: string[], set: (v: string[]) => void) => (n: string) =>
     set(list.includes(n) ? list.filter((x) => x !== n) : [...list, n])
 
+  // IDP look: Next always works; on an unfinished step it stays put and the reason shows under the question.
+  const idp = useIsIdp()
+  const [flow, setFlow] = useState({ tried: false, attempt: 0 })
+  const move = (a: StepFlowAction) => {
+    const s = stepFlow({ step, ...flow }, a)
+    setStep(s.step); setFlow({ tried: s.tried, attempt: s.attempt })
+    if (idp && s.step !== step) document.querySelector('main')?.scrollTo({ top: 0 })
+  }
+  const goTo = (n: number) => move({ type: 'goTo', step: n })
+
   // Two ways in on step 1: a template (everything filled in) or choosing what it does.
   const [startWith, setStartWith] = useState<'template' | 'kind'>('template')
   const fromTemplate = (t: PolicyTemplate) => {
     const k = policyKinds.find((x) => x.id === t.kind)!
     setKind(k); setName(t.label); setDescription(t.summary); setMode(t.mode); setMatches(t.matches ?? [])
     setAll(t.targets.length === 0); setInclude(t.targets); setExclude([])
-    setStep(1) // straight to settings, to check what the template chose
+    if (idp) goTo(1); else setStep(1) // straight to settings, to check what the template chose
   }
 
   // Arriving with ?template= (from onboarding's starter policy) opens that template once.
@@ -221,27 +231,29 @@ export function CreatePolicy() {
 
   const ready = [!!kind, name.trim().length > 0, all || include.length > 0, true][step]
 
-  // IDP look: Next always works; on an unfinished step it stays put and the reason shows under the question.
-  const idp = useIsIdp()
-  const [tried, setTried] = useState(false)
-  const goTo = (n: number) => {
-    setStep(n); setTried(false)
-    if (idp) document.querySelector('main')?.scrollTo({ top: 0 })
-  }
-  const next = () => {
-    if (!idp) return setStep(step + 1)
-    if (stepIssue(step, { kind: kind?.id, name, all, include })) setTried(true)
-    else goTo(step + 1)
-  }
-  const reason = idp && tried ? stepIssue(step, { kind: kind?.id, name, all, include }) : null
+  const draft = { kind: kind?.id, name, all, include }
+  const next = () => (idp ? move({ type: 'next', draft }) : setStep(step + 1))
+  const reason = idp && flow.tried ? stepIssue(step, draft) : null
   const reasonFor = (f: StepField) =>
-    reason && fieldOf(step) === f ? <p role="alert" className="text-sm font-medium text-danger-700">{reason}</p> : null
+    reason && fieldOf(step) === f
+      ? <p key={flow.attempt} id="step-reason" role="alert" className="text-sm font-medium text-danger-700">{reason}</p>
+      : null
+  const describedBy = (f: StepField) => (reason && fieldOf(step) === f ? 'step-reason' : undefined)
+
+  // A failed Next brings its reason into view and puts focus on the field that needs it.
+  useEffect(() => {
+    if (!flow.attempt) return
+    document.getElementById('step-reason')?.scrollIntoView({ block: 'center' })
+    const field = fieldOf(step)
+    const target = field === 'name' ? '#p-name' : field === 'assign' ? '#p-all' : '[role=tablist] [aria-selected=true]'
+    document.querySelector<HTMLElement>(target)?.focus({ preventScroll: true })
+  }, [flow.attempt]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const create = () => {
     if (!kind) return
     const id = `new-${Date.now().toString(36)}`
     addPolicy({
-      id, kind: kind.id, name: name.trim(), description: description.trim() || kind.summary, type: kind.type, platforms: kind.platforms,
+      id, kind: kind.id, name: name.trim(), description: savedDescription(description, kind.summary).text, type: kind.type, platforms: kind.platforms,
       assignedTo: all ? [people ? 'All users' : 'All devices'] : include, enabled: true,
       updatedAt: new Date().toISOString(), updatedBy: 'gautam',
     })
@@ -278,7 +290,7 @@ export function CreatePolicy() {
         <Card className="max-w-3xl gap-6 p-6">
           <div className="space-y-2">
             <Label htmlFor="p-name">Name</Label>
-            <Input id="p-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+            <Input id="p-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} aria-invalid={describedBy('name') ? true : undefined} aria-describedby={describedBy('name')} />
             {reasonFor('name')}
           </div>
           <div className="space-y-2">
@@ -323,7 +335,7 @@ export function CreatePolicy() {
         <Card className="max-w-3xl gap-6 p-6">
           <div className="flex items-center justify-between gap-4 rounded-lg border px-4 py-3">
             <Label htmlFor="p-all" className="font-normal">{people ? 'All users' : 'All devices'} <span className="text-muted-foreground">({people ? ALL_USERS : ALL_DEVICES})</span></Label>
-            <Switch id="p-all" checked={all} onCheckedChange={setAll} />
+            <Switch id="p-all" checked={all} onCheckedChange={setAll} aria-describedby={describedBy('assign')} />
           </div>
           {reasonFor('assign')}
           <div className="grid gap-6 sm:grid-cols-2">
@@ -343,7 +355,9 @@ export function CreatePolicy() {
             { title: 'What it does', rows: [{ label: 'Type', value: `${kind.label} · ${kind.type}` }] },
             { title: 'Settings', rows: [
               { label: 'Name', value: name },
-              { label: 'Description', value: description.trim() },
+              { label: 'Description', value: savedDescription(description, kind.summary).isDefault
+                ? <>{kind.summary} <span className="text-muted-foreground">(default)</span></>
+                : description.trim() },
               { label: 'When it happens', value: `${mode}${mode === 'Monitor' ? ' — nothing is stopped yet' : ''}` },
               ...(kind.contentAware ? [{ label: 'Content', value: matches.length ? matches.join(', ') : 'Any content' }] : []),
               ...(kind.exception ? [{ label: 'Exception', value: exception ? kind.exception : '' }] : []),

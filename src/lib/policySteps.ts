@@ -34,3 +34,25 @@ export function stepIssue(step: number, d: PolicyDraft): string | null {
     : false
   return field && missing ? REASONS[field] : null
 }
+
+export interface StepFlow {
+  step: number
+  /** Next was pressed on this step while it was unfinished: show its reason. */
+  tried: boolean
+  /** Failed Next presses so far; each one re-announces the reason and brings it into view. */
+  attempt: number
+}
+
+export type StepFlowAction = { type: 'next'; draft: PolicyDraft } | { type: 'goTo'; step: number }
+
+/** IDP Next / step moves: a failed Next stays put; any move to a step starts it with no reason showing. */
+export function stepFlow(s: StepFlow, a: StepFlowAction): StepFlow {
+  if (a.type === 'goTo') return { ...s, step: a.step, tried: false }
+  return stepIssue(s.step, a.draft) ? { ...s, tried: true, attempt: s.attempt + 1 } : { ...s, step: s.step + 1, tried: false }
+}
+
+/** The description a new policy is saved with: what was typed, or the kind's summary when left empty. */
+export function savedDescription(typed: string, summary: string): { text: string; isDefault: boolean } {
+  const text = typed.trim()
+  return text ? { text, isDefault: false } : { text: summary, isDefault: true }
+}
