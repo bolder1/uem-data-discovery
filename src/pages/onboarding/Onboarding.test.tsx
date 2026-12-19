@@ -59,6 +59,28 @@ const solid = (h: string) => h.match(/<button[^>]*data-variant="default"[^>]*>/g
 /** A button's opening tag, found by its text. */
 const button = (h: string, text: string) => h.match(new RegExp(`<button[^>]*>(?:(?!</button>).)*${text}`))?.[0].match(/^<button[^>]*>/)?.[0] ?? ''
 
+describe('Welcome — IDP look', () => {
+  it('gives the question the IDP title weight and a quiet "Pick any" line', () => {
+    const h = render(<Welcome />, { idp: true })
+    expect(h).toMatch(/<h1 class="[^"]*text-2xl[^"]*idp:font-bold[^"]*">What do you want to do first\?<\/h1>/)
+    expect(h).toMatch(/<p class="[^"]*idp:text-text-tertiary[^"]*">Pick any<\/p>/)
+  })
+  it('keeps Continue as the one solid button', () => {
+    const h = render(<Welcome />, { idp: true })
+    expect(solid(h)).toHaveLength(1)
+    expect(button(h, 'Continue')).toContain('data-variant="default"')
+  })
+})
+
+describe('Signed out — IDP look', () => {
+  it('uses the IDP title weight, a quiet description and one solid button (Sign in)', () => {
+    const h = render(<SignedOut />, { idp: true })
+    expect(h).toMatch(/<h1 class="[^"]*idp:font-bold[^"]*">You’re signed out<\/h1><p class="[^"]*idp:text-text-tertiary/)
+    expect(solid(h)).toHaveLength(1)
+    expect(button(h, 'Sign in<')).toContain('data-variant="default"')
+  })
+})
+
 describe('Guided setup — IDP look', () => {
   it('before the download, Download is the one solid button and Continue is outline and disabled', () => {
     const h = setup(STATES.agent, { idp: true })

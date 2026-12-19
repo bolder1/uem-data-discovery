@@ -93,7 +93,7 @@ const ROTATE_MS = 5000
 function ProductWindow({ slide }: { slide: Slide }) {
   const { WindowIcon } = slide
   return (
-    <div className="overflow-hidden rounded-xl border border-white/10 bg-card text-foreground shadow-2xl shadow-black/30">
+    <div className="overflow-hidden rounded-xl border border-white/10 bg-card text-foreground shadow-2xl shadow-black/30 idp:rounded-xl">
       <div className="flex items-center gap-1.5 border-b px-4 py-3">
         {[0, 1, 2].map((i) => <span key={i} className="size-2 rounded-full bg-muted-foreground/25" />)}
         <span className="ml-3 flex items-center gap-1.5 text-sm font-semibold">
@@ -104,7 +104,7 @@ function ProductWindow({ slide }: { slide: Slide }) {
       <div className="[mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
         <table className="w-full table-fixed text-xs">
           <thead>
-            <tr className="border-b text-muted-foreground">
+            <tr className="border-b text-muted-foreground idp:h-head idp:bg-muted idp:text-[13px]">
               <th className="w-[36%] px-4 py-2 text-left font-medium">{slide.columns[0]}</th>
               <th className="px-2 py-2 text-left font-medium">{slide.columns[1]}</th>
               <th className="px-2 py-2 text-left font-medium">{slide.columns[2]}</th>
@@ -113,7 +113,7 @@ function ProductWindow({ slide }: { slide: Slide }) {
           </thead>
           <tbody>
             {slide.rows.map(([main, meta, tone, status, seen], i) => (
-              <motion.tr key={main} className="border-b last:border-0"
+              <motion.tr key={main} className="border-b last:border-0 idp:h-row idp:border-border-subtle idp:text-[13px]"
                 initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i, duration: 0.25 }}>
                 <td className="truncate px-4 py-2.5 font-medium">{main}</td>
                 <td className="truncate px-2 py-2.5 text-muted-foreground">{meta}</td>

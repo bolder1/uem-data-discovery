@@ -84,8 +84,8 @@ export function Welcome() {
                 <span key={i} className={cn('h-1 flex-1 rounded-full transition-colors duration-300', i <= step ? 'bg-brand' : 'bg-border')} />
               ))}
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">{q.title}</h1>
-            <p className="mb-6 mt-1 text-sm text-muted-foreground">{q.pick}</p>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground idp:font-bold">{q.title}</h1>
+            <p className="mb-6 mt-1 text-sm text-muted-foreground idp:text-text-tertiary">{q.pick}</p>
 
             {step === 0 && (
               <div className="grid gap-3" role="group" aria-label={q.title}>

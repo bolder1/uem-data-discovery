@@ -18,8 +18,8 @@ export function SignedOut() {
     <OnboardingFrame>
       <Card className="mx-auto max-w-md gap-6 p-6">
         <div className="space-y-1">
-          <h1 className="text-xl font-semibold tracking-tight">You’re signed out</h1>
-          <p className="text-sm text-muted-foreground">Sign in to get back to your console.</p>
+          <h1 className="text-xl font-semibold tracking-tight idp:font-bold">You’re signed out</h1>
+          <p className="text-sm text-muted-foreground idp:text-text-tertiary">Sign in to get back to your console.</p>
         </div>
         <div className="flex items-center gap-3 rounded-lg border p-3">
           <span className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{ADMIN.initials}</span>
