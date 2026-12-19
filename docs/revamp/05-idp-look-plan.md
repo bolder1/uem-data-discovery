@@ -189,10 +189,10 @@ Values marked *(builder's call)* are derived, and need checking in the browser.
 
 | Component | IDP anatomy to apply |
 |---|---|
-| `ui/button` | Variants: primary (solid blue), secondary (inset grey), ghost, link, danger (outline). Heights 34/40/46. |
-| `ui/badge` and `common/badges` (`StatusDot` and the status badges) | One pill shape with a dot inside (decision 5). |
+| `ui/button` | Variants: primary (solid blue), secondary (white outline, grey hover — owner, 19 Dec 2026), ghost, link, danger (outline). Heights 34/40/46. |
+| `ui/badge` and `common/badges` (`StatusDot` and the status badges) | One pill shape: tinted, 6px corners, no visible border, **no dot** (owner, 19 Dec 2026, replacing decision 5's dot). Inline status without a pill keeps dot + label. |
 | `ui/tabs` | Two kinds. Line tabs (blue 2px underline) divide a page; segmented tabs switch a control. No counts. |
-| `ui/table` | Grey 44px header band, 52px rows, hairline dividers, no outer box. Left-aligned, action column centred. |
+| `ui/table` | Grey 44px header band, 52px rows, hairline dividers, **1px frame with 8px corners** unless a card or box already frames it (owner, 19 Dec 2026). Left-aligned, action column centred. |
 | `ui/input`, `ui/select`, `ui/switch` | 40px controls, 6px corners, blue focus ring with halo, blue switch with an inset-grey track. |
 | `ui/sheet` | IDP slider styling: right side, 560 by default. Stays read-only. |
 | `common/PageHeader` | IDP page head: optional back crumb, 20/700 title, caption of at most two lines, actions on the right. |

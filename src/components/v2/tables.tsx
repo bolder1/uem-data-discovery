@@ -49,6 +49,7 @@ import { fileTypeIcon, classificationIcon } from '@/lib/icons'
 import { formatBytes, formatDateTime } from '@/lib/format'
 import { policySources, policyScopeNoun } from '@/lib/policySources'
 import { cn } from '@/lib/utils'
+import { IDP_PILL } from '@/components/ui/look'
 import type {
   Configuration,
   Finding,
@@ -76,17 +77,17 @@ function IconChip({ id, kind }: { id: string; kind: 'file' | 'class' }) {
 }
 
 // Calm triage-status pill — gray for open/dismissed, emerald only for acknowledged.
-function StatusPill({ status }: { status: FindingStatus }) {
+export function StatusPill({ status }: { status: FindingStatus }) {
   if (status === 'acknowledged') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-success-50 px-2 py-0.5 text-xs font-medium text-success-700">
+      <span data-slot="pill" className={`inline-flex items-center gap-1 rounded-full bg-success-50 px-2 py-0.5 text-xs font-medium text-success-700 ${IDP_PILL}`}>
         <Check className="size-3" />
         Acknowledged
       </span>
     )
   }
   return (
-    <span className="inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground">
+    <span data-slot="pill" className={`inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground ${IDP_PILL}`}>
       {status === 'dismissed' ? 'Dismissed' : 'Open'}
     </span>
   )

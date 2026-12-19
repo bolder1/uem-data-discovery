@@ -2,6 +2,8 @@
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
+/* IDP look: matches only under <html data-look="idp">. Values a caller overrides go through tokens, not idp:. */
+@custom-variant idp (&:is([data-look='idp'] *));
 
 /*
   miniOrange Endpoint Defence — Data Discovery design tokens.
@@ -79,7 +81,9 @@
   --focus-halo: hsl(221 83% 53% / 0.5);
   --look-font: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --fs-2xs: 11px; --fs-3xs: 10px;
-  --ctl-sm: 2rem; --ctl: 2.25rem; --ctl-lg: 2.5rem; --row-h: 3rem; --head-h: 2.5rem;
+  --ctl-sm: 2rem; --ctl: 2.25rem; --ctl-lg: 2.5rem; --row-h: 3rem; --head-h: 2.5rem; --cell-px: 0.5rem; --sheet-w: 24rem; --sheet-px: 1rem;
+  /* ghost button text: inherits in Current; muted under IDP. Tokens so a caller's text-* still wins. */
+  --ghost-fg: currentColor; --ghost-hover-fg: hsl(var(--accent-foreground));
   --dur-fast: 150ms; --dur-normal: 200ms; --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -139,7 +143,7 @@
   --color-brand-50: var(--brand-50); --color-brand-100: var(--brand-100); --color-brand-200: var(--brand-200); --color-brand-300: var(--brand-300); --color-brand-400: var(--brand-400); --color-brand-500: var(--brand-500); --color-brand-600: var(--brand-600); --color-brand-700: var(--brand-700); --color-brand-800: var(--brand-800); --color-brand-900: var(--brand-900); --color-brand-950: var(--brand-950);
   --color-severity-high: var(--severity-high);
   --color-selected: var(--selected); --color-selected-border: var(--selected-border); --color-selected-foreground: var(--selected-foreground);
-  --color-surface-inset: var(--surface-inset); --color-brand-hover: var(--brand-hover); --color-brand-active: var(--brand-active);
+  --color-surface-inset: var(--surface-inset); --color-brand-hover: var(--brand-hover); --color-brand-active: var(--brand-active); --color-focus-halo: var(--focus-halo);
   --color-text-tertiary: var(--text-tertiary); --color-text-placeholder: var(--text-placeholder);
   --color-border-subtle: var(--border-subtle); --color-border-strong: var(--border-strong);
   /* Named sizes with no line-height companion: like text-[11px], they set font-size only. */
@@ -184,13 +188,14 @@
   --chart-3: 212 96.4% 78.4%;
   --chart-4: 208 7.3% 45.7%;
   --chart-5: 210 14% 83.1%;
-  --sidebar: 208 30.2% 16.9%;
-  --sidebar-muted: 0 0% 79.6%;
+  /* sidebar: navy, picked 19 Dec 2026 (other tones: data-sidebar blocks below) */
+  --sidebar: 222 47% 13%;
+  --sidebar-foreground: 0 0% 100% / 0.86;
+  --sidebar-muted: 220 16% 72%;
+  --sidebar-accent: 0 0% 100% / 0.1;
   --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-foreground: 0 0% 100% / 0.88;
-  --sidebar-accent: 0 0% 0% / 0.4;
   --sidebar-border: 0 0% 100% / 0.08;
-  --sidebar-hover: 0 0% 0% / 0.22;
+  --sidebar-hover: 0 0% 100% / 0.06;
   --sidebar-strong: 0 0% 100%;
   --radius: 8px;
 
@@ -210,7 +215,8 @@
   --focus-halo: rgba(37, 99, 235, 0.2);
   --look-font: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --fs-2xs: 12px; --fs-3xs: 12px;
-  --ctl-sm: 34px; --ctl: 40px; --ctl-lg: 46px; --row-h: 52px; --head-h: 44px;
+  --ctl-sm: 34px; --ctl: 40px; --ctl-lg: 46px; --row-h: 52px; --head-h: 44px; --cell-px: 1rem; --sheet-w: 560px; --sheet-px: 1.25rem;
+  --ghost-fg: hsl(var(--muted-foreground)); --ghost-hover-fg: hsl(var(--foreground));
   --dur-fast: 120ms; --dur-normal: 200ms; --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   /* Extra hues are dropped: file-type and category tiles go neutral. */
   --color-violet-50: #f1f3f5; --color-violet-600: #495057;
@@ -317,4 +323,59 @@
   .ea-slot { animation: ea-slot 3.6s ease-in-out infinite; }
   .ea-slide { animation: ea-slide 2.6s ease-in-out infinite; }
   .ea-travel { animation: ea-travel 2.4s ease-in-out infinite; }
+}
+
+/*
+  Sidebar colour candidates under the IDP look (prototype panel, data-sidebar on <html>).
+  Navy is the IDP block's own value; slate is the earlier IDP sidebar. Dark tones keep white text; light tones use gray text and a brand-tinted active row.
+*/
+[data-look='idp'][data-sidebar='slate'] {
+  --sidebar: 208 30.2% 16.9%;
+  --sidebar-muted: 0 0% 79.6%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-foreground: 0 0% 100% / 0.88;
+  --sidebar-accent: 0 0% 0% / 0.4;
+  --sidebar-border: 0 0% 100% / 0.08;
+  --sidebar-hover: 0 0% 0% / 0.22;
+  --sidebar-strong: 0 0% 100%;
+}
+[data-look='idp'][data-sidebar='midnight'] {
+  --sidebar: 226 57% 21%;
+  --sidebar-foreground: 0 0% 100% / 0.88;
+  --sidebar-muted: 218 40% 78%;
+  --sidebar-accent: 0 0% 100% / 0.12;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 0 0% 100% / 0.1;
+  --sidebar-hover: 0 0% 100% / 0.07;
+  --sidebar-strong: 0 0% 100%;
+}
+[data-look='idp'][data-sidebar='ink'] {
+  --sidebar: 220 13% 11%;
+  --sidebar-foreground: 0 0% 100% / 0.86;
+  --sidebar-muted: 220 9% 68%;
+  --sidebar-accent: 0 0% 100% / 0.1;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 0 0% 100% / 0.08;
+  --sidebar-hover: 0 0% 100% / 0.06;
+  --sidebar-strong: 0 0% 100%;
+}
+[data-look='idp'][data-sidebar='white'] {
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 210 9% 31%;
+  --sidebar-muted: 208 7% 46%;
+  --sidebar-accent: 214 100% 97%;
+  --sidebar-accent-foreground: 221 83% 45%;
+  --sidebar-border: 210 14% 89%;
+  --sidebar-hover: 210 17% 96%;
+  --sidebar-strong: 210 11% 15%;
+}
+[data-look='idp'][data-sidebar='mist'] {
+  --sidebar: 210 20% 97%;
+  --sidebar-foreground: 210 9% 31%;
+  --sidebar-muted: 208 7% 46%;
+  --sidebar-accent: 214 100% 94%;
+  --sidebar-accent-foreground: 221 83% 43%;
+  --sidebar-border: 210 14% 89%;
+  --sidebar-hover: 210 16% 93%;
+  --sidebar-strong: 210 11% 15%;
 }

@@ -43,4 +43,12 @@ describe('index.css look tokens', () => {
   it('gives the IDP look its 4/6/8/12 radii through --radius: 8px', () => {
     expect(block("[data-look='idp']")).toMatch(/--radius:\s*8px/)
   })
+
+  it('defines the idp variant on the look attribute', () => {
+    expect(css).toContain("@custom-variant idp (&:is([data-look='idp'] *));")
+  })
+
+  it('maps the focus halo to a colour utility', () => {
+    expect(css).toMatch(/--color-focus-halo:\s*var\(--focus-halo\)/)
+  })
 })
