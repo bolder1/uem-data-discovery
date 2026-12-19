@@ -11,6 +11,7 @@ import { formatDateTime } from '@/lib/format'
 import { TOKEN_KEY, type EnrollRequest } from '@/lib/onboarding'
 import { requestStatus } from './meta'
 import { onboardingActions } from '@/lib/useOnboarding'
+import { useIsIdp } from '@/lib/look'
 
 /** Full-screen frame for the first-time screens: brand, an optional right-side action, centred content. */
 export function OnboardingFrame({ aside, children, wide }: { aside?: ReactNode; children: ReactNode; wide?: boolean }) {
@@ -160,7 +161,7 @@ export function SimulateButton({ children, onClick }: { children: ReactNode; onC
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-2 rounded-lg border border-dashed border-muted-foreground/40 px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+      className="inline-flex items-center gap-2 rounded-lg border border-dashed border-muted-foreground/40 px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground idp:rounded-md idp:text-[13px]"
     >
       <FlaskConical className="size-3.5" />Prototype: {children}
     </button>
@@ -169,19 +170,21 @@ export function SimulateButton({ children, onClick }: { children: ReactNode; onC
 
 /** One enrollment request: the PC, who asked, when, and Approve / Reject while it waits. */
 export function RequestRow({ r }: { r: EnrollRequest }) {
+  const idp = useIsIdp()
   const st = requestStatus(r)
   return (
-    <div className="flex flex-wrap items-center gap-4 px-5 py-3.5">
+    <div className="flex flex-wrap items-center gap-4 px-5 py-3.5 idp:min-h-13 idp:py-2">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground"><Monitor className="size-4" /></span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-foreground">{r.device}</p>
-        <p className="truncate text-xs text-muted-foreground">{r.os} · {r.user}</p>
-        <p className="text-xs text-muted-foreground">Asked {formatDateTime(r.at)}</p>
+        <p className="truncate text-xs text-muted-foreground idp:text-[13px] idp:text-text-tertiary">{r.os} · {r.user}</p>
+        <p className="text-xs text-muted-foreground idp:text-[13px] idp:text-text-tertiary">Asked {formatDateTime(r.at)}</p>
       </div>
       {r.status === 'pending' ? (
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => onboardingActions.reject(r.id)}>Reject</Button>
-          <Button size="sm" onClick={() => onboardingActions.approve(r.id)}>Approve</Button>
+          <Button variant={idp ? 'ghost' : 'outline'} size="sm" onClick={() => onboardingActions.reject(r.id)}>Reject</Button>
+          {/* Under IDP the page keeps one solid button, so Approve is the outline one. */}
+          <Button variant={idp ? 'outline' : 'default'} size="sm" onClick={() => onboardingActions.approve(r.id)}>Approve</Button>
         </div>
       ) : (
         <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><StatusDot className={st.dot} />{st.label}</span>
