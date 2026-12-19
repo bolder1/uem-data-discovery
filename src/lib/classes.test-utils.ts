@@ -25,3 +25,6 @@ export const withoutIdp = (cls: string[]) => cls.filter((c) => !c.includes('idp:
 
 /** Only the classes that apply under the IDP look. */
 export const idpOnly = (cls: string[]) => cls.filter((c) => c.includes('idp:'))
+
+/** Markup as the Current look sees it: every idp: class removed. */
+export const currentMarkup = (html: string) => html.replace(/ ?idp:[^\s"]+/g, '').replace(/class=" /g, 'class="')
