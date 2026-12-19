@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { daysSinceCheckIn, inventory } from '@/data/deviceInventory'
 import { diffConfig } from './diff'
-import { decideRequest, demoDeviceId, latestVersion, loadPortal, pendingApprovalCount, portalDevices, publish, seedPortal, serializePortal, syncDevice } from './state'
+import { decideRequest, demoDeviceId, latestVersion, loadPortal, pendingApprovalCount, portalDevices, publish, seedPortal, serializePortal, submitRequest, syncDevice } from './state'
 
 describe('portal state', () => {
   it('falls back to the seed on unreadable storage', () => {
@@ -75,5 +75,15 @@ describe('portal state', () => {
     const p = portalDevices(seedPortal()).find((x) => x.id === d.id)!
     const days = (Date.now() - new Date(p.lastSync).getTime()) / 86_400_000
     expect(Math.abs(days - daysSinceCheckIn(d))).toBeLessThan(0.01)
+  })
+
+  it('approves a new request on arrival when approval is off', () => {
+    const s0 = seedPortal()
+    const deviceId = portalDevices(s0)[0].id
+    const r = { appName: 'Figma', inCatalog: false, answers: {}, fields: [], deviceId }
+    expect(submitRequest(s0, 'r-new', r).requests[0].status).toBe('pending')
+    const auto = submitRequest(s0, 'r-new', r, { autoApprove: true }).requests[0]
+    expect(auto.status).toBe('approved')
+    expect(auto.decidedBy).toBe('Settings')
   })
 })

@@ -2,6 +2,7 @@
 // over the pure functions in state.ts. Saved under uem.portal and kept in step across tabs.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { AppRequest, FormField, ManagedDevice, PortalConfig, PublishedVersion } from './types'
+import { useSetting } from '@/proposed/settings/settingsContext'
 import * as P from './state'
 
 interface Store extends Omit<P.PortalState, 'syncs'> {
@@ -31,6 +32,8 @@ function read(): P.PortalState {
 
 export function PortalProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<P.PortalState>(read)
+  // Settings › Self-service portal › Approval required.
+  const approvalRequired = useSetting<boolean>('approvalRequired')
 
   useEffect(() => {
     try {
@@ -65,9 +68,9 @@ export function PortalProvider({ children }: { children: ReactNode }) {
   )
   const submitRequest: Store['submitRequest'] = useCallback((r) => {
     const id = `r-${1043 + Math.floor(Math.random() * 900)}`
-    setState((s) => P.submitRequest(s, id, r))
+    setState((s) => P.submitRequest(s, id, r, { autoApprove: !approvalRequired }))
     return id
-  }, [])
+  }, [approvalRequired])
   const decideRequest: Store['decideRequest'] = useCallback((id, status, note, who, opts) => setState((s) => P.decideRequest(s, id, status, note, who, opts)), [])
   const withdrawRequest = useCallback((id: string, who: string) => setState((s) => P.withdrawRequest(s, id, who)), [])
   const resetDemo = useCallback(() => setState(P.seedPortal()), [])

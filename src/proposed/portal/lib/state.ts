@@ -133,10 +133,13 @@ export function submitRequest(
   s: PortalState,
   id: string,
   r: { appName: string; inCatalog: boolean; answers: AppRequest['answers']; fields: FormField[]; deviceId: string },
+  /** Settings › Self-service portal › Approval required is off: approve on arrival. */
+  opts?: { autoApprove?: boolean },
 ): PortalState {
   const device = portalDevices(s).find((d) => d.id === r.deviceId)
   const req: AppRequest = { id, appName: r.appName, inCatalog: r.inCatalog, answers: r.answers, fieldsSnapshot: r.fields, deviceId: r.deviceId, status: 'pending', createdAt: new Date().toISOString() }
-  return { ...s, requests: [req, ...s.requests], audit: [entry(`Requested ${r.appName} (${id})`, device?.user ?? 'User'), ...s.audit] }
+  const next = { ...s, requests: [req, ...s.requests], audit: [entry(`Requested ${r.appName} (${id})`, device?.user ?? 'User'), ...s.audit] }
+  return opts?.autoApprove ? decideRequest(next, id, 'approved', 'Approval is off in Settings', 'Settings') : next
 }
 
 /** Approve or deny once. A request that is already decided or withdrawn returns the state unchanged. */

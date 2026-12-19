@@ -12,21 +12,34 @@ import { ProposedTopbar } from "./ProposedTopbar";
 import { SearchDialog } from "../search/SearchDialog";
 import { useAppliedAppearance } from "../appearance/appearance";
 import { PortalProvider } from "../portal/lib/store";
+import { SettingsProvider } from "../settings/SettingsProvider";
+import { useSetting } from "../settings/settingsContext";
 
 const NONE: HiddenSections = new Set();
+const NO_PORTAL: HiddenSections = new Set(["portal"]);
 
 /** The Proposed console's frame: same geometry as Today's AppShell, its own rail and top bar. */
 export function ProposedShell() {
+  return (
+    <SettingsProvider>
+      <PortalProvider>
+        <ShellFrame />
+      </PortalProvider>
+    </SettingsProvider>
+  );
+}
+
+function ShellFrame() {
   useAppliedAppearance();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const wide = useMatches().some(
     (m) => (m.handle as { wide?: boolean } | undefined)?.wide,
   );
-  const hidden = NONE;
+  // Settings › Self-service portal off: its pages leave the rail.
+  const hidden = useSetting<boolean>("enablePortal") ? NONE : NO_PORTAL;
 
   return (
-    <PortalProvider>
       <div
         className="flex h-svh overflow-hidden bg-background"
         data-console="proposed"
@@ -64,6 +77,5 @@ export function ProposedShell() {
         </div>
         <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
       </div>
-    </PortalProvider>
   );
 }
