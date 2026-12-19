@@ -243,14 +243,34 @@ export function Enrollment() {
         }
       />
 
-      {welcomeOpen && (
+      {welcomeOpen && idp && (
+        <div role="status">
+          <Callout tone="info">
+            <div className="flex items-center gap-3">
+              <p className="flex-1">You’re set. Enroll one {label} device to see your console fill in.</p>
+              <Button variant="ghost" size="icon" className="size-7" aria-label="Dismiss" onClick={() => setWelcomeOpen(false)}><X className="size-4" /></Button>
+            </div>
+          </Callout>
+        </div>
+      )}
+      {welcomeOpen && !idp && (
         <div role="status" className="flex items-center gap-3 rounded-xl border border-brand/30 bg-brand/5 px-4 py-2.5 text-sm">
           <p className="flex-1">You’re set. Enroll one {label} device to see your console fill in.</p>
           <Button variant="ghost" size="icon" className="size-7" aria-label="Dismiss" onClick={() => setWelcomeOpen(false)}><X className="size-4" /></Button>
         </div>
       )}
 
-      {sent && (
+      {sent && idp && (
+        <div role="status">
+          <Callout tone="neutral">
+            <span className="flex flex-wrap items-center gap-3">
+              <span>Invite sent to <span className="font-medium">{sent.to}</span>.</span>
+              <AuditStamp at={sent.at} by="gautam" />
+            </span>
+          </Callout>
+        </div>
+      )}
+      {sent && !idp && (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm">
           <span>Invite sent to <span className="font-medium">{sent.to}</span>.</span>
           <AuditStamp at={sent.at} by="gautam" />
@@ -300,30 +320,30 @@ export function Enrollment() {
 
       {newTenant ? (
         <Card className="gap-0 py-0">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3">
-            <h2 className="text-sm font-semibold">Requests{waiting > 0 && <span className="ml-2 font-normal text-muted-foreground">{waiting} waiting</span>}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3 idp:border-border-subtle">
+            <h2 className="text-sm font-semibold idp:text-base">Requests{waiting > 0 && <span className="ml-2 font-normal text-muted-foreground">{waiting} waiting</span>}</h2>
             <SimulateButton onClick={onboardingActions.simulateRequest}>a PC enters the key</SimulateButton>
           </div>
           {requests.length ? (
-            <div className="divide-y">{requests.map((r) => <RequestRow key={r.id} r={r} />)}</div>
+            <div className="divide-y idp:divide-border-subtle">{requests.map((r) => <RequestRow key={r.id} r={r} />)}</div>
           ) : (
             <p className="px-5 py-4 text-sm text-muted-foreground">A PC shows up here after it enters the key.</p>
           )}
         </Card>
       ) : (
         <Card className="gap-0 py-0">
-          <div className="flex items-center justify-between gap-3 border-b px-5 py-3">
-            <h2 className="text-sm font-semibold">Recently enrolled</h2>
+          <div className="flex items-center justify-between gap-3 border-b px-5 py-3 idp:border-border-subtle">
+            <h2 className="text-sm font-semibold idp:text-base">Recently enrolled</h2>
             {recent.length > 0 && <Link to="/devices" className="text-sm text-muted-foreground hover:text-foreground">All devices</Link>}
           </div>
-          <ul className="divide-y">
+          <ul className="divide-y idp:divide-border-subtle">
             {recent.map((d) => (
               <li key={d.id}>
-                <Link to={`/devices/${d.id}`} className="flex items-center gap-3 px-5 py-2.5 text-sm transition-colors hover:bg-muted/40">
+                <Link to={`/devices/${d.id}`} className="flex items-center gap-3 px-5 py-2.5 text-sm transition-colors hover:bg-muted/40 idp:min-h-13 idp:py-1.5">
                   <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground"><MonitorSmartphone className="size-4" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{d.name}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{d.platform} · {d.owner?.name ?? 'No assigned user'}</span>
+                    <span className="block truncate text-xs text-muted-foreground idp:text-[13px] idp:text-text-tertiary">{d.platform} · {d.owner?.name ?? 'No assigned user'}</span>
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{formatDate(d.enrolledAt)}</span>
                 </Link>
@@ -344,7 +364,9 @@ export function Enrollment() {
           <form onSubmit={(e) => { e.preventDefault(); if (invitee.trim()) sendInvite() }} className="space-y-2">
             <Label htmlFor="invitee">Email or phone number</Label>
             <Input id="invitee" autoFocus value={invitee} onChange={(e) => setInvitee(e.target.value)} placeholder="name@acme.com or +91 98765 43210" />
-            {blocked && req && <p className="text-xs text-warning-800">Finish “{stepTitle(req)}” first. The link won’t work until then.</p>}
+            {blocked && req && (idp
+              ? <Callout tone="notice">Finish “{stepTitle(req)}” first. The link won’t work until then.</Callout>
+              : <p className="text-xs text-warning-800">Finish “{stepTitle(req)}” first. The link won’t work until then.</p>)}
             <DialogFooter className="pt-4">
               <Button type="button" variant="ghost" onClick={() => setInviteOpen(false)}>Cancel</Button>
               <Button type="submit" disabled={!invitee.trim() || blocked}>Send invite</Button>

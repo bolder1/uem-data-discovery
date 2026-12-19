@@ -50,4 +50,21 @@ describe('Enroll devices — IDP look', () => {
     expect(h).toMatch(/href="\/getting-started"[^>]*>Set it up/)
     expect(h).not.toContain('<ol')
   })
+  it('turns the welcome banner into an info Callout that can be dismissed', () => {
+    const h = html('/?platform=windows&from=welcome', { idp: true })
+    expect(h).toMatch(/class="[^"]*bg-primary\/5 text-foreground[^"]*"[^]*You’re set\./)
+    expect(h).toMatch(/aria-label="Dismiss"/)
+  })
+  it('lists recently enrolled devices in 52px rows with quiet meta', () => {
+    const h = html('/?platform=windows', { idp: true })
+    expect(h).toMatch(/<ul class="[^"]*idp:divide-border-subtle[^"]*"><li><a[^>]*class="[^"]*idp:min-h-13 idp:py-1\.5/)
+    expect(h).toMatch(/idp:text-\[13px\] idp:text-text-tertiary">iPadOS · /)
+  })
+  it('gives Requests the same heading as Recently enrolled', () => {
+    const title = (h: string, t: string) => h.match(new RegExp(`<h2 class="([^"]*)">${t}`))?.[1]
+    const a = title(html('/?platform=windows', { idp: true }), 'Recently enrolled')
+    const b = title(html('/?platform=windows', { idp: true, empty: true }), 'Requests')
+    expect(a).toContain('idp:')
+    expect(b).toBe(a)
+  })
 })
