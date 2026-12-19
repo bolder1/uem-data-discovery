@@ -16,6 +16,10 @@ export const IDP_FIELD = `idp:shadow-none idp:hover:border-border-strong idp:pla
 export const IDP_FILTER_TILE = 'idp:flex-col idp:items-start idp:justify-start idp:gap-1 idp:rounded-xl idp:border-border idp:bg-card idp:px-5 idp:py-4 idp:hover:border-foreground/20'
 /** The chosen filter tile: brand edge and tint, kept on hover. */
 export const IDP_FILTER_TILE_ON = 'idp:border-brand idp:bg-brand-50 idp:hover:border-brand'
+/** A chosen answer or option (onboarding tiles, starter policies): brand edge and tint, no double ring. */
+export const IDP_CHOICE_ON = 'idp:border-brand idp:bg-brand-50 idp:shadow-none'
+/** An unchosen answer or option: a quiet border on hover. */
+export const IDP_CHOICE_OFF = 'idp:hover:border-foreground/20'
 /** A tile's label: 14px, tertiary grey. */
 export const IDP_TILE_LABEL = 'idp:text-sm idp:font-normal idp:text-text-tertiary'
 /** A tile's number: 28px, in the text colour whatever tone the Current look gives it. */

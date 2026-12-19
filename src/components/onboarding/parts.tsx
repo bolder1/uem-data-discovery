@@ -12,12 +12,13 @@ import { TOKEN_KEY, type EnrollRequest } from '@/lib/onboarding'
 import { requestStatus } from './meta'
 import { onboardingActions } from '@/lib/useOnboarding'
 import { useIsIdp } from '@/lib/look'
+import { IDP_CHOICE_OFF, IDP_CHOICE_ON, IDP_FOCUS } from '@/components/ui/look'
 
 /** Full-screen frame for the first-time screens: brand, an optional right-side action, centred content. */
 export function OnboardingFrame({ aside, children, wide }: { aside?: ReactNode; children: ReactNode; wide?: boolean }) {
   return (
     <div className="flex min-h-svh flex-col bg-background">
-      <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card px-6">
+      <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card px-6 idp:h-13 idp:border-border-subtle">
         <Link to="/home" className="flex items-center gap-2.5" aria-label="miniOrange Endpoint Defence">
           <span className="flex size-9 items-center justify-center rounded-lg bg-brand text-brand-foreground"><ShieldHalf className="size-5" /></span>
           <span className="leading-tight">
@@ -75,6 +76,7 @@ export function ChoiceTile({ on, onClick, icon: Icon, media, label, detail, mode
         'group flex items-center gap-3 rounded-xl border text-left transition-[border-color,background-color,box-shadow] duration-150',
         compact ? 'px-3.5 py-3' : 'p-4',
         on ? 'border-brand bg-brand/5 shadow-[0_0_0_1px_hsl(var(--brand))]' : 'border-border bg-card hover:border-foreground/25',
+        on ? IDP_CHOICE_ON : IDP_CHOICE_OFF, IDP_FOCUS,
       )}
     >
       {stack ? (
@@ -108,12 +110,12 @@ export function TokenKey() {
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
-        <code className="flex h-10 flex-1 items-center rounded-lg border bg-secondary/50 px-3 font-mono text-sm tracking-wider text-foreground">{TOKEN_KEY}</code>
+        <code className="flex h-10 flex-1 items-center rounded-lg border bg-secondary/50 px-3 font-mono text-sm tracking-wider text-foreground idp:rounded-md idp:bg-muted">{TOKEN_KEY}</code>
         <Button variant="outline" onClick={copy} aria-label="Copy token key">
           {copied ? <Check className="size-4" /> : <Copy className="size-4" />}{copied ? 'Copied' : 'Copy'}
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">Anyone with this key can ask to enroll a PC. Nothing gets in until you approve it.</p>
+      <p className="text-xs text-muted-foreground idp:text-text-tertiary">Anyone with this key can ask to enroll a PC. Nothing gets in until you approve it.</p>
     </div>
   )
 }
