@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { PageHeader, type Crumb } from './PageHeader'
+import { backCrumb } from './crumbs'
 
 const look = vi.hoisted(() => ({ idp: false }))
 vi.mock('@/lib/look', async (orig) => ({ ...(await orig<typeof import('@/lib/look')>()), useIsIdp: () => look.idp }))
@@ -28,7 +29,6 @@ describe('PageHeader — Current look is pinned', () => {
 
 describe('backCrumb', () => {
   it('is the last crumb with a link, or nothing', async () => {
-    const { backCrumb } = await import('./crumbs')
     expect(backCrumb(undefined)).toBeUndefined()
     expect(backCrumb([])).toBeUndefined()
     expect(backCrumb(CASES['top level'])).toBeUndefined()

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { ShieldCheck } from 'lucide-react'
 import { EmptyState } from './EmptyState'
+import { NoMatches } from './NoMatches'
 import { rootClasses, withoutIdp } from '@/lib/classes.test-utils'
 
 const el = <EmptyState icon={ShieldCheck} title="No policies yet" description="Create one." action={<button>Create</button>} />
@@ -27,7 +28,6 @@ describe('EmptyState — IDP look', () => {
 
 describe('NoMatches', () => {
   const text = async (props: { query?: string; filtered?: boolean }) => {
-    const { NoMatches } = await import('./NoMatches')
     return renderToStaticMarkup(<NoMatches noun="policies" onClear={() => {}} {...props} />).replace(/<[^>]+>/g, '|')
   }
   it('names the search when there is one', async () => {

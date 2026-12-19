@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { PageBar, RowMenu } from '@/components/common'
+import { BulkBar, PageBar, Pager, RowMenu } from '@/components/common'
 
 describe('PageBar', () => {
   it('puts the left group before the right group in one wrapping bar', () => {
@@ -23,7 +23,6 @@ describe('RowMenu', () => {
 
 describe('Pager', () => {
   it('shows rows per page, the range and the current page', async () => {
-    const { Pager } = await import('@/components/common')
     const h = renderToStaticMarkup(<Pager page={1} pages={6} size={25} total={140} onPage={() => {}} onSize={() => {}} />)
     expect(h).toContain('Rows per page')
     expect(h).toContain('1–25 of 140')
@@ -36,11 +35,9 @@ describe('Pager', () => {
 describe('BulkBar', () => {
   const actions = [{ label: 'Turn on', onClick: () => {} }, { label: 'Turn off', onClick: () => {} }, { label: 'Delete', onClick: () => {}, danger: true }]
   it('renders nothing when nothing is selected', async () => {
-    const { BulkBar } = await import('@/components/common')
     expect(renderToStaticMarkup(<BulkBar count={0} actions={actions} onClear={() => {}} />)).toBe('')
   })
   it('shows the count, the actions in order and a clear button', async () => {
-    const { BulkBar } = await import('@/components/common')
     const h = renderToStaticMarkup(<BulkBar count={2} actions={actions} onClear={() => {}} />)
     expect(h).toContain('role="region"')
     expect(h).toContain('aria-label="Bulk actions"')
