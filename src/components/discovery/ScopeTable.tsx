@@ -9,17 +9,18 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
+import { IDP_PILL } from '@/components/ui/look'
 import { formatBytes, formatDateTime } from '@/lib/format'
 import type { Scope } from '@/types'
 
 export function ExposurePill({ public: isPublic }: { public: boolean }) {
   return isPublic ? (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-warning-200 bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-700">
+    <span data-slot="pill" className={`inline-flex items-center gap-1.5 rounded-full border border-warning-200 bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-700 ${IDP_PILL}`}>
       <Globe className="size-3" />
       Public
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
+    <span data-slot="pill" className={`inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600 ${IDP_PILL}`}>
       <Lock className="size-3" />
       Private
     </span>

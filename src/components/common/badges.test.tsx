@@ -31,3 +31,22 @@ describe('pills and badges — Current look is pinned', () => {
     expect(withoutIdp(outer(el))).toMatchSnapshot()
   })
 })
+
+describe('pills and badges — IDP look', () => {
+  it.each(pills)('%s takes the IDP pill shape: 6px corners, no visible border', (_, el) => {
+    expect(outer(el)).toEqual(expect.arrayContaining(['idp:rounded-md', 'idp:border-transparent']))
+    expect(renderToStaticMarkup(el)).toMatch(/^<[^>]*data-slot="pill"/)
+  })
+  it('hides the status dot inside a pill under IDP', () => {
+    expect(outer(<StatusDot />)).toContain('idp:in-data-[slot=pill]:hidden')
+  })
+  it('keeps inline status (no pill) out of the pill slot, so its dot stays', () => {
+    expect(renderToStaticMarkup(<ConnectionStatusBadge status="connected" />)).not.toContain('data-slot="pill"')
+  })
+  it('gives Badge 6px corners and a grey secondary', () => {
+    expect(outer(<Badge>x</Badge>)).toContain('idp:rounded-md')
+    expect(idpOnly(outer(<Badge variant="secondary">x</Badge>))).toEqual(
+      expect.arrayContaining(['idp:bg-accent', 'idp:text-muted-foreground']),
+    )
+  })
+})

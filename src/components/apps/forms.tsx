@@ -44,6 +44,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
+import { IDP_PILL } from '@/components/ui/look'
 import {
   appStoreCatalog,
   attributeInfo,
@@ -102,7 +103,7 @@ const pillTone = {
 /** Status = dot + label, in the same pill shape as ConnectionStatusBadge. */
 export function StatusPill({ tone, children }: { tone: keyof typeof pillTone; children: React.ReactNode }) {
   return (
-    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium', pillTone[tone].badge)}>
+    <span data-slot="pill" className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium', pillTone[tone].badge, IDP_PILL)}>
       <StatusDot className={pillTone[tone].dot} />
       {children}
     </span>
