@@ -119,6 +119,10 @@ describe('Guided setup — IDP look', () => {
     expect(h).toMatch(new RegExp(`aria-pressed="true" class="[^"]*${IDP_CHOICE_ON}`))
     expect(h).toMatch(new RegExp(`aria-pressed="false" class="[^"]*${IDP_CHOICE_OFF.replace('/', '\\/')}`))
   })
+  it('marks "Downloaded" with a brand dot, not green (the done check is the only green)', () => {
+    const h = setup(STATES.downloaded, { idp: true, step: 0 })
+    expect(h).toMatch(/<span class="[^"]*bg-success-500[^"]*idp:bg-brand[^"]*"[^>]*><\/span>Downloaded/)
+  })
   it('keeps the done check green', () => {
     expect(setup(STATES.done, { idp: true })).toMatch(/<svg[^>]*class="lucide lucide-circle-check [^"]*text-success-600/)
   })

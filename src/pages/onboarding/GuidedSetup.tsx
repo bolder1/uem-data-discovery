@@ -99,7 +99,7 @@ export function GuidedSetup({ initialStep }: { initialStep?: number } = {}) {
               <Button variant={s.agentDownloaded ? 'outline' : 'default'} onClick={onboardingActions.download}>
                 <Download className="size-4" />{s.agentDownloaded ? 'Download again' : 'Download for Windows (.msi)'}
               </Button>
-              {s.agentDownloaded && <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"><StatusDot className="bg-success-500" />Downloaded</span>}
+              {s.agentDownloaded && <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"><StatusDot className="bg-success-500 idp:bg-brand" />Downloaded</span>}
             </div>
             {bulk && (
               <p className="text-sm text-muted-foreground">Rolling out to many PCs? After this first one, use the install package in Settings › Agent deployment.</p>
