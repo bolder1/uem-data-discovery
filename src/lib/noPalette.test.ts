@@ -18,15 +18,19 @@ function sources(dir: string): string[] {
   })
 }
 
+// Read every file once: the three checks share it (re-reading per check timed out on a busy machine).
+let files: [string, string][] | undefined
+const contents = () => (files ??= sources(SRC).map((f) => [f, readFileSync(f, 'utf8')]))
+
 function offenders(pattern: RegExp): string[] {
-  return sources(SRC).flatMap((file) =>
-    [...readFileSync(file, 'utf8').matchAll(pattern)].map((m) => `${file.slice(SRC.length)}: ${m[0]}`),
+  return contents().flatMap(([file, text]) =>
+    [...text.matchAll(pattern)].map((m) => `${file.slice(SRC.length)}: ${m[0]}`),
   )
 }
 
 const PALETTE = /\b[a-z]+(?:-[a-z]+)*-(?:emerald|amber|red|slate|blue|green|yellow|zinc|neutral|stone|lime|sky|indigo|purple|pink)-\d{2,3}\b/g
 
-describe('no raw palette classes', () => {
+describe('no raw palette classes', { timeout: 30_000 }, () => {
   it('uses semantic colour tokens instead of Tailwind palette families', () => {
     expect(offenders(PALETTE)).toEqual([])
   })
