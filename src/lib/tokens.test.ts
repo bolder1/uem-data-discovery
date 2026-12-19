@@ -52,3 +52,11 @@ describe('index.css look tokens', () => {
     expect(css).toMatch(/--color-focus-halo:\s*var\(--focus-halo\)/)
   })
 })
+
+describe('text-secondary token', () => {
+  it('exists in both looks and maps to a Tailwind colour (finished step labels, Note body use it)', () => {
+    expect(css).toMatch(/--color-text-secondary:\s*var\(--text-secondary\)/)
+    expect(css.match(/--text-secondary:\s*[^;]+;/g)?.length).toBe(2)
+    expect(css).toMatch(/--text-secondary:\s*#495057;/)
+  })
+})

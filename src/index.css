@@ -76,7 +76,7 @@
   --selected: hsl(214 95% 96%); --selected-border: hsl(214 32% 91%); --selected-foreground: hsl(221 83% 41%);
   --surface-inset: hsl(210 40% 96%);
   --brand-hover: oklch(48.8% 0.243 264.376); --brand-active: oklch(42.4% 0.199 265.638);
-  --text-tertiary: hsl(215 16% 47%); --text-placeholder: hsl(215 16% 47%);
+  --text-secondary: hsl(215 19% 35%); --text-tertiary: hsl(215 16% 47%); --text-placeholder: hsl(215 16% 47%);
   --border-subtle: hsl(214 32% 91%); --border-strong: hsl(214 32% 91%);
   --focus-halo: hsl(221 83% 53% / 0.5);
   --look-font: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -144,7 +144,7 @@
   --color-severity-high: var(--severity-high);
   --color-selected: var(--selected); --color-selected-border: var(--selected-border); --color-selected-foreground: var(--selected-foreground);
   --color-surface-inset: var(--surface-inset); --color-brand-hover: var(--brand-hover); --color-brand-active: var(--brand-active); --color-focus-halo: var(--focus-halo);
-  --color-text-tertiary: var(--text-tertiary); --color-text-placeholder: var(--text-placeholder);
+  --color-text-secondary: var(--text-secondary); --color-text-tertiary: var(--text-tertiary); --color-text-placeholder: var(--text-placeholder);
   --color-border-subtle: var(--border-subtle); --color-border-strong: var(--border-strong);
   /* Named sizes with no line-height companion: like text-[11px], they set font-size only. */
   --text-2xs: var(--fs-2xs); --text-3xs: var(--fs-3xs);
@@ -210,7 +210,7 @@
   --severity-high: #fd7e14; /* builder's call: kept distinct from Critical and Medium */
   --selected: #eff6ff; --selected-border: #bfdbfe; --selected-foreground: #1d4ed8;
   --surface-inset: #f1f3f5; --brand-hover: #1d4ed8; --brand-active: #1e40af;
-  --text-tertiary: #5c636a; --text-placeholder: #6c757d;
+  --text-secondary: #495057; --text-tertiary: #5c636a; --text-placeholder: #6c757d;
   --border-subtle: #eef0f2; --border-strong: #ced4da;
   --focus-halo: rgba(37, 99, 235, 0.2);
   --look-font: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
