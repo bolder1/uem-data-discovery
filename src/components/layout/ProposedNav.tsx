@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { NAV_ACTIVE_CLASS } from './shell-classes'
 
 interface NavChild {
   label: string
@@ -116,7 +117,7 @@ function Group({ group, active, onNavigate }: { group: NavGroup; active?: string
         to={group.to!}
         onClick={onNavigate}
         aria-current={holdsActive ? 'page' : undefined}
-        className={cn(rowBase, holdsActive ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-sidebar-hover')}
+        className={cn(rowBase, holdsActive ? NAV_ACTIVE_CLASS : 'text-sidebar-foreground hover:bg-sidebar-hover')}
       >
         <Icon className={cn('size-4 shrink-0', !holdsActive && 'text-sidebar-muted')} />
         <span className="truncate">{group.label}</span>
@@ -148,7 +149,7 @@ function Group({ group, active, onNavigate }: { group: NavGroup; active?: string
                 className={cn(
                   rowBase,
                   'py-1.5 pl-9',
-                  c.to === active ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-sidebar-hover',
+                  c.to === active ? NAV_ACTIVE_CLASS : 'text-sidebar-foreground hover:bg-sidebar-hover',
                 )}
               >
                 <span className="truncate">{c.label}</span>

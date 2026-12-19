@@ -1,0 +1,5 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`EmptyState — Current look is pinned > icon tile 1`] = `"mb-4 flex size-12 items-center justify-center rounded-xl bg-secondary text-muted-foreground"`;
+
+exports[`EmptyState — Current look is pinned > root 1`] = `"flex flex-col items-center justify-center rounded-xl border border-dashed bg-card/50 px-6 py-16 text-center"`;

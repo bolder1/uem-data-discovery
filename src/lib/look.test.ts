@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyLook, effectiveLook } from './look'
+import { applyLook, effectiveLook, isIdp } from './look'
 
 /** The two DOM calls applyLook makes, recorded on a plain map (tests run in node, no DOM). */
 function fakeRoot() {
@@ -30,5 +30,13 @@ describe('applyLook', () => {
     expect(root.attrs.get('data-look')).toBe('idp')
     applyLook(root, 'current')
     expect(root.attrs.has('data-look')).toBe(false)
+  })
+})
+
+describe('isIdp', () => {
+  it('is true only for the IDP look with the Proposed nav', async () => {
+    expect(isIdp('idp', 'proposed')).toBe(true)
+    expect(isIdp('idp', 'current')).toBe(false)
+    expect(isIdp('current', 'proposed')).toBe(false)
   })
 })
