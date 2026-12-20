@@ -80,7 +80,7 @@ function IconChip({ id, kind }: { id: string; kind: 'file' | 'class' }) {
 export function StatusPill({ status }: { status: FindingStatus }) {
   if (status === 'acknowledged') {
     return (
-      <span data-slot="pill" className={`inline-flex items-center gap-1 rounded-full bg-success-50 px-2 py-0.5 text-xs font-medium text-success-700 ${IDP_PILL}`}>
+      <span data-slot="pill" className={`inline-flex items-center gap-1 rounded-full bg-success-50 px-2 py-0.5 text-xs font-medium text-success-700 ${IDP_PILL} idp:bg-brand-50 idp:text-brand-700`}>
         <Check className="size-3" />
         Acknowledged
       </span>
@@ -342,7 +342,7 @@ export function ScopeTable({
   return (
     <Table>
       <TableHeader>
-        <TableRow className="bg-secondary/40 hover:bg-secondary/40">
+        <TableRow className="bg-secondary/40 hover:bg-secondary/40 idp:bg-muted idp:hover:bg-muted">
           <TableHead>{noun}</TableHead>
           <TableHead>Objects</TableHead>
           <TableHead>Sensitive</TableHead>
@@ -455,7 +455,7 @@ export function FindingsTable({
   return (
     <Table>
       <TableHeader>
-        <TableRow className="bg-secondary/40 hover:bg-secondary/40">
+        <TableRow className="bg-secondary/40 hover:bg-secondary/40 idp:bg-muted idp:hover:bg-muted">
           <TableHead>File</TableHead>
           <TableHead>Type</TableHead>
           <TableHead>Classifications</TableHead>
