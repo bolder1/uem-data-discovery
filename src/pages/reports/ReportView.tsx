@@ -12,9 +12,11 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { EmptyState, PageHeader, StatusDot, SummaryCard } from '@/components/common'
+import { EmptyState, PageHeader, Pager as ListPager, PagerStack, StatusDot, SummaryCard } from '@/components/common'
 import { cn } from '@/lib/utils'
 import { useEmptyTenant } from '@/lib/designVariant'
+import { useIsIdp } from '@/lib/look'
+import { usePaging } from '@/lib/paging'
 import { formatBytes, formatDateTime } from '@/lib/format'
 import { HEALTH_META, checkInLabel, daysSinceCheckIn, deviceHealth, healthOrder, inventory, isOffline, type InventoryDevice } from '@/data/deviceInventory'
 import { incidentSources, seedIncidents, deviceName, type Severity } from '@/data/incidents'
@@ -26,8 +28,12 @@ import { benchmarkControls, reportById, type ReportDef } from '@/data/reports'
 const brandIcon = 'bg-brand/10 text-brand'
 const MAX_ROWS = 25
 
-const RISK_DOT: Record<AppRisk, string> = { Critical: 'bg-danger-600', High: 'bg-severity-high', Medium: 'bg-warning-400', Low: 'bg-success-500' }
-const SEVERITY_DOT: Record<Severity, string> = { Critical: 'bg-danger-500', High: 'bg-severity-high', Medium: 'bg-warning-500', Low: 'bg-gray-400' }
+// IDP: red only for Critical and failures; the other levels are a grey scale (the word carries the level), as on Cloud apps.
+const RISK_DOT: Record<AppRisk, string> = { Critical: 'bg-danger-600', High: 'bg-severity-high idp:bg-gray-500', Medium: 'bg-warning-400 idp:bg-gray-400', Low: 'bg-success-500 idp:bg-gray-300' }
+const SEVERITY_DOT: Record<Severity, string> = { Critical: 'bg-danger-500', High: 'bg-severity-high idp:bg-gray-500', Medium: 'bg-warning-500 idp:bg-gray-400', Low: 'bg-gray-400 idp:bg-gray-300' }
+/** The IDP colour for a dot no map above sets: success turns brand, warnings grey; red stays. */
+const IDP_DOT: Record<string, string> = { 'bg-success-500': 'idp:bg-brand', 'bg-warning-400': 'idp:bg-gray-400', 'bg-warning-500': 'idp:bg-gray-500' }
+const withIdp = (cls: string) => (cls.includes('idp:') || !IDP_DOT[cls] ? cls : `${cls} ${IDP_DOT[cls]}`)
 const SEV_ORDER: Severity[] = ['Critical', 'High', 'Medium', 'Low']
 const RISK_ORDER: AppRisk[] = ['Critical', 'High', 'Medium', 'Low']
 
@@ -40,7 +46,7 @@ interface ReportData {
 }
 
 const dot = (cls: string, label: ReactNode) => (
-  <span className="inline-flex items-center gap-1.5 text-xs font-medium"><StatusDot className={cls} />{label}</span>
+  <span className="inline-flex items-center gap-1.5 text-xs font-medium"><StatusDot className={withIdp(cls)} />{label}</span>
 )
 const muted = (v: ReactNode) => <span className="text-muted-foreground">{v}</span>
 const num = (v: ReactNode) => <span className="tabular-nums">{v}</span>
@@ -257,7 +263,7 @@ function build(id: string): ReportData | undefined {
             cells: [
               <Link key="a" to={`/cloud-apps?q=${encodeURIComponent(a.name)}`} className="font-medium text-foreground hover:underline">{a.name}</Link>,
               muted(a.category), dot(RISK_DOT[a.risk], a.risk), num(a.users), num(mb(a.uploadedMb)),
-              dot(a.decision === 'Blocked' ? 'bg-danger-600' : 'bg-gray-400', a.decision),
+              dot(a.decision === 'Blocked' ? 'bg-danger-600 idp:bg-foreground' : 'bg-gray-400', a.decision),
             ],
           })),
         },
@@ -281,7 +287,7 @@ function build(id: string): ReportData | undefined {
             key: a.id,
             cells: [
               <span key="a" className="font-medium">{a.name}</span>, num(mb(a.uploadedMb)), num(pct(a.uploadedMb, total)), num(a.users),
-              dot(a.decision === 'Sanctioned' ? 'bg-success-500' : a.decision === 'Blocked' ? 'bg-danger-600' : 'bg-gray-400', a.decision),
+              dot(a.decision === 'Sanctioned' ? 'bg-success-500' : a.decision === 'Blocked' ? 'bg-danger-600 idp:bg-foreground' : 'bg-gray-400', a.decision),
             ],
           })),
         },
@@ -321,16 +327,16 @@ function build(id: string): ReportData | undefined {
 function BarChart({ title, bars, format = String }: ReportData['chart']) {
   const max = Math.max(1, ...bars.map((b) => b.value))
   return (
-    <Card className="gap-0 p-5">
+    <Card className="gap-0 p-5 idp:shadow-none">
       <h2 className="text-sm font-semibold">{title}</h2>
       <ul className="mt-4 space-y-2.5">
         {bars.map((b) => (
           <li key={b.label} className="grid grid-cols-[minmax(6rem,12rem)_1fr_4.5rem] items-center gap-3 text-sm">
             <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
-              {b.dot && <StatusDot className={b.dot} />}<span className="truncate">{b.label}</span>
+              {b.dot && <StatusDot className={withIdp(b.dot)} />}<span className="truncate">{b.label}</span>
             </span>
             <span className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden>
-              <span className={cn('block h-full rounded-full', b.dot ?? 'bg-brand')} style={{ width: `${(b.value / max) * 100}%` }} />
+              <span className={cn('block h-full rounded-full', b.dot ? withIdp(b.dot) : 'bg-brand')} style={{ width: `${(b.value / max) * 100}%` }} />
             </span>
             <span className="tabular-nums text-foreground">{format(b.value)}</span>
           </li>
@@ -345,6 +351,9 @@ export function ReportView() {
   const newTenant = useEmptyTenant()
   const report: ReportDef | undefined = reportById(reportId)
   const data = report ? build(report.id) : undefined
+  const idp = useIsIdp()
+  // IDP pages the table at 25; today's look stops at 25 with a Showing line.
+  const paging = usePaging(data?.table.rows.length ?? 0, { resetKey: reportId ?? '' })
 
   if (!report || !data) {
     return (
@@ -356,7 +365,7 @@ export function ReportView() {
     )
   }
 
-  const shown = data.table.rows.slice(0, MAX_ROWS)
+  const shown = idp ? data.table.rows.slice(paging.start ? paging.start - 1 : 0, paging.end) : data.table.rows.slice(0, MAX_ROWS)
 
   return (
     <div className="space-y-6">
@@ -388,9 +397,9 @@ export function ReportView() {
       </div>
 
       {newTenant ? (
-        <EmptyState icon={FileSearch} title="Nothing to report yet"
+        <EmptyState compact={idp} icon={FileSearch} title="Nothing to report yet"
           description="This report fills in once devices are enrolled, apps are connected or a policy has run."
-          action={<Button asChild><Link to="/devices">Enroll devices</Link></Button>} />
+          action={<Button asChild variant={idp ? 'outline' : 'default'}><Link to="/devices">Enroll devices</Link></Button>} />
       ) : (
         <>
           <BarChart {...data.chart} />
@@ -398,15 +407,18 @@ export function ReportView() {
           <section className="space-y-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-sm font-semibold">{data.table.title}</h2>
-              <span className="text-sm tabular-nums text-muted-foreground">
-                {data.table.total > MAX_ROWS ? `Showing ${MAX_ROWS} of ${data.table.total} rows` : `${data.table.total} rows`}
-              </span>
+              {!idp && (
+                <span className="text-sm tabular-nums text-muted-foreground">
+                  {data.table.total > MAX_ROWS ? `Showing ${MAX_ROWS} of ${data.table.total} rows` : `${data.table.total} rows`}
+                </span>
+              )}
             </div>
             {shown.length ? (
-              <Card className="gap-0 overflow-hidden py-0">
+              <PagerStack on={idp}>
+              <Card className="gap-0 overflow-hidden py-0 idp:shadow-none">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-muted/60">
+                    <TableRow className="bg-muted/60 idp:bg-muted idp:hover:bg-muted">
                       {data.table.columns.map((c) => <TableHead key={c}>{c}</TableHead>)}
                     </TableRow>
                   </TableHeader>
@@ -419,8 +431,13 @@ export function ReportView() {
                   </TableBody>
                 </Table>
               </Card>
+              {idp && (
+                <ListPager page={paging.page} pages={paging.pages} size={paging.size} total={data.table.rows.length}
+                  onPage={paging.setPage} onSize={(n) => { paging.setSize(n); paging.setPage(1) }} />
+              )}
+              </PagerStack>
             ) : (
-              <EmptyState icon={CircleCheck} title="Nothing needs attention" description="Every row in this report is clear right now." />
+              <EmptyState compact={idp} icon={CircleCheck} title="Nothing needs attention" description="Every row in this report is clear right now." />
             )}
           </section>
         </>

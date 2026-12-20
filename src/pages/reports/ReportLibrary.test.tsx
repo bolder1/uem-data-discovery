@@ -29,3 +29,26 @@ describe('ReportLibrary — Current look is pinned', () => {
   it('new tenant', () => expect(currentMarkup(html('/reports', { empty: true }))).toMatchSnapshot())
   it('no match', () => expect(currentMarkup(html('/reports?q=zzzz'))).toMatchSnapshot())
 })
+
+describe('Report library — IDP look', () => {
+  const idp = (url = '/reports') => html(url, { idp: true })
+
+  it('puts the search in the page bar and keeps both links in the head', () => {
+    const h = idp()
+    expect(h).toContain('data-slot="page-bar"')
+    expect(h).toMatch(/<div class="relative w-60">/)
+    expect(h).toContain('>Audit log</a>')
+    expect(h).not.toContain('data-variant="default"')
+  })
+  it('flattens the report cards with a neutral icon tile', () => {
+    const h = idp()
+    expect(h.match(/data-slot="card" class="[^"]*idp:shadow-none/g)).toHaveLength(12)
+    expect(h).toMatch(/bg-brand\/10 text-brand idp:bg-muted idp:text-foreground/)
+    expect(h).toMatch(/border-t pt-4[^"]*idp:border-border-subtle/)
+  })
+  it('uses the shared no-match state', () => {
+    const h = idp('/reports?q=zzzz')
+    expect(h).toContain('No reports match “zzzz”')
+    expect(h).toContain('>Clear search</button>')
+  })
+})

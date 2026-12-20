@@ -5,13 +5,15 @@ import { CalendarClock, FileBarChart, Search } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { EmptyState, PageHeader } from '@/components/common'
+import { EmptyState, NoMatches, PageBar, PageHeader } from '@/components/common'
 import { useEmptyTenant } from '@/lib/designVariant'
+import { useIsIdp } from '@/lib/look'
 import { formatDateTime } from '@/lib/format'
 import { reportAreas, reports } from '@/data/reports'
 
 export function ReportLibrary() {
   const newTenant = useEmptyTenant()
+  const idp = useIsIdp()
   const [params, setParams] = useSearchParams()
   const query = params.get('q') ?? ''
   const q = query.trim().toLowerCase()
@@ -36,10 +38,19 @@ export function ReportLibrary() {
         }
       />
 
+      {idp ? (
+        <PageBar left={
+          <div className="relative w-60">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search reports" aria-label="Search reports" className="h-9 pl-9" />
+          </div>
+        } />
+      ) : (
       <div className="relative w-full sm:w-80">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search reports" aria-label="Search reports" className="h-9 pl-9" />
       </div>
+      )}
 
       {groups.length ? (
         groups.map((g) => (
@@ -47,15 +58,15 @@ export function ReportLibrary() {
             <h2 className="text-sm font-semibold text-foreground">{g.area}</h2>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {g.items.map((r) => (
-                <Card key={r.id} className="flex flex-col gap-0 p-5">
+                <Card key={r.id} className="flex flex-col gap-0 p-5 idp:shadow-none">
                   <div className="flex items-start gap-3">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand"><FileBarChart className="size-4" /></span>
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand idp:bg-muted idp:text-foreground"><FileBarChart className="size-4" /></span>
                     <div className="min-w-0">
                       <p className="font-medium text-foreground">{r.name}</p>
                       <p className="mt-1 text-sm text-muted-foreground">{r.description}</p>
                     </div>
                   </div>
-                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-4">
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-4 idp:border-border-subtle">
                     <p className="mr-auto text-xs text-muted-foreground">
                       {newTenant ? 'Not run yet' : <>Last run <span className="tabular-nums">{formatDateTime(r.lastRun)}</span></>}
                     </p>
@@ -67,6 +78,8 @@ export function ReportLibrary() {
             </div>
           </section>
         ))
+      ) : idp ? (
+        <NoMatches noun="reports" query={query} onClear={() => setQuery('')} />
       ) : (
         <EmptyState icon={Search} title="No reports match" description={`Nothing matches “${query}”. Try a broader word, like devices or uploads.`}
           action={<Button variant="outline" onClick={() => setQuery('')}>Clear search</Button>} />
