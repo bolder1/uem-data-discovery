@@ -33,6 +33,9 @@ describe('ScheduledReports — Current look is pinned', () => {
 
 describe('Scheduled reports — IDP look', () => {
   const idp = (url = '/reports/scheduled', o: { empty?: boolean } = {}) => html(url, { idp: true, ...o })
+  it('labels the action column for screen readers only', () => {
+    expect(idp()).toMatch(/<th[^>]*><span class="sr-only">Actions<\/span><\/th>/)
+  })
   const solid = (h: string) => (h.match(/data-variant="default"/g) ?? []).length
 
   it('puts the search in the page bar, with no count line', () => {

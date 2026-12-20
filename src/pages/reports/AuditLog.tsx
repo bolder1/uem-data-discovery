@@ -185,7 +185,7 @@ export function AuditLog() {
                 <TableHead>Target</TableHead>
                 <TableHead>Source</TableHead>
                 <TableHead>IP address</TableHead>
-                <TableHead className="w-16 text-center">Details</TableHead>
+                <TableHead className="w-16 text-center">{idp ? <span className="sr-only">Details</span> : 'Details'}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

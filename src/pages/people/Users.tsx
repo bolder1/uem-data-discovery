@@ -192,7 +192,7 @@ export function Users() {
                 <TableHead>Open incidents</TableHead>
                 <TableHead>Groups</TableHead>
                 <TableHead>Source</TableHead>
-                <TableHead className="w-20 text-center">Open</TableHead>
+                <TableHead className="w-20 text-center">{idp ? <span className="sr-only">Open</span> : 'Open'}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

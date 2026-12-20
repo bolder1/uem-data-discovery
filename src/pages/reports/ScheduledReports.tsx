@@ -112,7 +112,7 @@ export function ScheduledReports() {
                 <TableHead>Recipients</TableHead>
                 <TableHead>Next run</TableHead>
                 <TableHead>Last status</TableHead>
-                <TableHead className="w-16 text-center">Actions</TableHead>
+                <TableHead className="w-16 text-center">{idp ? <span className="sr-only">Actions</span> : 'Actions'}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

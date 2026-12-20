@@ -33,6 +33,9 @@ describe('Users — Current look is pinned', () => {
 
 describe('Users — IDP look', () => {
   const idp = (url = '/people/users', o: { empty?: boolean } = {}) => html(url, { idp: true, ...o })
+  it('labels the action column for screen readers only', () => {
+    expect(idp()).toMatch(/<th[^>]*><span class="sr-only">Open<\/span><\/th>/)
+  })
 
   it('puts search and filters in the page bar, with no count line', () => {
     const h = idp()

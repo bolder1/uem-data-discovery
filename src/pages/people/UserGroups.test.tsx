@@ -32,6 +32,9 @@ describe('UserGroups — Current look is pinned', () => {
 
 describe('User groups — IDP look', () => {
   const idp = (url = '/people/groups', o: { empty?: boolean } = {}) => html(url, { idp: true, ...o })
+  it('labels the action column for screen readers only', () => {
+    expect(idp()).toMatch(/<th[^>]*><span class="sr-only">Open<\/span><\/th>/)
+  })
 
   it('puts the search in the page bar, with no count line', () => {
     const h = idp()

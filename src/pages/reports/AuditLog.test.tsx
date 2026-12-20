@@ -35,6 +35,9 @@ describe('AuditLog — Current look is pinned', () => {
 
 describe('Audit log — IDP look', () => {
   const idp = (url = '/reports/audit', o: { empty?: boolean } = {}) => html(url, { idp: true, ...o })
+  it('labels the action column for screen readers only', () => {
+    expect(idp()).toMatch(/<th[^>]*><span class="sr-only">Details<\/span><\/th>/)
+  })
 
   // Radix Select renders no chosen label statically; the filters' words are checked in the browser.
   it('puts search and filters in the page bar, with no count line', () => {
