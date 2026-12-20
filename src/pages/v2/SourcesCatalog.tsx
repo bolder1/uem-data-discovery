@@ -33,7 +33,14 @@ import {
   PageHeader,
   ProviderIcon,
   ConnectionStatusBadge,
+  FILTER_ANY,
+  FilterSelect,
+  FilterTabs,
+  NoMatches,
+  PageBar,
 } from '@/components/common'
+import { IDP_FOCUS, IDP_PILL } from '@/components/ui/look'
+import { useIsIdp } from '@/lib/look'
 import { ConfigureDrawer } from '@/components/v2/ConfigureDrawer'
 import { formatBytes, formatDate, formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -176,6 +183,23 @@ export function SourcesCatalog() {
     !!query.trim() || category !== 'all' || status !== 'all' || sort !== 'default'
 
   const filters = { query, category, status, sort }
+  const idp = useIsIdp()
+
+  const sortSelect = (
+    <Select value={sort} onValueChange={setSort}>
+      <SelectTrigger className="h-9 w-full gap-2 lg:w-44">
+        <ArrowUpDown className="size-3.5 shrink-0 text-muted-foreground" />
+        <SelectValue placeholder="Sort" />
+      </SelectTrigger>
+      <SelectContent>
+        {SORTS.map((s) => (
+          <SelectItem key={s.value} value={s.value}>
+            {s.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
 
   return (
     <div className="flex flex-col gap-6">
@@ -186,6 +210,26 @@ export function SourcesCatalog() {
       />
 
       {/* Filter bar — shared across both views */}
+      {idp ? (
+        <PageBar
+          left={<>
+            <div className="relative w-60">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search data sources…" aria-label="Search data sources" className="h-9 pl-9" />
+            </div>
+            <FilterTabs label="Category" value={category} onChange={setCategory}
+              options={CATEGORIES.map((c) => ({ value: c, label: c === 'all' ? 'All' : c }))} />
+            {view === 'catalog' && (
+              // FilterSelect says 'any' for "Any status"; the page keeps 'all'.
+              <FilterSelect label="Status" value={status === 'all' ? FILTER_ANY : status}
+                onChange={(v) => setStatus(v === FILTER_ANY ? 'all' : v)}
+                options={STATUSES.filter((s) => s.value !== 'all')} />
+            )}
+          </>}
+          right={sortSelect}
+        />
+      ) : (
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
@@ -213,19 +257,7 @@ export function SourcesCatalog() {
                 </SelectContent>
               </Select>
             )}
-            <Select value={sort} onValueChange={setSort}>
-              <SelectTrigger className="h-9 w-full gap-2 lg:w-44">
-                <ArrowUpDown className="size-3.5 shrink-0 text-muted-foreground" />
-                <SelectValue placeholder="Sort" />
-              </SelectTrigger>
-              <SelectContent>
-                {SORTS.map((s) => (
-                  <SelectItem key={s.value} value={s.value}>
-                    {s.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {sortSelect}
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -237,11 +269,12 @@ export function SourcesCatalog() {
           )}
         </div>
       </div>
+      )}
 
       {view === 'catalog' ? (
         <CatalogView filters={filters} reset={reset} filtersActive={filtersActive} />
       ) : (
-        <ConnectionsView filters={filters} />
+        <ConnectionsView filters={filters} onClear={reset} />
       )}
     </div>
   )
@@ -249,23 +282,27 @@ export function SourcesCatalog() {
 
 type Filters = { query: string; category: string; status: string; sort: string }
 
+/** True when a category or status narrows the list (sorting never removes a row). */
+const narrowed = (f: Filters) => f.category !== 'all' || f.status !== 'all'
+
 /* ------------------------------------ catalog ----------------------------- */
 
 const CARD_SURFACE =
-  'group relative flex h-full flex-col overflow-hidden rounded-xl border bg-card p-4 text-card-foreground shadow-sm animate-in fade-in fill-mode-both duration-300'
+  'group relative flex h-full flex-col overflow-hidden rounded-xl border bg-card p-4 text-card-foreground shadow-sm animate-in fade-in fill-mode-both duration-300 idp:shadow-none'
+/** Under IDP the cards are flat: the border answers hover, the IDP ring answers focus; nothing lifts or glows. */
 const CARD_INTERACTIVE =
-  'cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg focus-visible:-translate-y-1 focus-visible:border-brand/40 focus-visible:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40'
+  `cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg focus-visible:-translate-y-1 focus-visible:border-brand/40 focus-visible:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 idp:hover:translate-y-0 idp:hover:shadow-none idp:hover:border-foreground/20 idp:focus-visible:translate-y-0 idp:focus-visible:shadow-none ${IDP_FOCUS}`
 
 function CardGlow() {
   return (
     <>
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand/[0.08] via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand/[0.08] via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 idp:hidden"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 idp:hidden"
       />
     </>
   )
@@ -276,14 +313,14 @@ function StatusLine({ comingSoon, count }: { comingSoon?: boolean; count: number
   if (comingSoon)
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-        <span className={cn(dot, 'bg-warning-400')} />
+        <span className={cn(dot, 'bg-warning-400 idp:bg-gray-400')} />
         Coming soon
       </span>
     )
   if (count > 0)
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success-600">
-        <span className={cn(dot, 'bg-success-500')} />
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success-600 idp:text-foreground">
+        <span className={cn(dot, 'bg-success-500 idp:bg-brand')} />
         {count} connected
       </span>
     )
@@ -306,6 +343,7 @@ export function CatalogView({
 }) {
   const navigate = useNavigate()
   const stats = useStats()
+  const idp = useIsIdp()
   const [configureProvider, setConfigureProvider] = useState<Provider | null>(null)
 
   const q = filters.query.trim().toLowerCase()
@@ -342,6 +380,8 @@ export function CatalogView({
   }
 
   if (rows.length === 0) {
+    if (idp)
+      return <NoMatches noun="sources" query={filters.query} filtered={narrowed(filters)} onClear={reset} />
     return (
       <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed py-16 text-center text-sm text-muted-foreground">
         No data sources match these filters.
@@ -356,9 +396,11 @@ export function CatalogView({
 
   return (
     <>
+      {!idp && (
       <p className="-mt-2 text-xs text-muted-foreground">
         Showing {rows.length} of {providers.length} sources
       </p>
+      )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {rows.map(({ p, st }, i) => {
           const { count, lastAdded } = st
@@ -411,7 +453,7 @@ export function CatalogView({
                   </span>
                   <ArrowRight
                     aria-hidden
-                    className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-brand"
+                    className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-brand idp:group-hover:translate-x-0"
                   />
                 </div>
               </Link>
@@ -444,7 +486,7 @@ export function CatalogView({
                   </span>
                   <ArrowRight
                     aria-hidden
-                    className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                    className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 idp:group-hover:translate-x-0"
                   />
                 </div>
               </div>
@@ -457,7 +499,7 @@ export function CatalogView({
               style={delay}
               className={cn(CARD_SURFACE, 'border-dashed bg-muted/40 shadow-none')}
             >
-              <span className="absolute right-2 top-2 rounded-full bg-warning-100 px-2 py-0.5 text-2xs font-medium text-warning-700">
+              <span data-slot={idp ? 'pill' : undefined} className={`absolute right-2 top-2 rounded-full bg-warning-100 px-2 py-0.5 text-2xs font-medium text-warning-700 ${IDP_PILL} idp:bg-muted idp:text-muted-foreground`}>
                 Soon
               </span>
               {body}
@@ -487,8 +529,9 @@ export function CatalogView({
 
 /* ---------------------------------- connections --------------------------- */
 
-export function ConnectionsView({ filters }: { filters: Filters }) {
+export function ConnectionsView({ filters, onClear = () => {} }: { filters: Filters; onClear?: () => void }) {
   const { configurations, findings } = useDataDiscovery()
+  const idp = useIsIdp()
   const navigate = useNavigate()
 
   const q = filters.query.trim().toLowerCase()
@@ -536,6 +579,8 @@ export function ConnectionsView({ filters }: { filters: Filters }) {
   }
 
   if (rows.length === 0) {
+    if (idp)
+      return <NoMatches noun="connections" query={filters.query} filtered={narrowed(filters)} onClear={onClear} />
     return (
       <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed py-16 text-center text-sm text-muted-foreground">
         No connections match these filters.
@@ -545,13 +590,15 @@ export function ConnectionsView({ filters }: { filters: Filters }) {
 
   return (
     <>
+      {!idp && (
       <p className="-mt-2 text-xs text-muted-foreground">
         {rows.length} {rows.length === 1 ? 'connection' : 'connections'}
       </p>
-      <Card className="p-0">
+      )}
+      <Card className="p-0 idp:shadow-none">
         <Table>
           <TableHeader>
-            <TableRow className="bg-secondary/40 hover:bg-secondary/40">
+            <TableRow className="bg-secondary/40 hover:bg-secondary/40 idp:bg-muted idp:hover:bg-muted">
               <TableHead>Connection</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Scopes</TableHead>
