@@ -10,7 +10,8 @@ export type UserSource = (typeof userSources)[number]
 
 export const SOURCE_DOT: Record<UserSource, string> = {
   'Azure AD': 'bg-brand-500',
-  Google: 'bg-success-500',
+  // IDP: brand for a directory, grey for local accounts (no per-source hues).
+  Google: 'bg-success-500 idp:bg-brand-500',
   Local: 'bg-gray-400',
 }
 
