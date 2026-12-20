@@ -9,16 +9,17 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { AuditStamp, EmptyState, PageHeader, StatusDot } from '@/components/common'
+import { AuditStamp, EmptyState, NoMatches, PageBar, PageHeader, Pager as ListPager, PagerStack, RowMenu, StatusDot } from '@/components/common'
 import { cn } from '@/lib/utils'
 import { useEmptyTenant } from '@/lib/designVariant'
+import { useIsIdp } from '@/lib/look'
+import { resetKeyOf, usePaging } from '@/lib/paging'
 import { formatDateTime } from '@/lib/format'
 import {
-  cadenceLabel, nextRunFrom, reportById, updateSchedule, useScheduledReports,
-  type RunStatus, type ScheduledReport,
+  cadenceLabel, nextRunFrom, reportById, RUN_STATUS_DOT as STATUS_DOT, updateSchedule, useScheduledReports,
+  type ScheduledReport,
 } from '@/data/reports'
 
-const STATUS_DOT: Record<RunStatus, string> = { Delivered: 'bg-success-500', Failed: 'bg-danger-500', 'Not run yet': 'bg-gray-400' }
 const ME = 'gautam'
 
 function Recipients({ list }: { list: string[] }) {
@@ -32,6 +33,7 @@ function Recipients({ list }: { list: string[] }) {
 
 export function ScheduledReports() {
   const newTenant = useEmptyTenant()
+  const idp = useIsIdp()
   const all = useScheduledReports()
   // A new tenant has no seeded schedules; ones made in this session still show.
   const schedules = newTenant ? all.filter((s) => s.local) : all
@@ -42,6 +44,10 @@ export function ScheduledReports() {
 
   const name = (s: ScheduledReport) => reportById(s.reportId)?.name ?? s.reportId
   const rows = schedules.filter((s) => !q || `${name(s)} ${s.recipients.join(' ')} ${s.frequency}`.toLowerCase().includes(q))
+
+  // IDP pages at 25 like every list, back to page 1 on a new search.
+  const paging = usePaging(rows.length, { resetKey: resetKeyOf(q) })
+  const shown = idp ? rows.slice(paging.start ? paging.start - 1 : 0, paging.end) : rows
 
   const created = schedules.find((s) => s.id === params.get('created'))
   // The most recent change made on this page, so the stamp follows the last action.
@@ -67,17 +73,25 @@ export function ScheduledReports() {
       />
 
       {banner ? (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm">
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm idp:rounded-lg idp:border-border-subtle">
           <span><span className="font-medium">{name(banner)}</span> was {banner.changed!.what}.</span>
           <AuditStamp at={banner.changed!.at} by={banner.changed!.by} />
         </div>
       ) : created ? (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm">
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm idp:rounded-lg idp:border-border-subtle">
           <span><span className="font-medium">{name(created)}</span> is scheduled. First send {formatDateTime(created.nextRun)}.</span>
           <AuditStamp at={created.createdAt} by={created.createdBy} />
         </div>
       ) : null}
 
+      {idp ? (
+        <PageBar className={cn(!schedules.length && 'hidden')} left={
+          <div className="relative w-60">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search report or recipient" aria-label="Search scheduled reports" className="h-9 pl-9" />
+          </div>
+        } />
+      ) : (
       <div className={cn('flex flex-wrap items-center gap-2', !schedules.length && 'hidden')}>
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -85,12 +99,14 @@ export function ScheduledReports() {
         </div>
         <span className="ml-auto text-sm tabular-nums text-muted-foreground">{rows.length} schedules</span>
       </div>
+      )}
 
       {rows.length ? (
-        <Card className="gap-0 overflow-hidden py-0">
+        <PagerStack on={idp}>
+        <Card className="gap-0 overflow-hidden py-0 idp:shadow-none">
           <Table>
             <TableHeader>
-              <TableRow className="bg-muted/60">
+              <TableRow className="bg-muted/60 idp:bg-muted idp:hover:bg-muted">
                 <TableHead>Report</TableHead>
                 <TableHead>Frequency</TableHead>
                 <TableHead>Recipients</TableHead>
@@ -100,7 +116,7 @@ export function ScheduledReports() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((s) => (
+              {shown.map((s) => (
                 <TableRow key={s.id} className={s.id === created?.id ? 'bg-brand/5' : undefined}>
                   <TableCell>
                     <Link to={`/reports/${s.reportId}`} className="font-medium text-foreground hover:underline">{name(s)}</Link>
@@ -118,6 +134,12 @@ export function ScheduledReports() {
                     {s.lastRunAt && <p className="text-xs tabular-nums text-muted-foreground">{formatDateTime(s.lastRunAt)}</p>}
                   </TableCell>
                   <TableCell className="text-center">
+                    {idp ? (
+                      <RowMenu label={`Actions for ${name(s)}`} items={[
+                        s.paused ? { label: 'Resume', onSelect: () => setPaused(s, false) } : { label: 'Pause', onSelect: () => setPaused(s, true) },
+                        { label: 'Run now', onSelect: () => runNow(s) },
+                      ]} />
+                    ) : (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon" className="size-8" aria-label={`Actions for ${name(s)}`}><MoreHorizontal className="size-4" /></Button>
@@ -129,16 +151,24 @@ export function ScheduledReports() {
                         <DropdownMenuItem onSelect={() => runNow(s)}><Send className="size-4" />Run now</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </Card>
+        {idp && (
+          <ListPager page={paging.page} pages={paging.pages} size={paging.size} total={rows.length}
+            onPage={paging.setPage} onSize={(n) => { paging.setSize(n); paging.setPage(1) }} />
+        )}
+        </PagerStack>
       ) : !schedules.length ? (
-        <EmptyState icon={CalendarClock} title="No scheduled reports"
+        <EmptyState compact={idp} icon={CalendarClock} title="No scheduled reports"
           description="Send a report by email every day, week or month. Pick a report, a time and who gets it."
-          action={<Button asChild><Link to="/reports/scheduled/new">Schedule report</Link></Button>} />
+          action={<Button asChild variant={idp ? 'outline' : 'default'}><Link to="/reports/scheduled/new">Schedule report</Link></Button>} />
+      ) : idp ? (
+        <NoMatches noun="schedules" query={query} onClear={() => setParams({}, { replace: true })} />
       ) : (
         <EmptyState icon={Search} title="No schedules match" description="Try another report name or recipient."
           action={<Button variant="outline" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>} />

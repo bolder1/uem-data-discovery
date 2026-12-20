@@ -65,6 +65,8 @@ export const benchmarkControls: Record<'cis-windows' | 'cis-macos', BenchmarkCon
 export const frequencies = ['Daily', 'Weekly', 'Monthly'] as const
 export type Frequency = (typeof frequencies)[number]
 export type RunStatus = 'Delivered' | 'Failed' | 'Not run yet'
+// IDP: Delivered is brand; Failed stays red (a failure).
+export const RUN_STATUS_DOT: Record<RunStatus, string> = { Delivered: 'bg-success-500 idp:bg-brand', Failed: 'bg-danger-500', 'Not run yet': 'bg-gray-400' }
 export type ReportFormat = 'PDF' | 'CSV'
 
 export interface ScheduledReport {

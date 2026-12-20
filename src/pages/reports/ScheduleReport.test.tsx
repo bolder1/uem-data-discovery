@@ -28,3 +28,40 @@ describe('ScheduleReport — Current look is pinned', () => {
   it('step 1, nothing chosen', () => expect(currentMarkup(html('/reports/scheduled/new'))).toMatchSnapshot())
   it('step 1, a report preset', () => expect(currentMarkup(html('/reports/scheduled/new?report=inventory'))).toMatchSnapshot())
 })
+
+/** A later step: the step is local state, so tests open it with the test-only initialStep. */
+function at(step: number, { idp = false } = {}) {
+  Object.assign(env, { idp, empty: false })
+  return renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/reports/scheduled/new?report=inventory']}><TooltipProvider><Routes>
+      <Route path="/reports/scheduled/new" element={<ScheduleReport initialStep={step} />} />
+    </Routes></TooltipProvider></MemoryRouter>)
+}
+
+describe('ScheduleReport — later steps pinned', () => {
+  for (const step of [0, 2, 3]) it(`step ${step + 1}`, () => expect(currentMarkup(at(step))).toMatchSnapshot())
+})
+
+describe('ScheduleReport — IDP look', () => {
+  it('shows the stepper without a card around it', () => {
+    expect(currentMarkup(at(1))).toMatch(/data-slot="card" class="[^"]*px-6 py-4"/)
+    expect(at(1, { idp: true })).not.toMatch(/data-slot="card" class="[^"]*px-6 py-4/)
+  })
+  it('marks report choices with the IDP choice style and focus ring', () => {
+    const h = at(0, { idp: true })
+    expect(h).toMatch(/aria-pressed="true" class="[^"]*idp:border-brand idp:bg-brand-50/)
+    expect(h).toMatch(/aria-pressed="false" class="[^"]*idp:hover:border-foreground\/20/)
+    expect(h).toContain('idp:focus-visible:ring-4')
+  })
+  it('flattens the step cards and uses the IDP selected tint on the segmented choices', () => {
+    const h = at(1, { idp: true })
+    expect(h).toMatch(/data-slot="card" class="[^"]*max-w-3xl[^"]*idp:shadow-none/)
+    expect(h).toMatch(/aria-checked="true" class="[^"]*idp:bg-brand-50 idp:text-brand-700/)
+  })
+  it('gives suggested recipients the pill shape', () => {
+    expect(at(2, { idp: true })).toMatch(/data-slot="pill"[^>]*class="[^"]*idp:rounded-md/)
+  })
+  it('puts no solid button in any step (the footer holds the one)', () => {
+    for (const step of [0, 1, 2, 3]) expect(at(step, { idp: true })).not.toContain('data-variant="default"')
+  })
+})

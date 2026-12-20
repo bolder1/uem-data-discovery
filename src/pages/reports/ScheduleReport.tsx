@@ -13,6 +13,8 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { PageHeader, Stepper } from '@/components/common'
 import { PageFooter } from '@/components/layout/PageFooter'
+import { IDP_CHOICE_OFF, IDP_CHOICE_ON, IDP_FOCUS, IDP_PILL } from '@/components/ui/look'
+import { useIsIdp } from '@/lib/look'
 import { cn } from '@/lib/utils'
 import { formatDateTime } from '@/lib/format'
 import {
@@ -40,7 +42,7 @@ function Segmented<T extends string>({ label, options, value, onChange }: { labe
       <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg border bg-card p-0.5">
         {options.map((o) => (
           <button key={o} type="button" role="radio" aria-checked={value === o} onClick={() => onChange(o)}
-            className={cn('rounded-md px-3 py-1.5 text-sm transition-colors', value === o ? 'bg-brand/10 font-medium text-brand' : 'text-muted-foreground hover:text-foreground')}>
+            className={cn('rounded-md px-3 py-1.5 text-sm transition-colors', value === o ? 'bg-brand/10 font-medium text-brand idp:bg-brand-50 idp:text-brand-700' : 'text-muted-foreground hover:text-foreground')}>
             {o}
           </button>
         ))}
@@ -58,11 +60,13 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   )
 }
 
-export function ScheduleReport() {
+/** `initialStep` opens a given step (tests only; the route passes nothing). */
+export function ScheduleReport({ initialStep }: { initialStep?: number } = {}) {
   const navigate = useNavigate()
+  const idp = useIsIdp()
   const [params] = useSearchParams()
   const preset = reportById(params.get('report'))
-  const [step, setStep] = useState(preset ? 1 : 0)
+  const [step, setStep] = useState(initialStep ?? (preset ? 1 : 0))
   const [reportId, setReportId] = useState(preset?.id ?? '')
   const [query, setQuery] = useState('')
   const [frequency, setFrequency] = useState<Frequency>('Weekly')
@@ -112,7 +116,10 @@ export function ScheduleReport() {
         title="Schedule report"
         description="Have a report emailed on a regular schedule."
       />
-      <Card className="px-6 py-4"><Stepper steps={steps} current={step} onStepClick={setStep} /></Card>
+      {/* IDP shows the stepper bare, as on Create policy. */}
+      {idp
+        ? <Stepper steps={steps} current={step} onStepClick={setStep} />
+        : <Card className="px-6 py-4"><Stepper steps={steps} current={step} onStepClick={setStep} /></Card>}
 
       {step === 0 && (
         <div className="space-y-5">
@@ -128,7 +135,7 @@ export function ScheduleReport() {
                   const selected = r.id === reportId
                   return (
                     <button key={r.id} type="button" aria-pressed={selected} onClick={() => setReportId(r.id)}
-                      className={cn('rounded-xl border bg-card p-4 text-left transition-colors', selected ? 'border-brand/40 bg-brand/5' : 'hover:border-foreground/20')}>
+                      className={cn('rounded-xl border bg-card p-4 text-left transition-colors', IDP_FOCUS, selected ? `border-brand/40 bg-brand/5 ${IDP_CHOICE_ON}` : `hover:border-foreground/20 ${IDP_CHOICE_OFF}`)}>
                       <div className="flex items-start justify-between gap-2">
                         <p className="font-medium">{r.name}</p>
                         {selected && <Check className="size-4 shrink-0 text-brand" />}
@@ -145,7 +152,7 @@ export function ScheduleReport() {
       )}
 
       {step === 1 && (
-        <Card className="max-w-3xl gap-6 p-6">
+        <Card className="max-w-3xl gap-6 p-6 idp:shadow-none">
           <Segmented label="How often" options={frequencies} value={frequency} onChange={setFrequency} />
           <div className="grid gap-4 sm:grid-cols-2">
             {frequency === 'Weekly' && (
@@ -182,7 +189,7 @@ export function ScheduleReport() {
       )}
 
       {step === 2 && (
-        <Card className="max-w-3xl gap-6 p-6">
+        <Card className="max-w-3xl gap-6 p-6 idp:shadow-none">
           <label className="flex items-center gap-3 rounded-lg border px-4 py-3 text-sm">
             <Checkbox checked={toMe} onCheckedChange={(v) => setToMe(v === true)} />
             <span className="flex-1">Send to me <span className="text-muted-foreground">({MY_EMAIL})</span></span>
@@ -196,7 +203,7 @@ export function ScheduleReport() {
             {draft.trim() && !draftOk && <p className="text-xs text-muted-foreground">Enter a full email address.</p>}
             <div className="flex flex-wrap gap-2 pt-1">
               {suggested.filter((s) => !recipients.includes(s)).map((s) => (
-                <button key={s} type="button" onClick={() => addRecipient(s)} className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground">+ {s}</button>
+                <button key={s} type="button" data-slot={idp ? 'pill' : undefined} onClick={() => addRecipient(s)} className={`rounded-full border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground ${IDP_PILL} idp:bg-muted`}>+ {s}</button>
               ))}
             </div>
           </div>
@@ -217,7 +224,7 @@ export function ScheduleReport() {
       )}
 
       {step === 3 && report && (
-        <Card className="max-w-3xl p-6">
+        <Card className="max-w-3xl p-6 idp:shadow-none">
           <dl className="divide-y">
             <Row label="Report">{report.name} · {report.area}</Row>
             <Row label="Frequency">{cadenceLabel(cadence)}</Row>
