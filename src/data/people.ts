@@ -75,7 +75,8 @@ export const openIncidentCount = (name: string) => incidentsFor(name).filter((i)
 /* Directory sources */
 
 export type SyncStatus = 'Healthy' | 'Warnings' | 'Failed'
-export const SYNC_DOT: Record<SyncStatus, string> = { Healthy: 'bg-success-500', Warnings: 'bg-warning-500', Failed: 'bg-danger-500' }
+// IDP: red only for a failure; Healthy is brand and Warnings grey (the word carries it).
+export const SYNC_DOT: Record<SyncStatus, string> = { Healthy: 'bg-success-500 idp:bg-brand', Warnings: 'bg-warning-500 idp:bg-gray-500', Failed: 'bg-danger-500' }
 
 export interface DirectorySource {
   id: string

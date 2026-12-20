@@ -29,7 +29,7 @@ function SourceCard({ source, onSync }: { source: DirectorySource; onSync: () =>
   const Icon = ICONS[source.id] ?? Building2
   const s = source
   return (
-    <Card className="gap-0 p-5">
+    <Card className="gap-0 p-5 idp:shadow-none">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${s.connected ? brandIcon : 'bg-secondary text-muted-foreground'}`}>
@@ -51,7 +51,7 @@ function SourceCard({ source, onSync }: { source: DirectorySource; onSync: () =>
       </div>
 
       {s.connected ? (
-        <dl className="mt-5 grid gap-4 border-t pt-4 sm:grid-cols-4">
+        <dl className="mt-5 grid gap-4 border-t pt-4 sm:grid-cols-4 idp:border-border-subtle">
           <Stat label="Status" value={
             <span className="inline-flex items-center gap-1.5"><StatusDot className={SYNC_DOT[s.status ?? 'Healthy']} />{s.status}</span>
           } />
@@ -60,7 +60,7 @@ function SourceCard({ source, onSync }: { source: DirectorySource; onSync: () =>
           <Stat label="Groups synced" value={<Link to="/people/groups" className="text-primary hover:underline">{s.groups}</Link>} />
         </dl>
       ) : (
-        <p className="mt-4 border-t pt-4 text-sm text-muted-foreground">Not connected</p>
+        <p className="mt-4 border-t pt-4 text-sm text-muted-foreground idp:border-border-subtle">Not connected</p>
       )}
       {s.connected && (
         <p className="mt-3 text-xs text-muted-foreground">{s.statusNote} · last run by {s.lastSyncBy}</p>
@@ -90,13 +90,13 @@ export function DirectorySources() {
       />
 
       {newTenant && (
-        <p className="rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground">
+        <p className="rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground idp:rounded-lg idp:border-border-subtle">
           No directory is connected yet. Until one is, users and groups stay empty and policies can only target devices.
         </p>
       )}
 
       {synced && !newTenant && (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm">
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm idp:rounded-lg idp:border-border-subtle">
           <span>{synced.name} synced.</span>
           <AuditStamp at={synced.at} by={ME} />
         </div>
