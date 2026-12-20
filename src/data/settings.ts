@@ -93,8 +93,8 @@ export const pendingApprovals: Approval[] = [
 
 export type IntegrationStatus = 'Connected' | 'Needs attention' | 'Not connected'
 export const INTEGRATION_DOT: Record<IntegrationStatus, string> = {
-  Connected: 'bg-success-500',
-  'Needs attention': 'bg-warning-500',
+  Connected: 'bg-success-500 idp:bg-brand',
+  'Needs attention': 'bg-warning-500 idp:bg-gray-500',
   'Not connected': 'bg-gray-400',
 }
 

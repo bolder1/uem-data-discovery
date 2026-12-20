@@ -25,3 +25,26 @@ describe('AgentDeployment — Current look is pinned', () => {
   it('sample', () => expect(currentMarkup(html())).toMatchSnapshot())
   it('new tenant', () => expect(currentMarkup(html('/settings/agent', { empty: true }))).toMatchSnapshot())
 })
+
+describe('Agent deployment — IDP look', () => {
+  const idp = (o: { empty?: boolean } = {}) => html('/settings/agent', { idp: true, ...o })
+  it('flattens the coverage, package, versions and switch cards', () => {
+    const h = idp()
+    // The three SummaryCard tiles are flat already; the other six cards join them.
+    expect(h.match(/data-slot="card" class="[^"]*idp:shadow-none/g)).toHaveLength(9)
+    expect(h.match(/data-slot="card"/g)).toHaveLength(9)
+  })
+  it('shows the current version in brand and older ones in grey', () => {
+    const h = idp()
+    expect(h).toMatch(/bg-success-500 idp:bg-brand/)
+    expect(h).toMatch(/bg-warning-500 idp:bg-gray-500/)
+  })
+  it('softens the command blocks’ border', () => expect(idp().match(/<pre class="[^"]*idp:border-border-subtle/g)).toHaveLength(3))
+  it('greys the version table head', () => expect(idp()).toMatch(/<tr[^>]*class="[^"]*idp:bg-muted/))
+  it('shows a compact empty state on a new tenant', () => {
+    const h = idp({ empty: true })
+    expect(h).toContain('No agents installed yet')
+    expect(h).toContain('py-8')
+  })
+  it('has no solid button', () => { expect(solids(idp())).toBe(0); expect(solids(idp({ empty: true }))).toBe(0) })
+})

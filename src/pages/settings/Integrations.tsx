@@ -23,7 +23,7 @@ function IntegrationCard({ item, onTest }: { item: Integration; onTest: () => vo
   const Icon = ICONS[item.id] ?? Webhook
   const live = item.status !== 'Not connected'
   return (
-    <Card className="gap-0 p-5">
+    <Card className="gap-0 p-5 idp:shadow-none">
       <div className="flex items-start gap-3">
         <div className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${live ? brandIcon : 'bg-secondary text-muted-foreground'}`}>
           <Icon className="size-4" />
@@ -37,7 +37,7 @@ function IntegrationCard({ item, onTest }: { item: Integration; onTest: () => vo
         <span className="inline-flex items-center gap-1.5 text-xs font-medium"><StatusDot className={INTEGRATION_DOT[item.status]} />{item.status}</span>
         {item.detail && <p className="text-xs text-muted-foreground">{item.detail}</p>}
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-4">
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-4 idp:border-border-subtle">
         {item.manageTo ? (
           <Button size="sm" variant="outline" asChild><Link to={item.manageTo}>{live ? 'Manage' : 'View'}</Link></Button>
         ) : live ? (
@@ -72,7 +72,7 @@ export function Integrations() {
       />
 
       {tested && (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm">
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm idp:rounded-lg idp:border-border-subtle">
           <span>Test event sent to {tested.name}.</span>
           <AuditStamp at={tested.at} by={ME} />
         </div>

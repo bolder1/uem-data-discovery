@@ -25,3 +25,18 @@ describe('Integrations — Current look is pinned', () => {
   it('sample', () => expect(currentMarkup(html())).toMatchSnapshot())
   it('new tenant', () => expect(currentMarkup(html('/settings/integrations', { empty: true }))).toMatchSnapshot())
 })
+
+describe('Integrations — IDP look', () => {
+  const idp = (o: { empty?: boolean } = {}) => html('/settings/integrations', { idp: true, ...o })
+  it('flattens every integration card', () => {
+    const h = idp()
+    expect(h.match(/data-slot="card" class="[^"]*idp:shadow-none/g)).toHaveLength(h.match(/data-slot="card"/g)!.length)
+  })
+  it('shows connected in brand and needs attention in grey', () => {
+    const h = idp()
+    expect(h).toMatch(/bg-success-500 idp:bg-brand/)
+    expect(h).toMatch(/bg-warning-500 idp:bg-gray-500/)
+  })
+  it('keeps the brand icon tint on connected cards', () => expect(idp()).toMatch(/rounded-lg bg-brand\/10 text-brand"/))
+  it('has no solid button', () => { expect(solids(idp())).toBe(0); expect(solids(idp({ empty: true }))).toBe(0) })
+})
