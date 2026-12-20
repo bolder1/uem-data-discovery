@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { PageHeader, EmptyState, NoMatches, PageBar, Pager as ListPager, PagerStack } from '@/components/common'
 import { useIsIdp } from '@/lib/look'
 import { resetKeyOf, usePaging } from '@/lib/paging'
+import { narrowedByFilters } from '@/lib/chips'
 import { FindingsTable, ScopeTable } from '@/components/v2/tables'
 import { EvidenceDrawer } from '@/components/v2/EvidenceDrawer'
 import {
@@ -185,7 +186,7 @@ export function Results() {
             )}
             </PagerStack>
           ) : idp ? (
-            <NoMatches noun="findings" query={q} filtered={chips.length > 0} onClear={clearAll} />
+            <NoMatches noun="findings" query={q} filtered={narrowedByFilters(chips)} onClear={clearAll} />
           ) : (
             <EmptyState
               icon={FileSearch}
