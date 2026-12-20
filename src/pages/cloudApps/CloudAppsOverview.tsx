@@ -10,21 +10,25 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { AuditStamp, EmptyState, PageHeader, StatusDot, SummaryCard } from '@/components/common'
+import { AuditStamp, EmptyState, FilterSelect, FilterTabs, NoMatches, PageBar, PageHeader, Pager as ListPager, PagerStack, RowMenu, StatusDot, SummaryCard } from '@/components/common'
 import { cn } from '@/lib/utils'
 import { useEmptyTenant } from '@/lib/designVariant'
+import { useIsIdp } from '@/lib/look'
+import { resetKeyOf, usePaging } from '@/lib/paging'
 import { connectors, decideApp, useCloudApps, type AppDecision, type AppRisk } from '@/data/cloudApps'
 
 const brandIcon = 'bg-brand/10 text-brand'
 const ANY = 'any'
 const RISK_ORDER: Record<AppRisk, number> = { Critical: 0, High: 1, Medium: 2, Low: 3 }
-const RISK_DOT: Record<AppRisk, string> = { Critical: 'bg-danger-600', High: 'bg-severity-high', Medium: 'bg-warning-400', Low: 'bg-success-500' }
-const DECISION_DOT: Record<AppDecision, string> = { Sanctioned: 'bg-success-500', 'Not reviewed': 'bg-gray-400', Blocked: 'bg-danger-600' }
+/** Under IDP only Critical stays red (an alert); the other levels are a grey scale and the word carries the level. */
+const RISK_DOT: Record<AppRisk, string> = { Critical: 'bg-danger-600', High: 'bg-severity-high idp:bg-gray-500', Medium: 'bg-warning-400 idp:bg-gray-400', Low: 'bg-success-500 idp:bg-gray-300' }
+const DECISION_DOT: Record<AppDecision, string> = { Sanctioned: 'bg-success-500 idp:bg-brand', 'Not reviewed': 'bg-gray-400', Blocked: 'bg-danger-600 idp:bg-foreground' }
 const decisionTabs: (AppDecision | typeof ANY)[] = [ANY, 'Not reviewed', 'Sanctioned', 'Blocked']
 
 const size = (mb: number) => (mb >= 1000 ? `${(mb / 1000).toFixed(1)} GB` : `${mb} MB`)
 
 export function CloudAppsOverview() {
+  const idp = useIsIdp()
   const newTenant = useEmptyTenant()
   const seen = useCloudApps()
   const apps = newTenant ? [] : seen
@@ -49,6 +53,11 @@ export function CloudAppsOverview() {
     .filter((a) => !q || `${a.name} ${a.category}`.toLowerCase().includes(q))
     .sort((a, b) => RISK_ORDER[a.risk] - RISK_ORDER[b.risk] || b.users - a.users)
 
+  // IDP pages the list at 25 and goes back to page 1 when what narrows it changes.
+  const paging = usePaging(rows.length, { resetKey: resetKeyOf(decision, category, q) })
+  const shown = idp ? rows.slice(paging.start ? paging.start - 1 : 0, paging.end) : rows
+  const clearAll = () => setParams({}, { replace: true })
+
   const count = (d: string) => (d === ANY ? apps.length : apps.filter((a) => a.decision === d).length)
 
   return (
@@ -69,12 +78,25 @@ export function CloudAppsOverview() {
       <div className="grid items-start gap-6 2xl:grid-cols-[1fr_20rem]">
         <div className="min-w-0 space-y-4">
           {lastDecided && (
-            <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm">
+            <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm idp:rounded-lg idp:border-border-subtle">
               <span><span className="font-medium">{lastDecided.name}</span> is now {lastDecided.decision.toLowerCase()}.</span>
               <AuditStamp at={lastDecided.decided!.at} by={lastDecided.decided!.by} />
             </div>
           )}
 
+          {idp ? (
+            <PageBar className={cn(!apps.length && 'hidden')}
+              left={<>
+                <div className="relative w-60">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input type="search" value={params.get('q') ?? ''} onChange={(e) => set('q', e.target.value)} placeholder="Search apps" aria-label="Search apps" className="h-9 pl-9" />
+                </div>
+                <FilterTabs label="Decision" value={decision} onChange={(d) => set('decision', d)}
+                  options={decisionTabs.map((d) => ({ value: d, label: d === ANY ? 'All' : d }))} />
+                <FilterSelect label="Category" value={category} onChange={(v) => set('category', v)} options={categories.map((c) => ({ value: c, label: c }))} />
+              </>}
+            />
+          ) : (
           <div className={cn('flex flex-wrap items-center gap-2', !apps.length && 'hidden')}>
             <div role="tablist" aria-label="Decision" className="inline-flex rounded-lg border bg-card p-0.5">
               {decisionTabs.map((d) => (
@@ -96,8 +118,10 @@ export function CloudAppsOverview() {
               </SelectContent>
             </Select>
           </div>
+          )}
 
           {rows.length ? (
+            <PagerStack on={idp}>
             <Card className="overflow-hidden p-0">
               <Table>
                 <TableHeader>
@@ -108,11 +132,11 @@ export function CloudAppsOverview() {
                     <TableHead>Devices</TableHead>
                     <TableHead>Uploaded</TableHead>
                     <TableHead>Decision</TableHead>
-                    <TableHead className="w-16 text-center">Actions</TableHead>
+                    <TableHead className="w-16 text-center">{idp ? <span className="sr-only">Actions</span> : 'Actions'}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {rows.map((a) => (
+                  {shown.map((a) => (
                     <TableRow key={a.id}>
                       <TableCell>
                         <p className="font-medium text-foreground">{a.name}</p>
@@ -129,6 +153,13 @@ export function CloudAppsOverview() {
                         <span className="inline-flex items-center gap-1.5 text-xs font-medium"><StatusDot className={DECISION_DOT[a.decision]} />{a.decision}</span>
                       </TableCell>
                       <TableCell className="text-center">
+                        {idp ? (
+                          <RowMenu label={`Decide on ${a.name}`} items={[
+                            { label: 'Sanction', disabled: a.decision === 'Sanctioned', onSelect: () => decideApp(a.id, 'Sanctioned') },
+                            { label: 'Mark not reviewed', disabled: a.decision === 'Not reviewed', onSelect: () => decideApp(a.id, 'Not reviewed') },
+                            { label: 'Block uploads', danger: true, disabled: a.decision === 'Blocked', onSelect: () => decideApp(a.id, 'Blocked') },
+                          ]} />
+                        ) : (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="size-8" aria-label={`Decide on ${a.name}`}><MoreHorizontal className="size-4" /></Button>
@@ -139,20 +170,28 @@ export function CloudAppsOverview() {
                             <DropdownMenuItem disabled={a.decision === 'Not reviewed'} onSelect={() => decideApp(a.id, 'Not reviewed')}><CircleHelp className="size-4" />Mark not reviewed</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
             </Card>
+            {idp && (
+              <ListPager page={paging.page} pages={paging.pages} size={paging.size} total={rows.length}
+                onPage={paging.setPage} onSize={(n) => { paging.setSize(n); paging.setPage(1) }} />
+            )}
+            </PagerStack>
           ) : (
             !apps.length ? (
-              <EmptyState icon={AppWindow} title="No cloud apps seen yet"
+              <EmptyState compact={idp} icon={AppWindow} title="No cloud apps seen yet"
                 description="Apps appear when devices with the miniOrange agent send traffic, or when you connect an app like Microsoft 365."
                 action={<Button asChild variant="outline"><Link to="/devices">Enroll devices</Link></Button>} />
             ) : decision === 'Not reviewed' && !q && category === ANY ? (
-              <EmptyState icon={Check} title="Every app has a decision"
+              <EmptyState compact={idp} icon={Check} title="Every app has a decision"
                 description="New apps show up here when they are first seen in traffic." />
+            ) : idp ? (
+              <NoMatches noun="apps" query={q} filtered={decision !== ANY || category !== ANY} onClear={clearAll} />
             ) : (
               <EmptyState icon={Search} title="No apps match" description="Try another search or category."
                 action={<Button variant="outline" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>} />
@@ -174,7 +213,7 @@ export function CloudAppsOverview() {
                   <p className="text-xs text-muted-foreground">{c.detail}</p>
                 </div>
                 {c.connected
-                  ? <span className="inline-flex items-center gap-1.5 text-xs font-medium"><StatusDot className="bg-success-500" />Connected</span>
+                  ? <span className="inline-flex items-center gap-1.5 text-xs font-medium"><StatusDot className="bg-success-500 idp:bg-brand" />Connected</span>
                   : <Button variant="outline" size="sm" disabled>Connect</Button>}
               </li>
             ))}
