@@ -49,7 +49,7 @@ function SetupSheetOpen({ step, onClose, onDone }: { step: StepDef; onClose: () 
 
   return (
     <Sheet open onOpenChange={(o) => !o && requestClose()}>
-      <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
+      <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md idp:sm:max-w-(--sheet-w)">
         <SheetHeader className="border-b px-6 py-4 text-left">
           <SheetTitle className="text-lg">{step.title}</SheetTitle>
           <SheetDescription>{step.why}</SheetDescription>

@@ -32,6 +32,8 @@ export function GettingStarted() {
   const steps = stepsFor(state.platforms)
   const { done, total } = progress(steps, state)
   const groups = [...new Set(steps.map((s) => s.group))] as GroupId[]
+  // Under IDP only the first required step that opens the setup panel gets a solid button.
+  const firstSetup = steps.find((s) => !s.to && statusOf(s, state) === 'attention')?.id
   const names = PLATFORMS.filter((p) => state.platforms.includes(p.id)).map((p) => p.label)
 
   return (
@@ -46,9 +48,9 @@ export function GettingStarted() {
       {groups.map((g) => (
         <section key={g} className="space-y-2" aria-labelledby={`gs-${g}`}>
           <h2 id={`gs-${g}`} className="text-sm font-semibold text-foreground">{GROUP_LABEL[g]}</h2>
-          <Card className="gap-0 divide-y p-0">
+          <Card className="gap-0 divide-y p-0 idp:divide-border-subtle idp:shadow-none">
             {steps.filter((s) => s.group === g).map((s) => (
-              <StepRow key={s.id} step={s} status={statusOf(s, state)} onOpen={() => setOpen(s)} />
+              <StepRow key={s.id} step={s} status={statusOf(s, state)} onOpen={() => setOpen(s)} primary={s.id === firstSetup} />
             ))}
           </Card>
         </section>

@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom'
 import { AlertCircle, ArrowRight, CheckCircle2, Circle, Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useIsIdp } from '@/lib/look'
 import type { StepDef, StepStatus } from '@/lib/gettingStarted'
 
 function StatusMark({ status, optional }: { status: StepStatus; optional?: boolean }) {
   const map = {
-    done: { Icon: CheckCircle2, label: 'Done', cls: 'text-success-600' },
-    attention: { Icon: AlertCircle, label: 'Required', cls: 'text-danger-600' },
+    done: { Icon: CheckCircle2, label: 'Done', cls: 'text-success-600 idp:text-brand' },
+    attention: { Icon: AlertCircle, label: 'Required', cls: 'text-danger-600 idp:text-foreground' },
     todo: { Icon: Circle, label: optional ? 'Optional' : 'To do', cls: 'text-muted-foreground' },
     locked: { Icon: Lock, label: 'Set up a platform first', cls: 'text-muted-foreground' },
   }[status]
@@ -20,8 +21,11 @@ function StatusMark({ status, optional }: { status: StepStatus; optional?: boole
   )
 }
 
-export function StepRow({ step, status, onOpen }: { step: StepDef; status: StepStatus; onOpen: () => void }) {
+/** `primary`: under IDP, the one step whose button is solid (the first required step to set up). */
+export function StepRow({ step, status, onOpen, primary = false }: { step: StepDef; status: StepStatus; onOpen: () => void; primary?: boolean }) {
+  const idp = useIsIdp()
   const finished = status === 'done'
+  const solid = idp ? primary : status === 'attention'
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
       <div className="w-44 shrink-0">
@@ -37,7 +41,7 @@ export function StepRow({ step, status, onOpen }: { step: StepDef; status: StepS
             <Link to={step.to}>Open<ArrowRight className="size-4" /></Link>
           </Button>
         ) : (
-          <Button variant={status === 'attention' ? 'default' : 'outline'} size="sm" onClick={onOpen}>Set up</Button>
+          <Button variant={solid ? 'default' : 'outline'} size="sm" onClick={onOpen}>Set up</Button>
         )
       )}
     </div>

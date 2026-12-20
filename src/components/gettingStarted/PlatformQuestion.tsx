@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Apple, Check, Monitor, Smartphone, Terminal, TabletSmartphone, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { IDP_CHOICE_OFF, IDP_CHOICE_ON, IDP_FOCUS } from '@/components/ui/look'
 import { PLATFORMS, type Platform } from '@/lib/gettingStarted'
 
 const ICON: Record<Platform, LucideIcon> = {
@@ -29,7 +30,7 @@ export function PlatformQuestion({
   return (
     <div className="mx-auto max-w-2xl space-y-6 py-8">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Which devices will you manage?</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground idp:text-xl idp:font-bold">Which devices will you manage?</h1>
         <p className="text-sm text-muted-foreground">Pick all that apply. You can change this later.</p>
       </div>
 
@@ -45,7 +46,8 @@ export function PlatformQuestion({
               onClick={() => toggle(id)}
               className={cn(
                 'flex items-center gap-3 rounded-lg border p-3 text-left transition-colors',
-                on ? 'border-brand/40 bg-brand/5' : 'border-border hover:bg-secondary/60',
+                IDP_FOCUS,
+                on ? `border-brand/40 bg-brand/5 ${IDP_CHOICE_ON}` : `border-border hover:bg-secondary/60 ${IDP_CHOICE_OFF}`,
               )}
             >
               <span
