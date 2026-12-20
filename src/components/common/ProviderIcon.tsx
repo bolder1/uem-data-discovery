@@ -45,23 +45,24 @@ const ICONS: Record<string, LucideIcon> = {
 }
 
 const TINT: Record<ProviderCategory, string> = {
-  'Cloud Storage': 'bg-brand-50 text-brand-600',
-  Database: 'bg-violet-50 text-violet-600',
-  SaaS: 'bg-warning-50 text-warning-600',
-  Endpoint: 'bg-success-50 text-success-600',
+  'Cloud Storage': 'bg-brand-50 text-brand-600 idp:bg-muted idp:text-foreground',
+  Database: 'bg-violet-50 text-violet-600 idp:bg-muted idp:text-foreground',
+  SaaS: 'bg-warning-50 text-warning-600 idp:bg-muted idp:text-foreground',
+  Endpoint: 'bg-success-50 text-success-600 idp:bg-muted idp:text-foreground',
 }
 
 // Restore the category colour when the parent `group` is hovered/focused.
+// Under IDP there are no category hues (brand + grey): the tile is neutral and hover turns it brand.
 // ponytail: literal class strings (mirrors TINT) so Tailwind's scanner emits
 // them — runtime-built `group-hover:${cls}` strings would be purged.
 const TINT_HOVER: Record<ProviderCategory, string> = {
   'Cloud Storage':
-    'group-hover:bg-brand-50 group-hover:text-brand-600 group-focus-visible:bg-brand-50 group-focus-visible:text-brand-600',
+    'group-hover:bg-brand-50 group-hover:text-brand-600 group-focus-visible:bg-brand-50 group-focus-visible:text-brand-600 idp:group-hover:bg-brand-50 idp:group-hover:text-brand idp:group-focus-visible:bg-brand-50 idp:group-focus-visible:text-brand',
   Database:
-    'group-hover:bg-violet-50 group-hover:text-violet-600 group-focus-visible:bg-violet-50 group-focus-visible:text-violet-600',
-  SaaS: 'group-hover:bg-warning-50 group-hover:text-warning-600 group-focus-visible:bg-warning-50 group-focus-visible:text-warning-600',
+    'group-hover:bg-violet-50 group-hover:text-violet-600 group-focus-visible:bg-violet-50 group-focus-visible:text-violet-600 idp:group-hover:bg-brand-50 idp:group-hover:text-brand idp:group-focus-visible:bg-brand-50 idp:group-focus-visible:text-brand',
+  SaaS: 'group-hover:bg-warning-50 group-hover:text-warning-600 group-focus-visible:bg-warning-50 group-focus-visible:text-warning-600 idp:group-hover:bg-brand-50 idp:group-hover:text-brand idp:group-focus-visible:bg-brand-50 idp:group-focus-visible:text-brand',
   Endpoint:
-    'group-hover:bg-success-50 group-hover:text-success-600 group-focus-visible:bg-success-50 group-focus-visible:text-success-600',
+    'group-hover:bg-success-50 group-hover:text-success-600 group-focus-visible:bg-success-50 group-focus-visible:text-success-600 idp:group-hover:bg-brand-50 idp:group-hover:text-brand idp:group-focus-visible:bg-brand-50 idp:group-focus-visible:text-brand',
 }
 
 const SIZES = {
