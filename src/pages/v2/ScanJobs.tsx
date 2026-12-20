@@ -25,7 +25,11 @@ import {
   EmptyState,
   ScanStatusBadge,
   ProviderIcon,
+  Pager as ListPager,
+  PagerStack,
 } from '@/components/common'
+import { useIsIdp } from '@/lib/look'
+import { resetKeyOf, usePaging } from '@/lib/paging'
 import { providerById } from '@/data'
 import { formatDateTime, formatDuration } from '@/lib/format'
 import { ListToggle, ScanCards, type ListView } from '@/components/v2/cards'
@@ -35,6 +39,10 @@ export function ScanJobs() {
   const navigate = useNavigate()
   const [recentId, setRecentId] = useState<string | null>(null)
   const [view, setView] = useState<ListView>('table')
+  const idp = useIsIdp()
+  // IDP pages at 25. A new run is prepended, and its count change returns the list to page 1, so the new row shows.
+  const paging = usePaging(scans.length, { resetKey: resetKeyOf(String(scans.length)) })
+  const shown = idp ? scans.slice(paging.start ? paging.start - 1 : 0, paging.end) : scans
 
   const completed = scans.filter((s) => s.status === 'completed').length
   const objects = scans.reduce((n, s) => n + s.objectsScanned, 0)
@@ -96,6 +104,7 @@ export function ScanJobs() {
 
       {scans.length === 0 ? (
         <EmptyState
+          compact={idp}
           icon={Radar}
           title="No scans have run yet"
           description="Run an enabled policy to scan its targets and surface sensitive data."
@@ -129,13 +138,14 @@ export function ScanJobs() {
             />
           </div>
 
+          <PagerStack on={idp}>
           {view === 'cards' ? (
-            <ScanCards scans={scans} />
+            <ScanCards scans={shown} />
           ) : (
           <Card className="p-0">
             <Table>
               <TableHeader>
-                <TableRow className="bg-secondary/40 hover:bg-secondary/40">
+                <TableRow className="bg-secondary/40 hover:bg-secondary/40 idp:bg-muted idp:hover:bg-muted">
                   <TableHead>Policy</TableHead>
                   <TableHead>Source</TableHead>
                   <TableHead>Scope</TableHead>
@@ -147,7 +157,7 @@ export function ScanJobs() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {scans.map((s) => {
+                {shown.map((s) => {
                   const policy = policies.find((p) => p.id === s.policyId)
                   const cfg = configurations.find(
                     (c) => c.id === s.configurationId,
@@ -205,6 +215,11 @@ export function ScanJobs() {
             </Table>
           </Card>
           )}
+          {idp && (
+            <ListPager page={paging.page} pages={paging.pages} size={paging.size} total={scans.length}
+              onPage={paging.setPage} onSize={(n) => { paging.setSize(n); paging.setPage(1) }} />
+          )}
+          </PagerStack>
         </>
       )}
     </div>

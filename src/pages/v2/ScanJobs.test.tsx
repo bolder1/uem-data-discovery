@@ -23,3 +23,15 @@ describe('Scan jobs — Current look is pinned', () => {
   it('table view', () => expect(currentMarkup(html())).toMatchSnapshot())
   it('cards view', () => expect(currentMarkup(wrap(<ScanCards scans={seedScans} />))).toMatchSnapshot())
 })
+
+describe('Scan jobs — IDP look', () => {
+  const h = html({ idp: true })
+  it('keeps Run scan as the one solid button', () => {
+    expect(h.match(/data-variant="default"/g) ?? []).toHaveLength(1)
+    expect(h).toMatch(/data-variant="default"[^>]*>.*?Run scan/)
+  })
+  it('lets the IDP header band show through the grey header row', () =>
+    expect(h.match(/<thead[^>]*><tr[^>]*>/)?.[0]).toContain('idp:bg-muted idp:hover:bg-muted'))
+  it('pages the scans with the shared pager', () => expect(h).toContain('data-slot="pager"'))
+  it('keeps the status as dot and label, not a pill', () => expect(h).not.toMatch(/data-slot="pill"[^>]*>[^<]*(Completed|Running|Failed)/))
+})
