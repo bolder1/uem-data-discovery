@@ -4,7 +4,10 @@ import { Search, FileSearch, X } from 'lucide-react'
 import { useDataDiscovery } from '@/store/DataDiscoveryContext'
 import { Card } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PageHeader, EmptyState } from '@/components/common'
+import { Input } from '@/components/ui/input'
+import { PageHeader, EmptyState, NoMatches, PageBar, Pager as ListPager, PagerStack } from '@/components/common'
+import { useIsIdp } from '@/lib/look'
+import { resetKeyOf, usePaging } from '@/lib/paging'
 import { FindingsTable, ScopeTable } from '@/components/v2/tables'
 import { EvidenceDrawer } from '@/components/v2/EvidenceDrawer'
 import {
@@ -18,6 +21,7 @@ import {
 import type { Finding } from '@/types'
 
 export function Results() {
+  const idp = useIsIdp()
   const { findings, configurations, updateFindingStatus } = useDataDiscovery()
 
   const [searchParams, setSearchParams] = useSearchParams()
@@ -79,6 +83,10 @@ export function Results() {
     })),
   ].filter(Boolean) as { key: string; label: string; clear: () => void }[]
 
+  // IDP pages the files at 25 and goes back to page 1 when what narrows them changes.
+  const paging = usePaging(filtered.length, { resetKey: resetKeyOf(tab, q, scan ?? '', JSON.stringify(filters)) })
+  const shown = idp ? filtered.slice(paging.start ? paging.start - 1 : 0, paging.end) : filtered
+
   const clearAll = () => {
     setQ('')
     setFilters(initialFilterState())
@@ -114,6 +122,15 @@ export function Results() {
 
         <TabsContent value="files" className="space-y-4">
           <div className="space-y-3">
+            {idp ? (
+              <PageBar left={<>
+                <div className="relative w-60">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search files…" aria-label="Search files" className="h-9 pl-9" />
+                </div>
+                <FindingFilterBar base={base} state={filters} onChange={changeFilter} configurations={configurations} />
+              </>} />
+            ) : (
             <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
               <div className="relative min-w-[220px] flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -131,6 +148,7 @@ export function Results() {
                 configurations={configurations}
               />
             </div>
+            )}
 
             {chips.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
@@ -139,7 +157,7 @@ export function Results() {
                     key={f.key}
                     type="button"
                     onClick={f.clear}
-                    className="inline-flex items-center gap-1 rounded-full border bg-secondary px-2.5 py-1 text-xs font-medium text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/30"
+                    className="inline-flex items-center gap-1 rounded-full border bg-secondary px-2.5 py-1 text-xs font-medium text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/30 idp:rounded-md"
                   >
                     {f.label}
                     <X className="size-3" />
@@ -157,9 +175,17 @@ export function Results() {
           </div>
 
           {filtered.length ? (
+            <PagerStack on={idp}>
             <Card className="p-0">
-              <FindingsTable findings={filtered} onSelect={setSelected} />
+              <FindingsTable findings={shown} onSelect={setSelected} />
             </Card>
+            {idp && (
+              <ListPager page={paging.page} pages={paging.pages} size={paging.size} total={filtered.length}
+                onPage={paging.setPage} onSize={(n) => { paging.setSize(n); paging.setPage(1) }} />
+            )}
+            </PagerStack>
+          ) : idp ? (
+            <NoMatches noun="findings" query={q} filtered={chips.length > 0} onClear={clearAll} />
           ) : (
             <EmptyState
               icon={FileSearch}
@@ -167,9 +193,11 @@ export function Results() {
               description="Adjust the filters above to widen the search."
             />
           )}
+          {!idp && (
           <p className="text-xs text-muted-foreground">
             Showing {filtered.length} of {findings.length} findings
           </p>
+          )}
         </TabsContent>
 
         <TabsContent value="scopes">
