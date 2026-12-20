@@ -295,7 +295,7 @@ function StatusLine({ comingSoon, count }: { comingSoon?: boolean; count: number
   )
 }
 
-function CatalogView({
+export function CatalogView({
   filters,
   reset,
   filtersActive,
@@ -487,7 +487,7 @@ function CatalogView({
 
 /* ---------------------------------- connections --------------------------- */
 
-function ConnectionsView({ filters }: { filters: Filters }) {
+export function ConnectionsView({ filters }: { filters: Filters }) {
   const { configurations, findings } = useDataDiscovery()
   const navigate = useNavigate()
 
