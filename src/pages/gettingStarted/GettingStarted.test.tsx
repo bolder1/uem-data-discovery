@@ -23,7 +23,7 @@ function html(url = '/getting-started', { idp = false, empty = false } = {}) {
 /** Solid (primary) buttons in some markup. */
 export const solids = (h: string) => (h.match(/data-variant="default"/g) ?? []).length
 
-describe('GettingStarted — Current look is pinned', () => {
+describe('GettingStarted â€” Current look is pinned', () => {
   it('no platforms yet', () => { gs.platforms = []; gs.done = []; expect(currentMarkup(html())).toMatchSnapshot() })
   it('Windows and iPhone, nothing done', () => { gs.platforms = ['windows', 'ios']; gs.done = []; expect(currentMarkup(html())).toMatchSnapshot() })
   it('Windows and iPhone, required done', () => { gs.platforms = ['windows', 'ios']; gs.done = ['winEnroll', 'apns']; expect(currentMarkup(html())).toMatchSnapshot() })

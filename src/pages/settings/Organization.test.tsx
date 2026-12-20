@@ -11,7 +11,8 @@ vi.mock('@/lib/designVariant', async (orig) => ({ ...(await orig<typeof import('
 /** Current markup, with React's generated ids made stable. */
 const currentMarkup = (h: string) => stripIdp(h).replace(/radix-_R_[A-Za-z0-9]*_/g, 'radix-id')
 
-const { Organization, solidSave } = await import('./Organization')
+const { Organization } = await import('./Organization')
+const { solidSave } = await import('./solidSave')
 
 function html(url = '/settings/organization', { idp = false, empty = false } = {}) {
   Object.assign(env, { idp, empty })
@@ -21,7 +22,7 @@ function html(url = '/settings/organization', { idp = false, empty = false } = {
 /** Solid (primary) buttons in some markup. */
 export const solids = (h: string) => (h.match(/data-variant="default"/g) ?? []).length
 
-describe('Organization — Current look is pinned', () => {
+describe('Organization â€” Current look is pinned', () => {
   it('sample', () => expect(currentMarkup(html())).toMatchSnapshot())
 })
 

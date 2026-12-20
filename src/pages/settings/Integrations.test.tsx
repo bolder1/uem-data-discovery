@@ -21,7 +21,7 @@ function html(url = '/settings/integrations', { idp = false, empty = false } = {
 /** Solid (primary) buttons in some markup. */
 export const solids = (h: string) => (h.match(/data-variant="default"/g) ?? []).length
 
-describe('Integrations — Current look is pinned', () => {
+describe('Integrations â€” Current look is pinned', () => {
   it('sample', () => expect(currentMarkup(html())).toMatchSnapshot())
   it('new tenant', () => expect(currentMarkup(html('/settings/integrations', { empty: true }))).toMatchSnapshot())
 })

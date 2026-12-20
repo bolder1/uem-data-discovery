@@ -21,7 +21,7 @@ function html(url = '/settings/agent', { idp = false, empty = false } = {}) {
 /** Solid (primary) buttons in some markup. */
 export const solids = (h: string) => (h.match(/data-variant="default"/g) ?? []).length
 
-describe('AgentDeployment — Current look is pinned', () => {
+describe('AgentDeployment â€” Current look is pinned', () => {
   it('sample', () => expect(currentMarkup(html())).toMatchSnapshot())
   it('new tenant', () => expect(currentMarkup(html('/settings/agent', { empty: true }))).toMatchSnapshot())
 })

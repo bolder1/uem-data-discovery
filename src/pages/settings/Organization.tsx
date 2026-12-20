@@ -12,17 +12,12 @@ import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { AuditStamp, PageHeader } from '@/components/common'
 import { useIsIdp } from '@/lib/look'
+import { solidSave, type OrgCard } from './solidSave'
 import { ME, orgProfile, regions, residency, sessionDefaults, sessionTimeouts } from '@/data/settings'
 
 const brandIcon = 'bg-brand/10 text-brand idp:bg-muted idp:text-muted-foreground'
 type Stamp = { at: string; by: string } | null
 
-/** The two cards that save on their own. */
-export type OrgCard = 'profile' | 'session'
-/** Under IDP only one Save on the page is solid: the one in the card opened first. */
-export function solidSave(owner: OrgCard | null, me: OrgCard): 'default' | 'outline' {
-  return owner === null || owner === me ? 'default' : 'outline'
-}
 /** What a card needs to know about the solid Save, and how it says it is open. */
 type SaveSlot = { variant: 'default' | 'outline'; onOpen: (open: boolean) => void }
 
