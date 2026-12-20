@@ -28,6 +28,7 @@ import {
 } from '@/components/common'
 import { classifications, classificationById, providerById } from '@/data'
 import { cn } from '@/lib/utils'
+import { useIsIdp } from '@/lib/look'
 import { formatBytes, formatDateTime } from '@/lib/format'
 import type { ProviderCategory } from '@/types'
 
@@ -175,7 +176,7 @@ function PanelHeader({
   cta?: string
 }) {
   return (
-    <div className="flex items-center justify-between border-b px-5 py-3.5">
+    <div className="flex items-center justify-between border-b px-5 py-3.5 idp:border-border-subtle">
       <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
         {Icon && <Icon className="size-4 text-muted-foreground" />}
         {title}
@@ -207,7 +208,7 @@ function ClassificationsCard() {
   const max = Math.max(...rows.map((x) => x.n), 1)
 
   return (
-    <Card className="gap-0 p-0">
+    <Card className="gap-0 p-0 idp:shadow-none">
       <PanelHeader title="Top classifications" to="/data-discovery/results" />
       <div className="space-y-2.5 p-5">
         {rows.length === 0 && (
@@ -240,7 +241,7 @@ function ExposureCard({ exposed, total }: { exposed: number; total: number }) {
   const priv = Math.max(total - exposed, 0)
   const pct = total ? Math.round((exposed / total) * 100) : 0
   return (
-    <Card className="gap-0 p-0">
+    <Card className="gap-0 p-0 idp:shadow-none">
       <PanelHeader title="Exposure" />
       <div className="space-y-4 p-5">
         <div className="flex items-end justify-between">
@@ -292,7 +293,7 @@ function ScanTrendCard() {
   const max = Math.max(...trend.map((s) => s.sensitiveFound), 1)
 
   return (
-    <Card className="gap-0 p-0">
+    <Card className="gap-0 p-0 idp:shadow-none">
       <PanelHeader title="Scan activity" icon={Radar} to="/data-discovery/scans" />
       <div className="p-5">
         {trend.length === 0 ? (
@@ -335,7 +336,7 @@ function ScanTrendCard() {
 function SourceShortcuts() {
   const { configurations } = useDataDiscovery()
   return (
-    <Card className="gap-0 p-0">
+    <Card className="gap-0 p-0 idp:shadow-none">
       <PanelHeader
         title="Data sources"
         icon={Database}
@@ -403,7 +404,7 @@ function DatabaseActivity() {
     .slice(0, 5)
 
   return (
-    <Card className="gap-0 p-0">
+    <Card className="gap-0 p-0 idp:shadow-none">
       <PanelHeader
         title="Database activity"
         icon={Database}
@@ -452,7 +453,7 @@ function DatabaseActivity() {
 function RecentScans() {
   const { scans, policies, configurations } = useDataDiscovery()
   return (
-    <Card className="gap-0 p-0">
+    <Card className="gap-0 p-0 idp:shadow-none">
       <PanelHeader title="Recent scans" icon={Radar} to="/data-discovery/scans" />
       {scans.length === 0 ? (
         <p className="px-5 py-6 text-sm text-muted-foreground">
@@ -500,8 +501,9 @@ function PoliciesPanel({
   togglePolicy: (id: string) => void
   runScan: (policyId: string) => unknown
 }) {
+  const idp = useIsIdp()
   return (
-    <Card className="gap-0 p-0">
+    <Card className="gap-0 p-0 idp:shadow-none">
       <PanelHeader
         title="Policies"
         icon={ShieldCheck}
@@ -511,7 +513,8 @@ function PoliciesPanel({
       {policies.length === 0 ? (
         <div className="flex items-center justify-between px-5 py-6">
           <p className="text-sm text-muted-foreground">No policies yet.</p>
-          <Button asChild size="sm">
+          {/* Under IDP the page head's View results is the one solid button. */}
+          <Button asChild size="sm" variant={idp ? 'outline' : 'default'}>
             <Link to="/data-discovery/policies/new">
               <Plus className="size-4" />
               Create policy
