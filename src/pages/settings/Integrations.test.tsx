@@ -40,3 +40,13 @@ describe('Integrations — IDP look', () => {
   it('keeps the brand icon tint on connected cards', () => expect(idp()).toMatch(/rounded-lg bg-brand\/10 text-brand"/))
   it('has no solid button', () => { expect(solids(idp())).toBe(0); expect(solids(idp({ empty: true }))).toBe(0) })
 })
+
+describe('Integrations — a failing connection does not look healthy under IDP', () => {
+  /** The markup of one integration card, from its name to the next card. */
+  const card = (h: string, name: string) => { const i = h.indexOf(`>${name}</h3>`); return h.slice(h.lastIndexOf('data-slot="card"', i), i) }
+  it('keeps the brand icon tint for Connected only', () => {
+    const h = html('/settings/integrations', { idp: true })
+    expect(card(h, 'Splunk')).toMatch(/bg-brand\/10 text-brand"/)
+    expect(card(h, 'Syslog')).toMatch(/bg-brand\/10 text-brand idp:bg-muted idp:text-muted-foreground"/)
+  })
+})
