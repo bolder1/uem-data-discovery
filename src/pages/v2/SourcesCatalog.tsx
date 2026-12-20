@@ -8,6 +8,7 @@ import {
   Search,
   ArrowUpDown,
   CalendarClock,
+  Plug,
 } from 'lucide-react'
 import { providers, providerById } from '@/data'
 import { useDataDiscovery } from '@/store/DataDiscoveryContext'
@@ -38,6 +39,7 @@ import {
   FilterTabs,
   NoMatches,
   PageBar,
+  EmptyState,
 } from '@/components/common'
 import { IDP_FOCUS, IDP_PILL } from '@/components/ui/look'
 import { useIsIdp } from '@/lib/look'
@@ -579,8 +581,12 @@ export function ConnectionsView({ filters, onClear = () => {} }: { filters: Filt
   }
 
   if (rows.length === 0) {
+    // Nothing connected at all is not a no-match: there is nothing to clear.
+    if (idp && configurations.length === 0)
+      return <EmptyState compact icon={Plug} title="No sources connected yet" />
+    // Status is a catalog-only filter: this view never applies it.
     if (idp)
-      return <NoMatches noun="connections" query={filters.query} filtered={narrowed(filters)} onClear={onClear} />
+      return <NoMatches noun="connections" query={filters.query} filtered={filters.category !== 'all'} onClear={onClear} />
     return (
       <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed py-16 text-center text-sm text-muted-foreground">
         No connections match these filters.
