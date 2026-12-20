@@ -9,9 +9,11 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { EmptyState, PageHeader } from '@/components/common'
+import { EmptyState, NoMatches, PageBar, PageHeader, Pager as ListPager, PagerStack } from '@/components/common'
 import { cn } from '@/lib/utils'
 import { useEmptyTenant } from '@/lib/designVariant'
+import { useIsIdp } from '@/lib/look'
+import { resetKeyOf, usePaging } from '@/lib/paging'
 import { formatDateTime } from '@/lib/format'
 import { AUDIT_NOW, auditAdmins, auditLog, auditSources, type AuditEntry } from '@/data/auditLog'
 
@@ -57,10 +59,10 @@ function EntryPanel({ entry, onClose }: { entry?: AuditEntry; onClose: () => voi
               {e.changes?.length ? (
                 <section className="space-y-2">
                   <h3 className="text-sm font-semibold">What changed</h3>
-                  <div className="overflow-hidden rounded-lg border">
+                  <div className="overflow-hidden rounded-lg border idp:border-border-subtle">
                     <Table>
                       <TableHeader>
-                        <TableRow className="bg-muted/60">
+                        <TableRow className="bg-muted/60 idp:bg-muted idp:hover:bg-muted">
                           <TableHead>Field</TableHead>
                           <TableHead>Before</TableHead>
                           <TableHead>After</TableHead>
@@ -93,6 +95,7 @@ function EntryPanel({ entry, onClose }: { entry?: AuditEntry; onClose: () => voi
 
 export function AuditLog() {
   const newTenant = useEmptyTenant()
+  const idp = useIsIdp()
   const entries = newTenant ? [] : auditLog
   const [params, setParams] = useSearchParams()
   const get = (k: string, fallback = ANY) => params.get(k) ?? fallback
@@ -111,6 +114,34 @@ export function AuditLog() {
     .sort((a, b) => b.at.localeCompare(a.at))
 
   const open = entries.find((e) => e.id === params.get('id'))
+  // IDP pages at 25 and goes back to page 1 when what narrows the list changes; opening an entry (?id=) is not one of those.
+  const paging = usePaging(rows.length, { resetKey: resetKeyOf(q, get('who'), get('source'), range) })
+  const shown = idp ? rows.slice(paging.start ? paging.start - 1 : 0, paging.end) : rows
+
+  const filters = (
+    <>
+      <Select value={get('who')} onValueChange={(v) => set('who', v)}>
+        <SelectTrigger className="h-9 w-36" aria-label="Who"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ANY}>Anyone</SelectItem>
+          {auditAdmins.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}
+        </SelectContent>
+      </Select>
+      <Select value={get('source')} onValueChange={(v) => set('source', v)}>
+        <SelectTrigger className="h-9 w-40" aria-label="Source"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ANY}>Any source</SelectItem>
+          {auditSources.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+        </SelectContent>
+      </Select>
+      <Select value={range} onValueChange={(v) => set('range', v, DEFAULT_RANGE)}>
+        <SelectTrigger className="h-9 w-40" aria-label="Date range"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          {ranges.map((r) => <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </>
+  )
 
   return (
     <div className="space-y-6">
@@ -120,39 +151,34 @@ export function AuditLog() {
         description="Every change an admin made, who made it and from where. Entries can't be edited or deleted."
       />
 
+      {idp ? (
+        // The three filters keep their own words (Anyone, All time); their markup is FilterSelect's.
+        <PageBar className={cn(!entries.length && 'hidden')}
+          left={<>
+            <div className="relative w-60">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input type="search" value={get('q', '')} onChange={(e) => set('q', e.target.value, '')} placeholder="Search action, target or IP" aria-label="Search audit log" className="h-9 pl-9" />
+            </div>
+            {filters}
+          </>}
+        />
+      ) : (
       <div className={cn('flex flex-wrap items-center gap-2', !entries.length && 'hidden')}>
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input type="search" value={get('q', '')} onChange={(e) => set('q', e.target.value, '')} placeholder="Search action, target or IP" aria-label="Search audit log" className="h-9 pl-9" />
         </div>
-        <Select value={get('who')} onValueChange={(v) => set('who', v)}>
-          <SelectTrigger className="h-9 w-36" aria-label="Who"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ANY}>Anyone</SelectItem>
-            {auditAdmins.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={get('source')} onValueChange={(v) => set('source', v)}>
-          <SelectTrigger className="h-9 w-40" aria-label="Source"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ANY}>Any source</SelectItem>
-            {auditSources.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={range} onValueChange={(v) => set('range', v, DEFAULT_RANGE)}>
-          <SelectTrigger className="h-9 w-40" aria-label="Date range"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {ranges.map((r) => <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        {filters}
         <span className="ml-auto text-sm tabular-nums text-muted-foreground">{rows.length} entries</span>
       </div>
+      )}
 
       {rows.length ? (
-        <Card className="gap-0 overflow-hidden py-0">
+        <PagerStack on={idp}>
+        <Card className="gap-0 overflow-hidden py-0 idp:shadow-none">
           <Table>
             <TableHeader>
-              <TableRow className="bg-muted/60">
+              <TableRow className="bg-muted/60 idp:bg-muted idp:hover:bg-muted">
                 <TableHead>When</TableHead>
                 <TableHead>Who</TableHead>
                 <TableHead>Action</TableHead>
@@ -163,7 +189,7 @@ export function AuditLog() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((e) => (
+              {shown.map((e) => (
                 <TableRow key={e.id} className="cursor-pointer" onClick={() => set('id', e.id, '')}>
                   <TableCell className="tabular-nums text-muted-foreground">{formatDateTime(e.at)}</TableCell>
                   <TableCell>{e.who}</TableCell>
@@ -181,10 +207,17 @@ export function AuditLog() {
             </TableBody>
           </Table>
         </Card>
+        {idp && (
+          <ListPager page={paging.page} pages={paging.pages} size={paging.size} total={rows.length}
+            onPage={paging.setPage} onSize={(n) => { paging.setSize(n); paging.setPage(1) }} />
+        )}
+        </PagerStack>
       ) : !entries.length ? (
-        <EmptyState icon={History} title="No admin actions yet"
+        <EmptyState compact={idp} icon={History} title="No admin actions yet"
           description="Each change to a policy, device, app or setting is recorded here with who made it and from where."
           action={<Button asChild><Link to="/policies/new">Create policy</Link></Button>} />
+      ) : idp ? (
+        <NoMatches noun="entries" query={get('q', '')} filtered={get('who') !== ANY || get('source') !== ANY || range !== DEFAULT_RANGE} onClear={() => setParams({}, { replace: true })} />
       ) : (
         <EmptyState icon={Search} title="No entries match" description="Try another person, source or a longer date range."
           action={<Button variant="outline" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>} />

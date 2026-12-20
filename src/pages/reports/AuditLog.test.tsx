@@ -32,3 +32,39 @@ describe('AuditLog — Current look is pinned', () => {
   it('an entry open', () => expect(currentMarkup(html(`/reports/audit?id=${auditLog[0].id}`))).toMatchSnapshot())
   it('no match', () => expect(currentMarkup(html('/reports/audit?q=zzzz'))).toMatchSnapshot())
 })
+
+describe('Audit log — IDP look', () => {
+  const idp = (url = '/reports/audit', o: { empty?: boolean } = {}) => html(url, { idp: true, ...o })
+
+  // Radix Select renders no chosen label statically; the filters' words are checked in the browser.
+  it('puts search and filters in the page bar, with no count line', () => {
+    const h = idp()
+    expect(h).toContain('data-slot="page-bar"')
+    expect(h).toMatch(/<div class="relative w-60">/)
+    for (const l of ['Who', 'Source', 'Date range']) expect(h).toContain(`aria-label="${l}"`)
+    expect(h).not.toMatch(/>\d+ entries</)
+  })
+  it('pages at 25 rows over all time', () => {
+    const h = idp('/reports/audit?range=any')
+    expect(h.match(/aria-label="Open AUD-/g)).toHaveLength(25)
+    expect(h).toContain(`1–25 of ${auditLog.length}`)
+  })
+  it('keeps the page when an entry is opened', () => {
+    expect(idp(`/reports/audit?range=any&id=${auditLog[0].id}`)).toContain(`1–25 of ${auditLog.length}`)
+  })
+  it('flattens the table card and greys its head row', () => {
+    const h = idp()
+    expect(h).toMatch(/data-slot="card" class="[^"]*idp:shadow-none/)
+    expect(h).toMatch(/<tr[^>]*class="[^"]*idp:bg-muted/)
+  })
+  it('shows a compact empty state with one solid button on a new tenant', () => {
+    const h = idp('/reports/audit', { empty: true })
+    expect(h).toContain('py-8')
+    expect(h.match(/data-variant="default"/g) ?? []).toHaveLength(1)
+  })
+  it('uses the shared no-match state', () => {
+    const h = idp('/reports/audit?q=zzzz&who=meera')
+    expect(h).toContain('No entries match “zzzz”')
+    expect(h).toContain('>Clear search and filters</button>')
+  })
+})
