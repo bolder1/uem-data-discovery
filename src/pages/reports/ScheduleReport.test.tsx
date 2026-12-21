@@ -7,6 +7,10 @@ import { WindowsPolicyProvider } from '@/store/WindowsPolicyContext'
 import { ProfilesProvider } from '@/store/ProfilesContext'
 import { DataDiscoveryProvider } from '@/store/DataDiscoveryContext'
 
+// "First send" is counted from today: pin the clock to the day these snapshots were recorded.
+vi.useFakeTimers({ toFake: ['Date'] })
+vi.setSystemTime(new Date(2026, 11, 20, 12))
+
 const env = vi.hoisted(() => ({ idp: false, empty: false }))
 vi.mock('@/lib/look', async (orig) => ({ ...(await orig<typeof import('@/lib/look')>()), useIsIdp: () => env.idp }))
 vi.mock('@/lib/designVariant', async (orig) => ({ ...(await orig<typeof import('@/lib/designVariant')>()), useEmptyTenant: () => env.empty }))
