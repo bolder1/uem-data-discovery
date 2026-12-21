@@ -51,8 +51,8 @@ export const INITIAL: OnboardingState = {
 export const TOKEN_KEY = 'MOAG-7F3K-Q9P2-X4LM'
 
 export const PROTECT: { id: Protect; label: string; detail: string }[] = [
-  { id: 'dlp', label: 'Protect sensitive data', detail: 'Stop files leaving through USB drives, uploads, email and print.' },
-  { id: 'mdm', label: 'Manage devices', detail: 'Passcodes, encryption, updates, apps and lost devices.' },
+  { id: 'dlp', label: 'Data loss prevention', detail: 'Stop sensitive files leaving through USB drives, uploads, email and print.' },
+  { id: 'mdm', label: 'Mobile device management', detail: 'Keep phones and laptops secure: passcodes, encryption, updates, apps and lost devices.' },
 ]
 
 export const FLEET: { id: Fleet; label: string }[] = [

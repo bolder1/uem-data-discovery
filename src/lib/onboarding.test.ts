@@ -53,3 +53,11 @@ describe('onboarding', () => {
     expect(O.parseOnboarding(JSON.stringify({ ...O.INITIAL, welcome: 'skipped' })).welcome).toBe('skipped')
   })
 })
+
+describe('first question: what to do first', () => {
+  it('names the two products in plain words', () => {
+    expect(O.PROTECT.map((p) => p.label)).toEqual(['Data loss prevention', 'Mobile device management'])
+    expect(O.PROTECT.find((p) => p.id === 'dlp')?.detail).toBe('Stop sensitive files leaving through USB drives, uploads, email and print.')
+    expect(O.PROTECT.find((p) => p.id === 'mdm')?.detail).toBe('Keep phones and laptops secure: passcodes, encryption, updates, apps and lost devices.')
+  })
+})
