@@ -18,6 +18,8 @@ describe('Sign in', () => {
   })
   it('email step shows the refusal', () =>
     expect(render(<EmailStep error onSubmit={() => {}} />)).toContain('This email has no access.'))
+  it('email step explains blocked storage', () =>
+    expect(render(<EmailStep error="storage" onSubmit={() => {}} />)).toContain('Sign-in needs browser storage. Allow it for this site.'))
   it('passphrase step', () => {
     const h = render(<PassphraseStep email="design@prototype.test" error onSubmit={() => {}} onBack={() => {}} />)
     expect(h).toContain('Designer access')

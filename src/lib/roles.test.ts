@@ -85,6 +85,17 @@ describe('storage', () => {
     expect(store.map.get('uem-role')).toBe('developer')
     expect(reload).toHaveBeenCalledOnce()
   })
+  it('signIn reports a failure and stays put when storage is blocked', () => {
+    const reload = vi.fn()
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+      setItem: () => { throw new Error('blocked') },
+      removeItem: () => {},
+    })
+    vi.stubGlobal('location', { reload })
+    expect(signIn('dev@prototype.test', 'developer')).toBe(false)
+    expect(reload).not.toHaveBeenCalled()
+  })
 })
 
 it('checks the passphrase exactly', () => {

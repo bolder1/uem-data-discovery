@@ -84,12 +84,14 @@ function read(key: string): string | null {
   }
 }
 
-function write(key: string, value: string | null) {
+/** False when storage refused the write (blocked for this site): the caller must not reload into a lost sign-in. */
+function write(key: string, value: string | null): boolean {
   try {
     if (value === null) localStorage.removeItem(key)
     else localStorage.setItem(key, value)
+    return true
   } catch {
-    /* Private window or blocked storage: the sign-in lasts until reload. */
+    return false
   }
 }
 
@@ -104,15 +106,15 @@ export const HOME_ROLE: Role | null = ROLE_EMAIL ? roleForEmail(ROLE_EMAIL) : nu
 /** The view open for this load, or null on the sign-in screen. */
 export const ROLE: Role | null = resolveRole(HOME_ROLE, (() => { const s = read(ROLE_KEY); return isRole(s) ? s : null })())
 
-export function signIn(email: string, role: Role) {
-  write(EMAIL_KEY, email.trim().toLowerCase())
-  write(ROLE_KEY, role)
+/** Signs in and reloads. Returns false, without reloading, when the browser blocks storage. */
+export function signIn(email: string, role: Role): boolean {
+  if (!(write(EMAIL_KEY, email.trim().toLowerCase()) && write(ROLE_KEY, role))) return false
   location.reload()
+  return true
 }
 
 export function switchRole(role: Role) {
-  write(ROLE_KEY, role)
-  location.reload()
+  if (write(ROLE_KEY, role)) location.reload()
 }
 
 export function signOut() {
