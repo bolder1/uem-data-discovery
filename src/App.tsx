@@ -46,6 +46,7 @@ import { CreatePolicy } from '@/pages/policies/CreatePolicy'
 import { Automations } from '@/pages/policies/Automations'
 import { Enrollment } from '@/pages/devices/Enrollment'
 import { Welcome } from '@/pages/onboarding/Welcome'
+import { SignIn } from './pages/signIn/SignIn'
 import { GuidedSetup } from '@/pages/onboarding/GuidedSetup'
 import { SignedOut } from '@/pages/onboarding/SignedOut'
 import { ReportLibrary } from '@/pages/reports/ReportLibrary'
@@ -147,6 +148,7 @@ const router = createBrowserRouter([{
   element: <PrototypeLayer />,
   children: [
   // First-time onboarding runs full screen, outside the app shell.
+  { path: 'sign-in', element: <SignIn /> },
   { path: 'welcome', element: <Welcome /> },
   { path: 'welcome/setup', element: <GuidedSetup /> },
   { path: 'signed-out', element: <SignedOut /> },

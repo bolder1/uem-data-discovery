@@ -1,6 +1,7 @@
 // Prototype only: every review switch in one floating panel, kept out of the
 // product itself. Mounted above all routes (including the full-screen welcome),
 // so a change shows live on whatever screen is open. Delete once designs are picked.
+import { RoleGate } from './RoleGate'
 import { useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { FlaskConical, RotateCcw, X } from 'lucide-react'
@@ -170,7 +171,7 @@ export function PrototypeLayer() {
   useApplySidebarTone()
   return (
     <>
-      <Outlet />
+      <RoleGate><Outlet /></RoleGate>
       <PrototypePanel />
     </>
   )
