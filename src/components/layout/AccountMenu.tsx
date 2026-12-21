@@ -1,11 +1,14 @@
 // The avatar in the top bar: who's signed in, replay first-time onboarding
 // (prototype), and sign out.
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { LogOut, RotateCcw } from 'lucide-react'
+import { DoorOpen, LogOut, RotateCcw, ScrollText } from 'lucide-react'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel,
-  DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { AccessLogDialog } from '@/components/prototype/AccessLog'
+import { HOME_ROLE, ROLE, ROLE_EMAIL, ROLE_NAMES, rolesFor, signOut, switchRole, type Role } from '@/lib/roles'
 import { useRestartOnboarding } from '@/lib/useRestartOnboarding'
 import { ADMIN } from '@/lib/account'
 
@@ -13,7 +16,9 @@ import { ADMIN } from '@/lib/account'
 export function AccountMenu() {
   const navigate = useNavigate()
   const restart = useRestartOnboarding()
+  const [logOpen, setLogOpen] = useState(false)
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Account: ${ADMIN.name}`}
@@ -34,7 +39,27 @@ export function AccountMenu() {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => navigate('/signed-out')}><LogOut />Sign out</DropdownMenuItem>
+        {ROLE && HOME_ROLE && (
+          <>
+            {/* The prototype's own sign-in: a separate group, so the product's demo sign-out above is unchanged. */}
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Prototype · {ROLE_EMAIL}</DropdownMenuLabel>
+            {HOME_ROLE === 'designer' && (
+              <>
+                <DropdownMenuRadioGroup value={ROLE} onValueChange={(v) => { if (v !== ROLE) switchRole(v as Role) }}>
+                  {rolesFor(HOME_ROLE).map((r) => (
+                    <DropdownMenuRadioItem key={r} value={r}>View as {ROLE_NAMES[r]}</DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+                <DropdownMenuItem onSelect={() => setLogOpen(true)}><ScrollText />Access log</DropdownMenuItem>
+              </>
+            )}
+            <DropdownMenuItem onSelect={() => signOut()}><DoorOpen />Sign out of prototype</DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
+    <AccessLogDialog open={logOpen} onOpenChange={setLogOpen} />
+    </>
   )
 }
