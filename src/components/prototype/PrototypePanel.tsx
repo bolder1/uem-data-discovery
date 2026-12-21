@@ -2,6 +2,8 @@
 // product itself. Mounted above all routes (including the full-screen welcome),
 // so a change shows live on whatever screen is open. Delete once designs are picked.
 import { RoleGate } from './RoleGate'
+import { panelSections } from '@/components/layout/devChrome'
+import { ROLE } from '@/lib/roles'
 import { useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { FlaskConical, RotateCcw, X } from 'lucide-react'
@@ -103,6 +105,8 @@ const HEADERS: { value: HeaderDesign; label: string }[] = [
   { value: 'classic-v2', label: 'Classic V2' },
 ]
 
+const SECTIONS = panelSections(ROLE)
+
 function PrototypePanel() {
   const [open, setOpen] = useState(false)
   const [nav, setNav] = useNavDesign()
@@ -133,7 +137,7 @@ function PrototypePanel() {
           <Button variant="ghost" size="icon" className="size-7" aria-label="Close" onClick={() => setOpen(false)}><X className="size-4" /></Button>
         </div>
         <div className="max-h-[70svh] space-y-5 overflow-y-auto p-4">
-          <Section title="Product">
+          {SECTIONS.includes('product') && <Section title="Product">
             <Segmented label="Navigation" value={nav} onChange={setNav}
               options={[{ value: 'proposed', label: 'Proposed' }, { value: 'current', label: 'Current' }]} />
             {nav === 'proposed' && (
@@ -144,7 +148,7 @@ function PrototypePanel() {
             <Segmented label="Tenant data" value={data} onChange={setData}
               options={[{ value: 'sample', label: 'Sample' }, { value: 'empty', label: 'New tenant' }]} />
             <Picker label="App page header" value={header} onChange={setHeader} options={HEADERS} />
-          </Section>
+          </Section>}
           <Section title="Onboarding">
             <Segmented label="Flow" value={flow} onChange={setFlow}
               options={[{ value: 'a', label: 'A · Guided' }, { value: 'b', label: 'B · Explore' }]} />
@@ -172,7 +176,7 @@ export function PrototypeLayer() {
   return (
     <>
       <RoleGate><Outlet /></RoleGate>
-      <PrototypePanel />
+      {SECTIONS.length > 0 && <PrototypePanel />}
     </>
   )
 }
