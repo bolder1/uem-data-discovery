@@ -82,18 +82,6 @@ export function GuidedSetup({ initialStep }: { initialStep?: number } = {}) {
               <h1 className="text-xl font-semibold tracking-tight idp:font-bold">Get the miniOrange agent</h1>
               <p className="text-sm text-muted-foreground idp:text-text-tertiary">Every Windows PC needs it. Without the agent a PC can’t report in or be protected.</p>
             </div>
-            <ul className="grid gap-3 sm:grid-cols-3">
-              {[
-                ['Sees the PC', 'Hardware, apps and health, updated every few minutes.'],
-                ['Protects data', 'Notices USB drives, uploads, printing and email as they happen.'],
-                ['Applies policies', 'Your rules reach the PC as soon as you approve it.'],
-              ].map(([t, d]) => (
-                <li key={t} className="rounded-lg border p-4">
-                  <p className="text-sm font-medium">{t}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{d}</p>
-                </li>
-              ))}
-            </ul>
             <div className="flex flex-wrap items-center gap-3">
               <Button variant={s.agentDownloaded ? 'outline' : 'default'} onClick={onboardingActions.download}>
                 <Download className="size-4" />{s.agentDownloaded ? 'Download again' : 'Download for Windows (.msi)'}

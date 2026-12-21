@@ -137,3 +137,9 @@ describe('Welcome asks three questions (owner, 21 Dec 2026: fleet size removed)'
   it('guided setup offers the bulk package to everyone', () =>
     expect(setup(STATES.agent)).toContain('Rolling out to many PCs?'))
 })
+
+it('the agent step has no feature cards (owner, 21 Dec 2026)', () => {
+  const h = setup(STATES.agent)
+  expect(h).toContain('Get the miniOrange agent')
+  expect(h).not.toContain('Sees the PC')
+})
