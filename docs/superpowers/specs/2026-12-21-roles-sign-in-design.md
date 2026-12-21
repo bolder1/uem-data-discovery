@@ -50,7 +50,9 @@ The owner picked 1 (21 Dec 2026).
   not, time) is written to an access log in this browser, as in IdP.
 - Signing in, switching role and signing out all reload, so the role is read once at load and can be a
   plain constant everywhere it is read.
-- The existing `signed-out` page's "Sign in" goes to this screen.
+- The existing `signed-out` page is the product's own signed-out screen and stays as it is (its
+  "Sign in" goes to `/home`, which the gate sends a developer on to Getting started). *(Plan ruling,
+  21 Dec 2026: changing it would change the Designer's view.)*
 
 ### Developer (owner, 21 Dec 2026: "Welcome to enrollment")
 
