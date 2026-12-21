@@ -1,6 +1,7 @@
 // Prototype: which design to show while alternatives are being compared.
 // Kept per browser so the choice follows you between pages. Remove once a design is picked.
 import { useSyncExternalStore } from 'react'
+import { ROLE, type Role } from './roles'
 
 export const headerDesigns = ['classic', 'classic-v2', 'revamped', 'revamped-v2'] as const
 export type HeaderDesign = (typeof headerDesigns)[number]
@@ -8,16 +9,30 @@ export type HeaderDesign = (typeof headerDesigns)[number]
 const listeners = new Set<() => void>()
 const subscribe = (cb: () => void) => { listeners.add(cb); return () => { listeners.delete(cb) } }
 
+/** What a role may not change (owner, 21 Dec 2026): a Developer always sees Proposed, IDP and an empty tenant. */
+export function pinsFor(role: Role | null): Partial<Record<string, string>> {
+  return role === 'developer' ? { 'uem-nav-design': 'proposed', 'uem-look': 'idp', 'uem-tenant-data': 'empty' } : {}
+}
+
+const PINS = pinsFor(ROLE)
+
+/** A stored choice: the pin when there is one, else the stored value if it is allowed, else the fallback. */
+export function readStored<T extends string>(raw: string | null, allowed: readonly T[], fallback: T, pinned?: string): T {
+  const v = (pinned ?? raw) as T | null
+  return v && allowed.includes(v) ? v : fallback
+}
+
 function useStored<T extends string>(key: string, allowed: readonly T[], fallback: T): [T, (v: T) => void] {
+  const pinned = PINS[key]
   const value = useSyncExternalStore(subscribe, () => {
     try {
-      const v = localStorage.getItem(key) as T | null
-      return v && allowed.includes(v) ? v : fallback
+      return readStored(localStorage.getItem(key), allowed, fallback, pinned)
     } catch {
-      return fallback
+      return readStored(null, allowed, fallback, pinned)
     }
   })
   const set = (v: T) => {
+    if (pinned) return
     try { localStorage.setItem(key, v) } catch { /* private mode: the choice just won't stick */ }
     listeners.forEach((l) => l())
   }
