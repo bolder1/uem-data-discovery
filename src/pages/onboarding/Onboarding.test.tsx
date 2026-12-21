@@ -19,7 +19,7 @@ const { IDP_CHOICE_OFF, IDP_CHOICE_ON } = await import('@/components/ui/look')
 /** Current markup, with React's generated ids made stable. */
 const currentMarkup = (h: string) => stripIdp(h).replace(/radix-_R_[A-Za-z0-9]*_/g, 'radix-id')
 
-const answers = { protect: ['dlp' as const], platforms: ['windows' as const, 'macos' as const], fleet: 'small' as const, priorities: [] }
+const answers = { protect: ['dlp' as const], platforms: ['windows' as const, 'macos' as const], priorities: [] }
 const request = { id: 'r1', device: 'DESKTOP-7F3K', os: 'Windows 11 Pro', user: 'rohit.nair', at: '2026-12-20T09:30:00Z' }
 const STATES = {
   agent: { ...INITIAL, welcome: 'answered', answers },
@@ -126,4 +126,14 @@ describe('Guided setup — IDP look', () => {
   it('keeps the done check green', () => {
     expect(setup(STATES.done, { idp: true })).toMatch(/<svg[^>]*class="lucide lucide-circle-check [^"]*text-success-600/)
   })
+})
+
+describe('Welcome asks three questions (owner, 21 Dec 2026: fleet size removed)', () => {
+  it('counts three steps and never asks how many devices', () => {
+    const h = render(<Welcome />)
+    expect(h).toContain('1 of 3')
+    expect(h).not.toContain('How many devices')
+  })
+  it('guided setup offers the bulk package to everyone', () =>
+    expect(setup(STATES.agent)).toContain('Rolling out to many PCs?'))
 })

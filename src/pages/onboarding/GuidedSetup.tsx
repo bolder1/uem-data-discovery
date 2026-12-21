@@ -60,7 +60,6 @@ export function GuidedSetup({ initialStep }: { initialStep?: number } = {}) {
   const templates = suggestedTemplates(s.answers).map((id) => policyTemplates.find((t) => t.id === id)!).filter(Boolean)
   const picked = policyTemplates.find((t) => t.id === s.template)
   const others = PLATFORMS.filter((p) => p.id !== 'windows' && s.answers.platforms.includes(p.id))
-  const bulk = s.answers.fleet && s.answers.fleet !== 'small'
 
   const footer = (next: { label: string; disabled?: boolean; variant?: 'default' | 'outline'; onClick: () => void } | null) => (
     <div className="flex items-center gap-2 border-t pt-5">
@@ -101,9 +100,7 @@ export function GuidedSetup({ initialStep }: { initialStep?: number } = {}) {
               </Button>
               {s.agentDownloaded && <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"><StatusDot className="bg-success-500 idp:bg-brand" />Downloaded</span>}
             </div>
-            {bulk && (
-              <p className="text-sm text-muted-foreground">Rolling out to many PCs? After this first one, use the install package in Settings › Agent deployment.</p>
-            )}
+            <p className="text-sm text-muted-foreground">Rolling out to many PCs? After this first one, use the install package in Settings › Agent deployment.</p>
             {/* Under IDP the step keeps one solid button: Download until it's done, then Continue. */}
             {footer({ label: 'Continue', disabled: !s.agentDownloaded, variant: idp && !s.agentDownloaded ? 'outline' : 'default', onClick: () => setStep(1) })}
           </Card>

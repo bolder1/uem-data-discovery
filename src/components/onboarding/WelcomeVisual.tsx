@@ -2,36 +2,31 @@
 // admin sees what their answers mean. Every version so far stays selectable from the
 // Prototype panel for review: product showcase (default), ink, enterprise (animated), flat, tiles, map.
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import { FileLock2, Monitor, MonitorSmartphone, ShieldHalf } from 'lucide-react'
+import { FileLock2, MonitorSmartphone, ShieldHalf } from 'lucide-react'
 import { PRIORITY_ICON } from './meta'
 import { OsLogo } from '@/components/common'
 import { cn } from '@/lib/utils'
 import { PLATFORMS } from '@/lib/gettingStarted'
-import { FLEET, PRIORITIES, type Answers, type Fleet } from '@/lib/onboarding'
+import { PRIORITIES, type Answers } from '@/lib/onboarding'
 import entProtect from '@/assets/onboarding/enterprise/protect.svg?raw'
 import entDevices from '@/assets/onboarding/enterprise/devices.svg?raw'
-import entFleet from '@/assets/onboarding/enterprise/fleet.svg?raw'
 import entPriorities from '@/assets/onboarding/enterprise/priorities.svg?raw'
 import inkProtect from '@/assets/onboarding/ink/protect.svg'
 import inkDevices from '@/assets/onboarding/ink/devices.svg'
-import inkFleet from '@/assets/onboarding/ink/fleet.svg'
 import inkPriorities from '@/assets/onboarding/ink/priorities.svg'
 import flatProtect from '@/assets/onboarding/flat/protect.svg'
 import flatDevices from '@/assets/onboarding/flat/devices.svg'
-import flatFleet from '@/assets/onboarding/flat/fleet.svg'
 import flatPriorities from '@/assets/onboarding/flat/priorities.svg'
 import './welcome-art.css'
 import { useWelcomeVisual } from '@/lib/designVariant'
 import { ProductShowcase } from './ProductShowcase'
 
-const DOTS: Record<Fleet, number> = { small: 2, medium: 4, large: 7 }
 const spring = { type: 'spring', stiffness: 260, damping: 24 } as const
 
 /** One line that says back what the answers add up to. */
 function summary(a: Answers) {
   const parts: string[] = []
   if (a.platforms.length) parts.push(`${a.platforms.length} platform${a.platforms.length > 1 ? 's' : ''}`)
-  if (a.fleet) parts.push(`${FLEET.find((f) => f.id === a.fleet)!.label.toLowerCase()} devices`)
   if (a.protect.includes('dlp')) parts.push('data protection')
   if (a.protect.includes('mdm')) parts.push('device management')
   return parts.length ? parts.join(' · ') : 'Your answers shape this picture'
@@ -46,7 +41,7 @@ const angle = (i: number) => ((-90 + i * 72) * Math.PI) / 180
 function FleetMap({ a, step }: { a: Answers; step: number }) {
   const dlp = a.protect.includes('dlp')
   const mdm = a.protect.includes('mdm')
-  const dots = a.fleet ? DOTS[a.fleet] : 1
+  const dots = 3 // a few devices per chosen platform
   return (
     <svg viewBox="0 0 440 440" className="w-full max-w-[540px]" role="img" aria-label={`Your setup: ${summary(a)}`}>
       {/* data protection: a slow orbit around the org */}
@@ -129,17 +124,16 @@ function FleetMap({ a, step }: { a: Answers; step: number }) {
 // set is inlined so its named layers can move on a loop (welcome-art.css); the
 // earlier sets are plain images that drift as a whole.
 
-const STEP_NAMES = ['protect', 'devices', 'fleet', 'priorities'] as const
+const STEP_NAMES = ['protect', 'devices', 'priorities'] as const
 
 const STEP_COPY = [
   { title: 'Protect data, devices, or both', line: 'Data protection stops leaks at the endpoint. Device management keeps every device locked down.' },
   { title: 'One console for every OS', line: 'Pick what your team uses today. You can add more at any time.' },
-  { title: 'Sized to your fleet', line: 'Small teams install by hand. Bigger fleets get a bulk package.' },
   { title: 'Starter policies, ready to go', line: 'We’ll suggest policies for what you pick. Nothing turns on without you.' },
 ]
 
-const ENTERPRISE = [entProtect, entDevices, entFleet, entPriorities]
-const IMAGE_SETS = { ink: [inkProtect, inkDevices, inkFleet, inkPriorities], flat: [flatProtect, flatDevices, flatFleet, flatPriorities] }
+const ENTERPRISE = [entProtect, entDevices, entPriorities]
+const IMAGE_SETS = { ink: [inkProtect, inkDevices, inkPriorities], flat: [flatProtect, flatDevices, flatPriorities] }
 
 const swap = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -10 }, transition: { duration: 0.25 } }
 
@@ -168,7 +162,6 @@ function Lit({ on, children, className }: { on: boolean; children: React.ReactNo
 }
 
 function Tiles({ a, step }: { a: Answers; step: number }) {
-  const lit = a.fleet === 'large' ? 12 : a.fleet === 'medium' ? 7 : a.fleet === 'small' ? 3 : 0
   return (
     <AnimatePresence mode="wait">
       <motion.div key={step} {...swap} className="w-full max-w-sm">
@@ -189,16 +182,6 @@ function Tiles({ a, step }: { a: Answers; step: number }) {
           </div>
         )}
         {step === 2 && (
-          <div className="grid grid-cols-4 gap-3">
-            {Array.from({ length: 12 }, (_, i) => (
-              <motion.div key={i} initial={false} animate={{ opacity: i < lit ? 1 : 0.2 }} transition={{ delay: i * 0.03 }}
-                className="flex aspect-square items-center justify-center rounded-xl border bg-card">
-                <Monitor className={cn('size-6', i < lit ? 'text-brand' : 'text-muted-foreground')} />
-              </motion.div>
-            ))}
-          </div>
-        )}
-        {step === 3 && (
           <div className="grid grid-cols-3 gap-3">
             {PRIORITIES.map((p) => {
               const Icon = PRIORITY_ICON[p.id]

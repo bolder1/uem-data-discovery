@@ -7,14 +7,12 @@
 import type { Platform } from './gettingStarted'
 
 export type Protect = 'dlp' | 'mdm'
-export type Fleet = 'small' | 'medium' | 'large'
 export type Priority = 'usb' | 'uploads' | 'email' | 'passcode' | 'updates' | 'lost'
 export type RequestStatus = 'pending' | 'approved' | 'rejected'
 
 export interface Answers {
   protect: Protect[]
   platforms: Platform[]
-  fleet: Fleet | null
   priorities: Priority[]
 }
 
@@ -40,7 +38,7 @@ export interface OnboardingState {
   finished: boolean
 }
 
-export const EMPTY_ANSWERS: Answers = { protect: [], platforms: [], fleet: null, priorities: [] }
+export const EMPTY_ANSWERS: Answers = { protect: [], platforms: [], priorities: [] }
 
 export const INITIAL: OnboardingState = {
   welcome: 'todo', answers: EMPTY_ANSWERS, agentDownloaded: false, tokenCopied: false,
@@ -55,11 +53,6 @@ export const PROTECT: { id: Protect; label: string; detail: string }[] = [
   { id: 'mdm', label: 'Mobile device management', detail: 'Keep phones and laptops secure: passcodes, encryption, updates, apps and lost devices.' },
 ]
 
-export const FLEET: { id: Fleet; label: string }[] = [
-  { id: 'small', label: 'Fewer than 50' },
-  { id: 'medium', label: '50 to 500' },
-  { id: 'large', label: 'More than 500' },
-]
 
 export const PRIORITIES: { id: Priority; label: string; for: Protect }[] = [
   { id: 'usb', label: 'Files copied to USB drives', for: 'dlp' },

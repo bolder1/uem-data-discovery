@@ -1,11 +1,11 @@
-// First sign-in, both options: four short questions, one per screen, skippable.
+// First sign-in, both options: three short questions, one per screen, skippable.
 // One framed card on a soft page (like the ad-v2 sign-in): questions on the
 // left, an inset picture panel on the right. Back and Continue sit in a footer
 // pinned to the bottom of the question column, so they never move between
 // questions and the cursor can stay put.
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, FileLock2, Laptop, MonitorSmartphone, ShieldHalf } from 'lucide-react'
+import { ArrowLeft, ArrowRight, FileLock2, MonitorSmartphone, ShieldHalf } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { OsLogo } from '@/components/common'
 import { ChoiceTile } from '@/components/onboarding/parts'
@@ -16,26 +16,9 @@ import { PLATFORMS, type Platform } from '@/lib/gettingStarted'
 import { useOnboardingVariant } from '@/lib/designVariant'
 import { useGettingStarted } from '@/lib/useGettingStarted'
 import { onboardingActions, useOnboarding } from '@/lib/useOnboarding'
-import { DLP_PLATFORMS, FLEET, PROTECT, firstPlatform, prioritiesFor, type Answers, type Fleet, type Priority, type Protect } from '@/lib/onboarding'
+import { DLP_PLATFORMS, PROTECT, firstPlatform, prioritiesFor, type Answers, type Priority, type Protect } from '@/lib/onboarding'
 
 const PROTECT_ICON = { dlp: FileLock2, mdm: MonitorSmartphone } as const
-const FLEET_HINT: Record<Fleet, string> = { small: 'Install the agent PC by PC', medium: 'We’ll add a bulk install package', large: 'Bulk install through Intune or GPO' }
-/** Fleet size drawn as a count of laptops: one, a few, a grid. */
-function FleetMark({ size, on }: { size: Fleet; on: boolean }) {
-  const tone = on ? 'bg-brand/10 text-brand' : 'bg-secondary text-muted-foreground'
-  return (
-    <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors', tone)} aria-hidden>
-      {size === 'small' && <Laptop className="size-5" />}
-      {size === 'medium' && (
-        <span className="flex items-end -space-x-1"><Laptop className="size-3.5 opacity-60" /><Laptop className="size-4" /><Laptop className="size-3.5 opacity-60" /></span>
-      )}
-      {size === 'large' && (
-        <span className="grid grid-cols-3 gap-[3px]">{Array.from({ length: 9 }, (_, i) => <span key={i} className="size-[5px] rounded-[1.5px] bg-current" />)}</span>
-      )}
-    </span>
-  )
-}
-
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
 export function Welcome() {
@@ -49,7 +32,6 @@ export function Welcome() {
   const questions = [
     { title: 'What do you want to do first?', pick: 'Pick any', ok: a.protect.length > 0 },
     { title: 'Which devices will you manage?', pick: 'Pick any', ok: a.platforms.length > 0 },
-    { title: 'How many devices, roughly?', pick: 'Pick one', ok: a.fleet !== null },
     { title: 'What matters most right now?', pick: 'Pick any, or skip', ok: true },
   ]
   const q = questions[step]
@@ -109,15 +91,6 @@ export function Welcome() {
             )}
 
             {step === 2 && (
-              <div className="grid gap-3" role="radiogroup" aria-label={q.title}>
-                {FLEET.map((f) => (
-                  <ChoiceTile key={f.id} mode="single" compact label={f.label} detail={FLEET_HINT[f.id]} media={<FleetMark size={f.id} on={a.fleet === f.id} />}
-                    on={a.fleet === f.id} onClick={() => setA({ ...a, fleet: f.id })} />
-                ))}
-              </div>
-            )}
-
-            {step === 3 && (
               <div className="grid grid-cols-2 gap-3" role="group" aria-label={q.title}>
                 {prioritiesFor(a.protect).map((p) => (
                   <ChoiceTile key={p.id} stack compact label={p.label} icon={PRIORITY_ICON[p.id]}
