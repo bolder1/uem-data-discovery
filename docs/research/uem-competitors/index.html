@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UEM Competitor Research Hub</title>
+<meta name="claude:search" content="A research hub comparing four unified endpoint management consoles, Hexnode, Scalefusion, ManageEngine Endpoint Central and Jamf Pro, walked end to end from sign-in to onboarding, enrollment, policies, device details, apps, reports and AI. It has a left navigation, screenshot galleries per product, a feature matrix and a prioritised improvement plan for our own UEM product. Similar to a competitive teardown or UX benchmark report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f8;--panel:#fff;--soft:#eef1f5;--line:#dfe4ea;--fg:#14233a;--mut:#5c6b7d;--acc:#ad4208;--acc-soft:#fdebdd;--nav:#14233a;--nav-fg:#c9d4e0;--nav-act:#223654;--ok:#17703f;--ok-bg:#e3f3ea;--warn:#8a5a00;--warn-bg:#fdf1d8;--bad:#b3261e;--bad-bg:#fbe7e5;--info:#1f5fbf;--info-bg:#e6eefb;--na:#5c6b7d;--na-bg:#eceff3;--ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1724;--panel:#152234;--soft:#1b2c42;--line:#2a3d55;--fg:#e7edf4;--mut:#9db0c3;--acc:#ff8a3d;--acc-soft:#3a2415;--nav:#0a121d;--nav-fg:#b6c4d3;--nav-act:#17273b;--ok:#7fd3a1;--ok-bg:#183a29;--warn:#f0cf7a;--warn-bg:#38301a;--bad:#f4a39d;--bad-bg:#422322;--info:#8db8ff;--info-bg:#1a2d4a;--na:#9db0c3;--na-bg:#1e2f44}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1724;--panel:#152234;--soft:#1b2c42;--line:#2a3d55;--fg:#e7edf4;--mut:#9db0c3;--acc:#ff8a3d;--acc-soft:#3a2415;--nav:#0a121d;--nav-fg:#b6c4d3;--nav-act:#17273b;--ok:#7fd3a1;--ok-bg:#183a29;--warn:#f0cf7a;--warn-bg:#38301a;--bad:#f4a39d;--bad-bg:#422322;--info:#8db8ff;--info-bg:#1a2d4a;--na:#9db0c3;--na-bg:#1e2f44}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--ui);overflow-x:clip}
+a{color:var(--info)}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+aside{background:var(--nav);color:var(--nav-fg);position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:16px 12px;gap:18px;overflow:auto}
+.logo{display:flex;gap:10px;align-items:center;padding:4px 8px;color:#fff}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--acc);display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff}
+.logo b{display:block;font-size:15px;line-height:1.15}.logo span{font-size:12px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{display:flex;gap:10px;align-items:center;padding:10px;border-radius:8px;color:var(--nav-fg);text-decoration:none;font-weight:500;min-height:40px}
+nav a:hover{background:var(--nav-act);color:#fff}
+nav a[aria-current=page]{background:var(--nav-act);color:#fff;box-shadow:inset 3px 0 0 var(--acc)}
+nav small{margin:12px 10px 4px;font-size:12px;color:var(--nav-fg);opacity:.75}
+.foot{margin-top:auto;font-size:12px;padding:8px}.foot b{color:#fff}
+main{padding:24px clamp(16px,3vw,32px) 64px;max-width:1240px;width:100%}
+h1{font:700 clamp(26px,3.2vw,36px)/1.12 var(--ui);margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+h2{font:600 19px/1.3 var(--ui);margin:34px 0 12px}
+h3{font:600 15px/1.35 var(--ui);margin:0 0 6px}
+p{margin:0 0 12px;max-width:75ch}
+.lede{color:var(--mut);font-size:16px;margin-bottom:20px}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.stat b{display:block;font:700 30px/1.1 var(--ui);font-variant-numeric:tabular-nums}
+.stat span{color:var(--mut);font-size:13px;display:block;margin-top:4px}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:2px 9px 2px 8px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.y{background:var(--ok-bg);color:var(--ok)}.p{background:var(--warn-bg);color:var(--warn)}.n{background:var(--bad-bg);color:var(--bad)}.u{background:var(--na-bg);color:var(--na)}.i{background:var(--info-bg);color:var(--info)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-weight:600;font-size:12.5px;color:var(--mut);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+ul.l{margin:0;padding-left:18px}ul.l li{margin:4px 0}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:stretch;margin-bottom:8px}
+.hero figure{margin:0}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.shell{grid-template-columns:1fr}aside{position:static;height:auto}nav{flex-direction:row;flex-wrap:wrap}nav small{display:none}.foot{display:none}}
+.steps{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:150px repeat(4,minmax(0,1fr));gap:8px;align-items:stretch}
+.step>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px}
+.step>div:first-child{background:var(--soft);border-color:transparent;font-weight:600}
+.step.h>div{background:transparent;border:0;font-weight:600;color:var(--mut);font-size:12.5px;padding-block:0}
+.best{box-shadow:inset 0 0 0 2px var(--acc)}
+.who{display:none;font-weight:600}
+@media(max-width:760px){.who{display:inline}.step{grid-template-columns:1fr 1fr}.step>div:first-child{grid-column:1/-1}.step.h{display:none}}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:130px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:13.5px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--acc)}
+.bar s{display:block;background:var(--soft);border-radius:7px;text-decoration:none}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.gal figure{flex:0 0 min(86%,520px);scroll-snap-align:start;margin:0}
+figure img{width:100%;border-radius:8px;border:1px solid var(--line);display:block;cursor:zoom-in;background:var(--soft)}
+figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.galnav{display:flex;gap:8px;margin:6px 0 0}
+button{font:inherit;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tag{font-size:12.5px;font-weight:600;color:var(--acc)}
+.pri{display:grid;gap:10px}
+.pri .card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px}
+.pri .n0{font:700 13px/1 var(--ui);padding:6px 8px;border-radius:6px;text-align:center;height:max-content}
+.borrow{border-left:0}
+dialog{border:0;border-radius:12px;padding:0;max-width:min(96vw,1400px);background:var(--panel);color:var(--fg)}
+dialog img{display:block;max-width:100%;max-height:82vh}
+dialog p{padding:10px 14px;margin:0;font-size:13.5px;max-width:none}
+dialog::backdrop{background:rgba(10,18,29,.7)}
+.note{font-size:13px;color:var(--mut);border:1px dashed var(--line);border-radius:8px;padding:10px 12px}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="logo"><i>U</i><div><b>UEM Research</b><span>Competitor hub</span></div></div>
+  <nav id="nav" aria-label="Sections"></nav>
+  <div class="foot"><b>Evidence</b><br>Live consoles walked 16 Dec 2026<br>4 products, 35 screenshots</div>
+</aside>
+<main id="app"><p class="mut">Loading the research.</p></main>
+</div>
+<dialog id="lb"><img id="lbi" alt=""><p id="lbc"></p></dialog>
+<script>
+{
+const P={
+hexnode:{name:'Hexnode UEM',short:'Hexnode',tenant:'Trial tenant, empty (0 devices)',
+ verdict:'The most guided first run: a welcome question, a goal-based Get Started page and a three-way "New policy" choice. Breadth is huge, but it is all one click from a clean icon rail.',
+ journey:{login:'Own subdomain login page, email and password',first:'Operation Overview dashboard, all tiles at 0, plant empty states',ask:'Chat-style "Welcome aboard! Which device platforms are you looking to manage?" with 10 platform chips',enroll:'Enroll > Platform-specific: OS list on the left, method on the right (send by email or SMS, or open enrollment)',policy:'New Policy modal: fully custom, guided ("Help me create"), or from templates. Guided = pick OSes, then Enterprise or Kiosk',device:'Not seen (no devices in tenant)',ai:'Genie AI chat with suggested prompts, merged with human support chat; script generator'},
+ good:['First-login question tailors what comes next','Get Started as 11 goal cards (onboarding, security, apps, kiosk, BYOD...) with 3 bullets and a Go button each','Policy creation offers three entry points, so beginners and experts both start fast','Dashboard KPI tiles each open a filtered report','Saved views ("Save As") and status chips on the endpoint table','Sample policies and 209 store apps pre-seeded, so lists are never empty'],
+ bad:['Persistent "Configure APNs" banner on every page','Incidents is a paywalled dead end: a page that only says contact sales','Admin > General Settings is one very long form with a single Save','Policy editor has 60+ payloads in one left list with no search seen'],
+ shots:[['hx-dashboard','Operation Overview: six KPI tiles, security posture grid, live activity feed'],['hx-getstarted','Get Started: product video and goal cards'],['hx-enroll','Enroll: every OS and method in one list; email or SMS request'],['hx-endpoints','All Endpoints: status chip filter, platform filter, Save As view'],['hx-newpolicy','New policy: custom, guided or template'],['hx-ospicker','Guided step 1: choose one or more OSes'],['hx-policytype','Guided step 2: Enterprise or Kiosk'],['hx-editor','Policy editor: per-OS tabs, Policy Targets tab, payload list'],['hx-apps','Apps: local, store, groups, catalogs, layouts; filter panel'],['hx-automate','Automate: automations, templates, deployment rings'],['hx-incidents','Incidents add-on: paywall page'],['hx-genie','Genie AI side panel']]},
+scalefusion:{name:'Scalefusion',short:'Scalefusion',tenant:'Trial, 13 days left, 0 devices',
+ verdict:'The fastest path to a first device: Enroll Devices is the first menu item and shows a live QR code beside four numbered steps. Setup gaps are flagged with red marks. The navigation, though, is a 20-group accordion.',
+ journey:{login:'Scalefusion sign-in page',first:'Lands on Android Enterprise Setup, unfinished tabs marked with red "!"',ask:'No question; a Getting Started Wizard with one card per OS and Configure buttons, plus Schedule Demo',enroll:'Enroll Devices: OS tabs, steps 1 to 4 beside a live QR code and a configuration picker',policy:'Device Profiles list with a live device mock-up of the selected profile; Create = OS tab, mode (Kiosk vs BYOD), name',device:'Not seen (no devices in tenant)',ai:'AirThink AI: GPT script generator; AI features marked with a sparkle across the product'},
+ good:['QR code on screen the moment you open Enroll; no form to fill','Red "!" marks on setup tabs show what is unfinished','Profile list shows a device mock-up preview of the selected profile','QuickStart profiles per OS, each tied to a CIS Level 1 compliance group','DeepDive dashboard shows licence use and trial countdown, and which platforms are activated','Maker-checker approvals for admin actions'],
+ bad:['Left sidebar has about 20 expandable groups; hard to scan','After login you land in Android setup even if you manage Windows','Create profile asks for an exit passcode before you know what kiosk is','Two sales prompts (Schedule demo, free training) compete with setup'],
+ shots:[['sf-aesetup','First screen after login: Android Enterprise setup with red "!" tabs'],['sf-getstarted','Getting Started Wizard: one card per OS'],['sf-enroll','Enroll Devices: four steps and a live QR code'],['sf-createprofile','Create New Profile: OS tabs and profile mode'],['sf-preview','Profile list with a live device mock-up'],['sf-editor','Profile editor: choice cards for app policy'],['sf-apps','Application Management: app cards with Publish'],['sf-airthink','AirThink AI']]},
+'endpoint-central':{name:'ManageEngine Endpoint Central',short:'Endpoint Central',tenant:'Cloud, 0 computers, 1 mobile device',
+ verdict:'The deepest feature set and the heaviest experience: 19 top-level modules, each a separate app with its own sidebar. Onboarding is "download the agent", backed by help links. Most useful as a lesson in what not to do.',
+ journey:{login:'Zoho Accounts single sign-on, then redirected into the web client',first:'Agent > Computers with an alert "Agent not installed" and Download Agent',ask:'None. A two-step "Getting Started in simple steps" diagram on Home',enroll:'Download Agent; Add Computer(s); Install Agent / Install MDM Profile toolbar; help links below',policy:'Configurations: OS tabs and about 38 icon tiles; hover a tile to choose User or Computer; one long form ending in Deploy',device:'Not seen',ai:'None seen'},
+ good:['Empty states explain the feature and give one primary action','Each config form ends with target and execution settings (retry failed targets, notify)','Threat dashboard cards show change vs last week','Quick Links panel (How-tos, KB, FAQ, videos) next to every empty table','15,294 ready software templates, auto-updated'],
+ bad:['Full-width yellow warning banner on every page','19 modules in a top bar that overflows into a "..." menu','MDM opens as a different embedded app with its own look','Config names default to "MyConfiguration15"','No guided first-run; the user must know agent vs MDM profile'],
+ shots:[['me-agent','First screen: Agent > Computers, "Agent not installed" alert'],['me-home','Home: two-step getting started diagram'],['me-configs','Configurations empty state'],['me-tiles','Add Configuration: icon tiles per OS'],['me-form','Configuration form: settings, target, execution'],['me-threats','Threats & Patches dashboard with weekly trend chips'],['me-mdm','MDM dashboard (separate app) with audit log feed']]},
+jamf:{name:'Jamf Pro',short:'Jamf',tenant:'Real tenant: 3 Macs, 1 mobile device',
+ verdict:'The best device details and the calmest navigation. Device pages are a list of section cards, each with its key value, beside the detail. Blueprints adds modern template-first configuration.',
+ journey:{login:'Jamf Account login in two steps: email, then password',first:'Dashboard: inventory counts, policy and profile delivery donuts, Setup tasks',ask:'None; Setup tasks card (for example "Add an LDAP server") explains why',enroll:'Under Computers > Enrollment (invitations, PreStage); not on the first screen',policy:'Policy editor: tabs Options / Scope / Self Service / User Interaction; payload cards show their status; triggers explained',device:'Tabs Inventory / Management / History. Section cards with summary values (Hardware: "MacBook Pro 13-inch M1"); command chips; pending and failed commands with reasons',ai:'AI Assistant side panel, off until an admin enables it'},
+ good:['Device details: every section card shows its headline value, so you read without clicking','Management tab counts what is in scope (4 policies, 1 app, 2 pending commands)','Command chips, with Wipe in red, and pending/failed commands that say why','Dashboard donuts show policy delivery: completed, pending, retrying, failed','Blueprints: Quick start templates with OS chips, cards show "Never deployed" status','Compliance built on public benchmarks (mSCP)'],
+ bad:['Enrollment is hard to find for a new admin','Older pages and Blueprints look different (two generations of UI)','Dark theme only by default; dense for long reading','AI Assistant ships switched off'],
+ shots:[['jf-dashboard','Dashboard: inventory and delivery status'],['jf-list','All Computers list'],['jf-inventory','Device details: section cards with summary values'],['jf-management','Device Management tab: command chips and scoped items'],['jf-policy','Policy editor: payload cards and tabs'],['jf-blueprints','Blueprints: my blueprints with deploy status'],['jf-templates','Blueprints quick start templates'],['jf-ai','AI Assistant panel']]}
+};
+const ORDER=['hexnode','scalefusion','endpoint-central','jamf'];
+const STAGES=[['login','Sign in'],['first','First screen'],['ask','Onboarding questions'],['enroll','First device'],['policy','First policy'],['device','Device details'],['ai','AI']];
+const BEST={ask:'hexnode',enroll:'scalefusion',policy:'hexnode',device:'jamf',first:'jamf'};
+// y = has it, p = partial, n = not seen ; ours from our codebase routes
+const M=[
+['First-login question about platforms','y','n','n','n','n'],
+['Goal-based getting started page','y','p','p','p','n'],
+['Setup checklist with status marks','p','y','n','y','n'],
+['Enrollment page with QR / link on screen','y','y','p','p','n'],
+['Home dashboard with KPI tiles that link','y','y','y','y','p'],
+['Policy start: blank / guided / template','y','p','p','y','p'],
+['Pre-seeded sample policies or profiles','y','y','n','p','n'],
+['Live preview of a profile','n','y','n','n','n'],
+['Device details with section summaries','u','u','u','y','p'],
+['Remote command chips + pending/failed','u','y','p','y','p'],
+['Smart and static device groups','y','y','y','y','n'],
+['Automation / workflows','y','y','p','p','n'],
+['Patch and vulnerability management','y','y','y','y','n'],
+['Report library + scheduled reports','y','y','y','p','n'],
+['Compliance benchmarks (CIS / mSCP)','y','y','y','y','n'],
+['AI assistant or script generator','y','y','n','p','n'],
+['Approvals (maker-checker)','n','y','n','n','n'],
+['Data discovery and content classification','n','n','p','n','y']];
+const MLAB={y:'Yes',p:'Partial',n:'Not seen',u:'Not tested'};
+const PLAN=[
+['P0','Getting started that asks first','Add a first-login question, "Which platforms will you manage?", and turn the answer into a setup checklist with a status mark per prerequisite (Apple push certificate, Android Enterprise, Windows). Each item opens the page that finishes it.','Hexnode welcome question, Scalefusion red marks, Jamf setup tasks','Our sidebar has an inert "Getting Started" item'],
+['P0','An enrollment page that shows the QR straight away','Platform list on the left; on the right, numbered steps beside a live QR code and link, with a configuration picker. Email or SMS invite is a secondary action, not the first form.','Scalefusion enroll, Hexnode platform list','"Onboarding Requests" is inert today'],
+['P0','A home dashboard that leads somewhere','KPI tiles (enrolled, non-compliant, inactive, pending commands) that open the filtered device list; policy delivery bars (done, pending, failed); recent activity. Until the first device enrolls, the dashboard shows the setup checklist instead.','Hexnode tiles, Jamf delivery donuts','"Dashboard" is inert today'],
+['P1','Three ways to start a policy','The New policy button opens a choice of a blank policy, a guided one (pick OS, then purpose: standard, kiosk, BYOD) or a template. Ship a few sample policies so the list is never empty.','Hexnode New policy modal, Jamf Blueprints quick start','We have a Windows policy wizard and Apple profiles; join them under one entry'],
+['P1','Device details people can read without clicking','Section cards that each show their key value (Hardware: model; Security: encryption on/off; Apps: count), a Management tab that counts what is in scope, command chips with destructive ones in red, and pending/failed commands that give a reason.','Jamf device details','Matches the device-details redesign goal: go through things, read, navigate'],
+['P1','Preview what a profile does','For kiosk, branding and restriction profiles, show a device mock-up that updates as settings change.','Scalefusion profile preview','—'],
+['P1','Device groups, smart and static','Smart groups by rule (OS, compliance, tag) to target policies and apps; static groups for hand-picked devices.','All four','"Device Groups" is inert today'],
+['P2','Automation and rollout rings','Rules that act on events (non-compliant, inactive) and staged rollouts in rings.','Hexnode automations and rings, Scalefusion workflows','—'],
+['P2','AI that writes scripts and answers questions','A script generator for Windows, macOS and Linux, plus an assistant that can list devices ("show non-compliant devices").','Hexnode Genie, Scalefusion AirThink, Jamf AI Assistant','None today'],
+['P2','Patch, compliance benchmarks and reports','Patch and vulnerability view with weekly change, CIS benchmark compliance with risk levels, a report library with scheduling.','Endpoint Central threats, Scalefusion compliance, Hexnode reports','"Patch Management" is inert today']];
+const AVOID=[['Banners that never leave','Endpoint Central and Hexnode keep a full-width warning on every page. Show setup gaps once, in the checklist and as a dismissible note.'],['Paywalls as dead ends','Hexnode Incidents opens to a "contact sales" page. If a feature is locked, show what it does and a preview.'],['Navigation sprawl','19 top-level modules (Endpoint Central) or 20 accordion groups (Scalefusion). Keep a short rail and group the rest.'],['Two UI generations','Jamf and Endpoint Central mix old and new screens. New screens should reuse our shared components.'],['Defaults nobody would keep','"MyConfiguration15" as a name; asking for an exit passcode before explaining kiosk.']];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VIEWS=[['overview','Overview'],['journey','Journey compared'],null,...ORDER.map(k=>[k,P[k].short]),null,['matrix','Feature matrix'],['plan','Plan for our UEM']];
+const nav=document.getElementById('nav'),app=document.getElementById('app');
+nav.innerHTML=VIEWS.map((v,i)=>v?`<a href="#${v[0]}" data-v="${v[0]}">${esc(v[1])}</a>`:`<small>${i<5?'Products':'Decide'}</small>`).join('');
+const fig=(s,cap)=>`<figure><img src="shots/${s}.jpg" alt="${esc(cap)}" loading="lazy" data-cap="${esc(cap)}"><figcaption>${esc(cap)}</figcaption></figure>`;
+const chip=v=>`<span class="chip ${v}">${MLAB[v]}</span>`;
+const count=k=>M.filter(r=>r[ORDER.indexOf(k)+1]==='y').length;
+
+function overview(){
+ const bars=[...ORDER.map(k=>[P[k].short,count(k)]),['Our UEM',M.filter(r=>r[5]==='y').length]];
+ return `<h1>Every competitor makes the first enrolled device the goal of the first session. We have no first session yet.</h1>
+ <p class="lede">I walked the live consoles of Hexnode, Scalefusion, ManageEngine Endpoint Central and Jamf Pro, from sign-in through onboarding, enrollment, policies, device details, apps, reports and AI. Each borrows something we should take; one or two show what to avoid.</p>
+ <div class="hero"><div class="card"><h3>What to take from each</h3><ul class="l">
+ <li><b>Hexnode:</b> the welcome question and three ways to start a policy.</li>
+ <li><b>Scalefusion:</b> a QR code on screen the moment you open Enroll.</li>
+ <li><b>Jamf:</b> device details you can read without clicking.</li>
+ <li><b>Endpoint Central:</b> empty states that teach, and how-to links beside them.</li></ul>
+ <h3 style="margin-top:16px">Where we stand</h3><p class="sm mut">Our Dashboard, Getting Started, Device Groups, Onboarding Requests and Patch Management are still inert sidebar items. Data discovery and content classification are ours alone.</p>
+ <p><a href="#plan">See the plan for our UEM</a></p></div>
+ ${fig('sf-enroll','Scalefusion: the clearest first-device screen we saw')}</div>
+ <h2>Features observed (of ${M.length} tracked)</h2>
+ <div class="bars">${bars.map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><s><i style="width:${v/M.length*100}%"></i></s><b>${v}</b></div>`).join('')}</div>
+ <p class="sm mut" style="margin-top:8px">Counts only "Yes" in the feature matrix. Ours is taken from the routes in our prototype, not from a live product.</p>
+ <h2>The four at a glance</h2>
+ <div class="grid g2">${ORDER.map(k=>`<div class="card"><h3><a href="#${k}">${esc(P[k].name)}</a></h3><p class="sm mut">${esc(P[k].tenant)}</p><p class="sm">${esc(P[k].verdict)}</p></div>`).join('')}</div>`;
+}
+function journey(){
+ return `<h1>The same journey in four products</h1><p class="lede">Each row is one stage, read left to right. The outlined cell is the one to learn from.</p>
+ <div class="steps"><div class="step h"><div></div>${ORDER.map(k=>`<div>${esc(P[k].short)}</div>`).join('')}</div>
+ ${STAGES.map(([s,l])=>`<div class="step"><div>${l}</div>${ORDER.map(k=>`<div class="${BEST[s]===k?'best':''}"><span class="who">${esc(P[k].short)}: </span>${esc(P[k].journey[s])}</div>`).join('')}</div>`).join('')}</div>
+ <h2>First screen after sign-in</h2><div class="gal">${[['hx-dashboard','Hexnode'],['sf-aesetup','Scalefusion'],['me-agent','Endpoint Central'],['jf-dashboard','Jamf']].map(([s,c])=>fig(s,c)).join('')}</div>
+ <h2>Starting a policy</h2><div class="gal">${[['hx-newpolicy','Hexnode: three ways in'],['sf-createprofile','Scalefusion: OS and mode'],['me-tiles','Endpoint Central: icon tiles'],['jf-templates','Jamf Blueprints: templates']].map(([s,c])=>fig(s,c)).join('')}</div>`;
+}
+function product(k){
+ const p=P[k];
+ return `<h1>${esc(p.name)}</h1><p class="lede">${esc(p.verdict)}</p><p class="sm mut">Tenant walked: ${esc(p.tenant)}. Create flows were opened and cancelled; nothing was saved.</p>
+ <div class="grid g2"><div class="card"><h3>Borrow</h3><ul class="l">${p.good.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ <div class="card"><h3>Avoid</h3><ul class="l">${p.bad.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+ <h2>Journey</h2><div class="tbl"><table><thead><tr><th>Stage</th><th>What happens</th></tr></thead><tbody>${STAGES.map(([s,l])=>`<tr><td>${l}</td><td>${esc(p.journey[s])}</td></tr>`).join('')}</tbody></table></div>
+ <h2>Screens (${p.shots.length})</h2><div class="gal" id="g">${p.shots.map(([s,c])=>fig(s,c)).join('')}</div>
+ <div class="galnav"><button id="pv" type="button">Previous</button><button id="nx" type="button">Next</button></div>`;
+}
+function matrix(){
+ return `<h1>Feature matrix</h1><p class="lede">What each console showed in this walk. "Not seen" means we did not find it, not that it cannot exist; "Not tested" means the tenant had no devices to show it.</p>
+ <div class="tbl"><table><thead><tr><th>Feature</th>${ORDER.map(k=>`<th>${esc(P[k].short)}</th>`).join('')}<th>Our UEM</th></tr></thead><tbody>
+ ${M.map(r=>`<tr><td>${esc(r[0])}</td>${r.slice(1).map(v=>`<td>${chip(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function plan(){
+ const col={P0:'n',P1:'p',P2:'i'};
+ return `<h1>Plan for our UEM: build the first session, then the depth</h1>
+ <p class="lede">P0 gets a new admin from sign-in to a first enrolled device on one guided path. P1 makes policies and devices easy to read and act on. P2 catches up on depth.</p>
+ <div class="pri">${PLAN.map(([pr,t,d,src,ours])=>`<div class="card"><span class="n0 chip ${col[pr]}">${pr}</span><div><h3>${esc(t)}</h3><p class="sm">${esc(d)}</p><p class="sm mut">Learned from: ${esc(src)}${ours!=='—'?' · Today: '+esc(ours):''}</p></div></div>`).join('')}</div>
+ <h2>What not to copy</h2><div class="grid g2">${AVOID.map(([t,d])=>`<div class="card"><h3>${esc(t)}</h3><p class="sm">${esc(d)}</p></div>`).join('')}</div>
+ <h2>Our sign-in to first device, as proposed</h2>
+ <div class="steps">${['Sign in','"Which platforms will you manage?"','Checklist: finish the prerequisites for those platforms','Enroll: QR code and link on screen','Dashboard fills in; suggest a first policy from a template'].map((s,i)=>`<div class="step" style="grid-template-columns:40px minmax(0,1fr)"><div style="text-align:center">${i+1}</div><div>${esc(s)}</div></div>`).join('')}</div>
+ <p class="note" style="margin-top:20px">Screens from the Jamf and Endpoint Central tenants show colleagues' names, device names and IP addresses. Check them before sharing this page outside the team.</p>`;
+}
+function render(){
+ const h=location.hash.slice(1),v=VIEWS.some(x=>x&&x[0]===h)?h:'overview';
+ app.innerHTML=v==='overview'?overview():v==='journey'?journey():v==='matrix'?matrix():v==='plan'?plan():product(v);
+ for(const a of nav.querySelectorAll('a')){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ const g=document.getElementById('g');
+ if(g){const step=d=>g.scrollBy({left:d*g.clientWidth*.8,behavior:'smooth'});document.getElementById('pv').onclick=()=>step(-1);document.getElementById('nx').onclick=()=>step(1);g.tabIndex=0;g.onkeydown=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}}
+ window.scrollTo(0,0);
+}
+const lb=document.getElementById('lb');
+app.addEventListener('click',e=>{const im=e.target.closest('figure img');if(!im)return;document.getElementById('lbi').src=im.src;document.getElementById('lbi').alt=im.alt;document.getElementById('lbc').textContent=im.dataset.cap+' (click outside or press Esc to close)';lb.showModal()});
+lb.addEventListener('click',()=>lb.close());
+window.addEventListener('hashchange',render);
+render();
+}
+</script>
+</body>
+</html>
